@@ -32,6 +32,12 @@ class TranslationService
         'ru' => ['code' => 'ru', 'native' => 'Русский', 'english' => 'Russian', 'flag' => '🇷🇺'],
     ];
 
+    public static function defaultLang(): string
+    {
+        $loc = strtolower((string) config('app.locale', self::DEFAULT_LANG));
+        return isset(self::LANGUAGES[$loc]) ? $loc : self::DEFAULT_LANG;
+    }
+
     public static function supportedCodes(): array
     {
         return array_keys(self::LANGUAGES);
@@ -44,13 +50,13 @@ class TranslationService
 
     public static function langInfo(string $lang): array
     {
-        return self::LANGUAGES[$lang] ?? self::LANGUAGES[self::DEFAULT_LANG];
+        return self::LANGUAGES[$lang] ?? self::LANGUAGES[self::defaultLang()];
     }
 
     public static function localizedPath(string $path, string $lang): string
     {
         $clean = '/' . ltrim($path, '/');
-        if ($lang === self::DEFAULT_LANG) {
+        if ($lang === self::defaultLang()) {
             return $clean;
         }
         return '/' . $lang . ($clean === '/' ? '' : $clean);
@@ -265,6 +271,12 @@ PROMPT;
             'menu' => $menuLabels,
             'categories' => $categories,
             'downloads' => $downloads,
+            'corporate' => [
+                'hero_title' => (string) (CorporateService::settings()['hero_title'] ?? ''),
+                'hero_subtitle' => (string) (CorporateService::settings()['hero_subtitle'] ?? ''),
+                'hero_cta_label' => (string) (CorporateService::settings()['hero_cta_label'] ?? ''),
+                'services' => array_map(fn ($s) => ['title' => (string) ($s['title'] ?? ''), 'desc' => (string) ($s['desc'] ?? '')], CorporateService::settings()['services'] ?? []),
+            ],
         ];
     }
 

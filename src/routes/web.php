@@ -69,7 +69,7 @@ Route::get('/shop/order/{orderNumber}/download/{downloadId}', [ShopController::c
 
 // Multilingual Public Blog Routes (en, zh, ko, es, fr, de, pt, it, ru)
 Route::prefix('{lang}')
-    ->whereIn('lang', ['en', 'zh', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'ru'])
+    ->whereIn('lang', ['ja', 'en', 'zh', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'ru'])
     ->group(function () {
         Route::get('/', [BlogController::class, 'index']);
         Route::get('/post/{slug}', [BlogController::class, 'showPost']);
@@ -84,6 +84,13 @@ Route::prefix('{lang}')
 
 // Admin Auth (dynamic ADMIN_PATH prefix)
 Route::prefix($adminPath)->group(function () {
+    Route::get('/locale/{lang}', function (string $lang) {
+        if (in_array($lang, ['ja', 'en'], true)) {
+            session(['admin_locale' => $lang]);
+            return back()->withCookie(cookie('yap_admin_locale', $lang, 60 * 24 * 365));
+        }
+        return back();
+    })->name('admin.locale.switch');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('admin.login');
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:5,1')

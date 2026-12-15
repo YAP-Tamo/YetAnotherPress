@@ -1,26 +1,19 @@
-# YetAnotherPress (YAP) — v0.9.0-beta
+# YetAnotherPress (YAP) — v0.9.1-beta
 
 **AI-Native Next-Generation CMS** built with Laravel 13, PHP 8, and MariaDB.
 Official Site & PDF Books: https://yetanotherpress.net/
 
-> **Public Beta Notice (`v0.9.0-beta`):**
-> This is a public beta release ahead of v1.0.0. Please test it, enjoy it, and share feedback via https://yetanotherpress.net/contact !
-
-## Key Features
-- **Hybrid Rich Editor:** Markdown + `/` slash commands (Tables, Canvas Charts, Video, Maps, 3D `.glb`, FAQ JSON-LD, `Ctrl+V` image upload)
-- **Gemini & Nano Banana AI:** Free prompt-helper mode + encrypted Gemini API mode with real-time JPY cost estimator
-- **10-Language Auto-Translation:** One-click post & whole-site translation (`ja, en, zh, ko, es, fr, de, pt, it, ru`) + `hreflang` SEO
-- **Visual Theme Studio:** Live preview, AI theme designer, Nano Banana banner generator, 1-click version rollback
-- **Zero-Card-Touch Secure EC:** Stripe Checkout external payment (PCI DSS SAQ-A), HMAC-SHA256 webhook, physical + 7-day signed digital delivery
-- **Corporate CMS & Ad Manager:** LP mode, `/contact`, lead-gated downloads, multi-domain, 6-slot AdManager, `/ads.txt`, dynamic CSP
-- **Migration & Automation:** WordPress (WXR) & MovableType importer with 301 redirects, REST API v1 + OpenAPI 3.1
-- **Multi-Layer Security (SOC):** TOTP 2FA, 4-role RBAC, 1-click Lockdown / Read-Only, WAF/IP rules, GPS EXIF stripping, Discord alerts
+> **Public Beta Notice (`v0.9.1-beta`):**
+> YetAnotherPress originated in Japanese and is currently in Public Beta ahead of `v1.0.0`.
+> - Set `APP_LOCALE=en` (or any of the 10 supported locales: `ja, en, zh, ko, es, fr, de, pt, it, ru`) in `src/.env` to launch your public site in that language by default.
+> - The Admin Console includes a built-in **Japanese / English switcher** on both the Login screen and the sidebar.
+> - Some deeper admin sub-labels may still contain Japanese text while we complete full internationalization for `v1.0.0`.
 
 ## 5-Step Docker Quickstart
 ```bash
 cp .env.example .env
 cp src/.env.example src/.env
-# Edit .env and src/.env with matching DB credentials, then:
+# Set APP_LOCALE=en (or ja) and DB credentials in .env & src/.env, then:
 docker compose up -d --build
 docker exec yap-php composer install --no-dev --optimize-autoloader
 docker exec yap-php php artisan key:generate --force

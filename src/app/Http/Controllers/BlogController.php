@@ -27,14 +27,14 @@ class BlogController extends Controller
 {
     private function resolveLang(Request $request): string
     {
-        $lang = (string) ($request->route('lang') ?: TranslationService::DEFAULT_LANG);
+        $lang = (string) ($request->route('lang') ?: TranslationService::defaultLang());
         return TranslationService::isSupported($lang) ? $lang : TranslationService::DEFAULT_LANG;
     }
 
     private function sharedViewData(Request $request): array
     {
         $lang = $this->resolveLang($request);
-        $langPrefix = $lang === TranslationService::DEFAULT_LANG ? '' : '/' . $lang;
+        $langPrefix = $lang === TranslationService::defaultLang() ? '' : '/' . $lang;
 
         // Path without language prefix (for switching languages on the same page/article)
         $rawPath = '/' . ltrim($request->path(), '/');
@@ -112,6 +112,23 @@ class BlogController extends Controller
                     $u = (string) ($mItem['url'] ?? '/');
                     if (!empty($siteTr['menu'][$u])) {
                         $theme['menu'][$idx]['label'] = $siteTr['menu'][$u];
+                    }
+                }
+            }
+            if (!empty($siteTr['corporate']) && is_array($siteTr['corporate'])) {
+                foreach (['hero_title', 'hero_subtitle', 'hero_cta_label'] as $cf) {
+                    if (!empty($siteTr['corporate'][$cf])) {
+                        $corp[$cf] = $siteTr['corporate'][$cf];
+                    }
+                }
+                if (!empty($siteTr['corporate']['services']) && is_array($siteTr['corporate']['services']) && !empty($corp['services'])) {
+                    foreach ($corp['services'] as $idx => $svc) {
+                        if (!empty($siteTr['corporate']['services'][$idx]['title'])) {
+                            $corp['services'][$idx]['title'] = $siteTr['corporate']['services'][$idx]['title'];
+                        }
+                        if (!empty($siteTr['corporate']['services'][$idx]['desc'])) {
+                            $corp['services'][$idx]['desc'] = $siteTr['corporate']['services'][$idx]['desc'];
+                        }
                     }
                 }
             }

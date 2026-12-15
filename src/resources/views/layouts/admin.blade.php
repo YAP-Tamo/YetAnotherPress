@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="{{ \App\Services\AdminLocale::current() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -156,23 +156,23 @@
         <small>Security-First &amp; Visual Studio</small>
     </div>
 
-    <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">ダッシュボード</a>
+    <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_dashboard') }}</a>
 
     <div class="nav-section">コンテンツ</div>
-    <a href="{{ route('admin.posts.index', ['type' => 'post']) }}" class="nav-link {{ request()->routeIs('admin.posts.*') && request('type', 'post') !== 'page' ? 'active' : '' }}">記事管理</a>
-    <a href="{{ route('admin.posts.index', ['type' => 'page']) }}" class="nav-link {{ request()->routeIs('admin.posts.*') && request('type') === 'page' ? 'active' : '' }}">固定ページ</a>
-    <a href="{{ route('admin.taxonomy.index') }}" class="nav-link {{ request()->routeIs('admin.taxonomy.*') ? 'active' : '' }}">カテゴリー・タグ</a>
-    <a href="{{ route('admin.media.index') }}" class="nav-link {{ request()->routeIs('admin.media.*') ? 'active' : '' }}">メディアライブラリ</a>
+    <a href="{{ route('admin.posts.index', ['type' => 'post']) }}" class="nav-link {{ request()->routeIs('admin.posts.*') && request('type', 'post') !== 'page' ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_posts') }}</a>
+    <a href="{{ route('admin.posts.index', ['type' => 'page']) }}" class="nav-link {{ request()->routeIs('admin.posts.*') && request('type') === 'page' ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_pages') }}</a>
+    <a href="{{ route('admin.taxonomy.index') }}" class="nav-link {{ request()->routeIs('admin.taxonomy.*') ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_taxonomy') }}</a>
+    <a href="{{ route('admin.media.index') }}" class="nav-link {{ request()->routeIs('admin.media.*') ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_media') }}</a>
     <a href="{{ route('admin.downloads.index') }}" class="nav-link {{ request()->routeIs('admin.downloads.*') ? 'active' : '' }}">
-        <span>配布ファイル</span>
+        <span>{{ \App\Services\AdminLocale::t('nav_downloads') }}</span>
         <span class="badge badge-muted">DL</span>
     </a>
     @if(auth()->user()->canModerate())
-        <a href="{{ route('admin.comments.index') }}" class="nav-link {{ request()->routeIs('admin.comments.*') ? 'active' : '' }}">コメント管理</a>
+        <a href="{{ route('admin.comments.index') }}" class="nav-link {{ request()->routeIs('admin.comments.*') ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_comments') }}</a>
     @endif
 
     @if(auth()->user()->canDesign())
-        <div class="nav-section">デザイン（ノーコード）</div>
+        <div class="nav-section">{{ \App\Services\AdminLocale::t('sec_design') }}</div>
         <a href="{{ route('admin.studio.index') }}" class="nav-link {{ request()->routeIs('admin.studio.*') ? 'active' : '' }}">
             <span>Visual Theme Studio</span>
             <span class="badge badge-ok">LIVE</span>
@@ -180,61 +180,62 @@
     @endif
 
     @if(auth()->user()->isAdmin())
-        <div class="nav-section">セキュリティ・運用</div>
+        <div class="nav-section">{{ \App\Services\AdminLocale::t('sec_ops') }}</div>
         <a href="{{ route('admin.ai.index') }}" class="nav-link {{ request()->routeIs('admin.ai.*') ? 'active' : '' }}">
-            <span>AI 設定 (Gemini)</span>
+            <span>{{ \App\Services\AdminLocale::t('nav_ai') }}</span>
             <span class="badge badge-ok">AI</span>
         </a>
         <a href="{{ route('admin.api_tokens.index') }}" class="nav-link {{ request()->routeIs('admin.api_tokens.*') ? 'active' : '' }}">
-            <span>API キー管理</span>
+            <span>{{ \App\Services\AdminLocale::t('nav_api') }}</span>
             <span class="badge badge-muted">API</span>
         </a>
         <a href="{{ route('admin.ads.index') }}" class="nav-link {{ request()->routeIs('admin.ads.*') ? 'active' : '' }}">
-            <span>広告管理 (Ads)</span>
+            <span>{{ \App\Services\AdminLocale::t('nav_ads') }}</span>
             <span class="badge badge-warn">AD</span>
         </a>
         <a href="{{ route('admin.import_wp.index') }}" class="nav-link {{ request()->routeIs('admin.import_wp.*') ? 'active' : '' }}">
-            <span>ブログ移行 (WP/MT)</span>
+            <span>{{ \App\Services\AdminLocale::t('nav_import') }}</span>
             <span class="badge badge-muted">IMP</span>
         </a>
         <a href="{{ route('admin.corporate.index') }}" class="nav-link {{ request()->routeIs('admin.corporate.*') ? 'active' : '' }}">
-            <span>企業サイト・解析</span>
+            <span>{{ \App\Services\AdminLocale::t('nav_corporate') }}</span>
             <span class="badge badge-ok">CORP</span>
         </a>
         <a href="{{ route('admin.inquiries.index') }}" class="nav-link {{ request()->routeIs('admin.inquiries.*') ? 'active' : '' }}">
-            <span>お問い合わせ・リード</span>
+            <span>{{ \App\Services\AdminLocale::t('nav_inquiries') }}</span>
             <span class="badge badge-blue" style="background:rgba(56,189,248,0.18);color:var(--a-blue);">CRM</span>
         </a>
         <a href="{{ route('admin.shop.index') }}" class="nav-link {{ request()->routeIs('admin.shop.*') ? 'active' : '' }}">
-            <span>ショップ・EC管理</span>
+            <span>{{ \App\Services\AdminLocale::t('nav_shop') }}</span>
             <span class="badge badge-ok">EC</span>
         </a>
         <a href="{{ route('admin.security.index') }}" class="nav-link {{ request()->routeIs('admin.security.*') ? 'active' : '' }}">
-            <span>セキュリティセンター</span>
+            <span>{{ \App\Services\AdminLocale::t('nav_security') }}</span>
             <span class="badge badge-warn">SOC</span>
         </a>
-        <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">ユーザー・権限</a>
+        <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_users') }}</a>
     @endif
 
-    <div class="nav-section">アカウント保護</div>
+    <div class="nav-section">{{ \App\Services\AdminLocale::t('sec_account') }}</div>
     <a href="{{ route('admin.2fa.setup') }}" class="nav-link {{ request()->routeIs('admin.2fa.*') ? 'active' : '' }}">
-        <span>2段階認証 (2FA)</span>
+        <span>{{ \App\Services\AdminLocale::t('nav_2fa') }}</span>
         <span class="badge {{ auth()->user()->totp_enabled ? 'badge-ok' : 'badge-warn' }}">
             {{ auth()->user()->totp_enabled ? 'ON' : 'OFF' }}
         </span>
     </a>
 
     <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--a-border);display:grid;gap:8px;">
-        <a href="{{ route('blog.index') }}" target="_blank" class="btn btn-ghost btn-sm">公開サイトを見る ↗</a>
+        <div style="display:flex;gap:6px;margin-bottom:4px;"><a href="{{ route('admin.locale.switch', ['lang' => 'ja']) }}" class="btn btn-sm {{ \App\Services\AdminLocale::current() === 'ja' ? 'btn-primary' : 'btn-ghost' }}" style="flex:1;justify-content:center;">🇯🇵 日本語</a><a href="{{ route('admin.locale.switch', ['lang' => 'en']) }}" class="btn btn-sm {{ \App\Services\AdminLocale::current() === 'en' ? 'btn-primary' : 'btn-ghost' }}" style="flex:1;justify-content:center;">🇺🇸 EN</a></div>
+        <a href="{{ route('blog.index') }}" target="_blank" class="btn btn-ghost btn-sm">{{ \App\Services\AdminLocale::t('view_site') }}</a>
         <div style="font-size:0.76rem;color:var(--a-muted);padding:0 4px;">
             {{ auth()->user()->name }} ({{ auth()->user()->role }})
         </div>
         <form action="{{ route('admin.logout') }}" method="post">
             @csrf
-            <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;">ログアウト</button>
+            <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;">{{ \App\Services\AdminLocale::t('logout') }}</button>
         </form>
         <div style="font-size:0.68rem;color:var(--a-muted);padding:4px 4px 0;line-height:1.4;">
-            &copy; 2026 NL Tech Works<br>YetAnotherPress (無断改変・商用化禁止)
+            &copy; 2026 YetAnotherPress<br>v0.9.1-beta (MIT License)
         </div>
     </div>
 </aside>
@@ -264,5 +265,22 @@
     @yield('content')
 </main>
 @stack('scripts')
+@if(\App\Services\AdminLocale::isEnglish())
+<script>
+(function(){
+    const yapEnPhraseMap = @json(\App\Services\AdminLocale::enPhraseMap());
+    const main = document.querySelector('main') || document.body;
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+        const raw = node.nodeValue;
+        const t = raw ? raw.trim() : '';
+        if (t && yapEnPhraseMap[t]) {
+            node.nodeValue = raw.replace(t, yapEnPhraseMap[t]);
+        }
+    }
+})();
+</script>
+@endif
 </body>
 </html>

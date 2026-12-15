@@ -18,12 +18,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $adminEmail = env('INITIAL_ADMIN_EMAIL', 'admin@retropc.nl-tech-works.net');
-        $adminPass = env('INITIAL_ADMIN_PASSWORD', 'RetroPC-Admin-2026!');
+        $adminPass = env('INITIAL_ADMIN_PASSWORD', 'YAP-ChangeMe-2026!');
 
         $admin = User::firstOrCreate(
             ['email' => $adminEmail],
             [
-                'name' => 'RetroPC 管理者',
+                'name' => config('app.locale', 'ja') === 'ja' ? 'YetAnotherPress 管理者' : 'YetAnotherPress Admin',
                 'password' => Hash::make($adminPass),
                 'role' => 'admin',
                 'bio' => 'PC-98 / X68000 / FM TOWNS などの実機保守と、安全な個人ブログ基盤の開発を行っています。',
@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
 
         // Site settings
         $defaults = [
-            'site_title' => 'RetroPC Lab',
+            'site_title' => 'YetAnotherPress',
             'site_tagline' => 'レトロPC実機修復・低レイヤー技術アーカイブ',
             'security_mode' => 'normal',
             'comments_enabled' => '1',
@@ -180,7 +180,7 @@ MD;
             $aboutMd = <<<'MD'
 ## このブログについて
 
-**RetroPC Lab**（`retropc.nl-tech-works.net`）は、往年のレトロPC実機保守・ハードウェア検証・個人開発メモを発信するブログです。
+**YetAnotherPress** — AI-Native Next-Generation CMS powered by Laravel 13 & Docker.
 
 ### 稼働システム
 
@@ -193,7 +193,7 @@ MD;
                 'type' => 'page',
                 'title' => 'このサイトについて',
                 'slug' => 'about',
-                'excerpt' => 'RetroPC Lab の概要と運営方針',
+                'excerpt' => config('app.locale', 'ja') === 'ja' ? 'YetAnotherPress サイトの概要' : 'About this YetAnotherPress site',
                 'content_md' => $aboutMd,
                 'content_html' => SafeMarkdown::toHtml($aboutMd),
                 'status' => 'published',

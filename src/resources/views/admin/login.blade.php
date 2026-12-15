@@ -1,13 +1,18 @@
+@php($al = \App\Services\AdminLocale::class)
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="{{ $al::current() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ログイン — YetAnotherPress CMS</title>
+    <title>{{ $al::t('login_title') }}</title>
     <style>
         body { font-family: "Segoe UI", "Hiragino Sans", system-ui, sans-serif; background: #0b1116; color: #e6eef5; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 20px; }
         .box { width: 100%; max-width: 400px; background: #111921; border: 1px solid #243443; border-radius: 14px; padding: 32px; }
-        h1 { font-size: 1.35rem; color: #2ee5a8; margin-bottom: 6px; }
+        .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        h1 { font-size: 1.35rem; color: #2ee5a8; margin: 0; }
+        .lang-sw { display: flex; gap: 6px; font-size: 0.78rem; }
+        .lang-sw a { color: #8ca0b3; text-decoration: none; padding: 3px 8px; border-radius: 6px; border: 1px solid #243443; }
+        .lang-sw a.active { color: #07130f; background: #2ee5a8; border-color: #2ee5a8; font-weight: 700; }
         p { color: #8ca0b3; font-size: 0.86rem; margin-bottom: 22px; }
         label { display: block; font-size: 0.84rem; color: #8ca0b3; margin-bottom: 6px; font-weight: 600; }
         input[type="email"], input[type="password"] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #243443; background: #0b1116; color: #e6eef5; font-size: 0.94rem; margin-bottom: 16px; box-sizing: border-box; }
@@ -18,8 +23,14 @@
 </head>
 <body>
 <div class="box">
-    <h1>YetAnotherPress CMS</h1>
-    <p>retropc.nl-tech-works.net 管理コンソール</p>
+    <div class="top-row">
+        <h1>YetAnotherPress CMS</h1>
+        <div class="lang-sw">
+            <a href="{{ route('admin.locale.switch', ['lang' => 'ja']) }}" class="{{ $al::current() === 'ja' ? 'active' : '' }}">日本語</a>
+            <a href="{{ route('admin.locale.switch', ['lang' => 'en']) }}" class="{{ $al::current() === 'en' ? 'active' : '' }}">EN</a>
+        </div>
+    </div>
+    <p>{{ request()->getHost() }} — {{ $al::t('login_subtitle') }}</p>
 
     @if(session('status'))<div class="ok">{{ session('status') }}</div>@endif
     @if(session('error'))<div class="err">{{ session('error') }}</div>@endif
@@ -27,18 +38,23 @@
 
     <form action="{{ route('admin.login.post') }}" method="post">
         @csrf
-        <label for="email">メールアドレス</label>
+        <label for="email">{{ $al::t('email') }}</label>
         <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus>
 
-        <label for="password">パスワード</label>
+        <label for="password">{{ $al::t('password') }}</label>
         <input id="password" type="password" name="password" required>
 
         <label style="display:flex;align-items:center;gap:8px;margin-bottom:18px;font-weight:400;">
-            <input type="checkbox" name="remember" value="1"> ログイン状態を保持
+            <input type="checkbox" name="remember" value="1">
+            <span>{{ $al::t('remember') }}</span>
         </label>
 
-        <button type="submit">ログイン</button>
+        <button type="submit">{{ $al::t('login_btn') }}</button>
     </form>
+
+    <div style="margin-top:18px;text-align:center;">
+        <a href="{{ route('blog.index') }}" style="color:#8ca0b3;font-size:0.82rem;text-decoration:none;">{{ $al::t('back_site') }}</a>
+    </div>
 </div>
 </body>
 </html>
