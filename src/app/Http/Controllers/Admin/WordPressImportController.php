@@ -32,13 +32,13 @@ class WordPressImportController extends Controller
         $file = $request->file('wxr_file');
         $ext = strtolower($file->getClientOriginalExtension());
         if (!in_array($ext, ['xml', 'wxr', 'txt', 'mt'], true)) {
-            return back()->with('error', 'WordPress（.xml）または Movable Type 形式（.txt）のエクスポートファイルを選択してください。');
+            return back()->with('error', __('WordPress（.xml）または Movable Type 形式（.txt）のエクスポートファイルを選択してください。'));
         }
 
         $rawContent = (string) file_get_contents($file->getRealPath());
         $trimmedHead = ltrim($rawContent);
         $isXml = in_array($ext, ['xml', 'wxr'], true) || str_starts_with($trimmedHead, '<?xml') || str_starts_with($trimmedHead, '<rss');
-        $formatLabel = $isXml ? 'WordPress (WXR)' : 'Movable Type 形式';
+        $formatLabel = $isXml ? 'WordPress (WXR)' : __('Movable Type 形式');
 
         try {
             if ($request->input('mode') === 'dry_run') {
@@ -46,7 +46,7 @@ class WordPressImportController extends Controller
                     ? WordPressImporter::analyze($rawContent)
                     : MovableTypeImporter::analyze($rawContent);
                 return back()
-                    ->with('status', "{$formatLabel} のドライラン解析が完了しました。内容を確認してから本移行を実行してください。")
+                    ->with('status', __(':format のドライラン解析が完了しました。内容を確認してから本移行を実行してください。', ['format' => $formatLabel]))
                     ->with('wp_analysis', $analysis);
             }
 
@@ -78,7 +78,7 @@ class WordPressImportController extends Controller
         } catch (\InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
-            return back()->with('error', 'インポート処理中にエラーが発生しました: ' . $e->getMessage());
+            return back()->with('error', __('インポート処理中にエラーが発生しました: ') . $e->getMessage());
         }
     }
 
@@ -86,6 +86,6 @@ class WordPressImportController extends Controller
     {
         $redirectRule->delete();
         RedirectRule::clearCache();
-        return back()->with('status', 'リダイレクトルールを削除しました。');
+        return back()->with('status', __('リダイレクトルールを削除しました。'));
     }
 }

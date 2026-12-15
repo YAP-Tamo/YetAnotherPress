@@ -38,14 +38,14 @@ class DownloadController extends Controller
         $ext = strtolower($file->getClientOriginalExtension());
         if (!in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
             SecurityLog::record('upload', 'warning', ['rejected_download_ext' => $ext, 'name' => $file->getClientOriginalName()]);
-            return back()->with('error', "許可されていない拡張子（.{$ext}）です。ZIP / 7Z / PDF / レトロPCイメージ (.d88, .fdi, .xdf, .rom 等) / 実行ファイルのみ対応しています。");
+            return back()->with('error', __('許可されていない拡張子（.:ext）です。ZIP / 7Z / PDF / TAR.GZ などの許可ファイル形式を指定してください。', ['ext' => $ext]));
         }
 
         // Reject any PHP/script disguise
         $origName = $file->getClientOriginalName();
         if (preg_match('/\.(php|phtml|phar|sh|cgi|pl|jsp|asp)\b/i', $origName)) {
             SecurityLog::record('upload', 'warning', ['rejected_download_name' => $origName]);
-            return back()->with('error', 'セキュリティ上、スクリプト拡張子を含むファイル名はアップロードできません。');
+            return back()->with('error', __('セキュリティ上、スクリプト拡張子を含むファイル名はアップロードできません。'));
         }
 
         $uuidName = Str::uuid()->toString() . '.' . $ext;
@@ -79,13 +79,13 @@ class DownloadController extends Controller
 
         SecurityLog::record('upload', 'info', ['download_id' => $dl->id, 'slug' => $dl->slug, 'sha256' => $sha256]);
 
-        return back()->with('status', "配布ファイル「{$dl->title}」を登録しました（SHA-256 自動計算済み）。");
+        return back()->with('status', __('配布ファイル「:title」を登録しました（SHA-256 自動計算済み）。', ['title' => $dl->title]));
     }
 
     public function toggle(Download $download)
     {
         $download->update(['is_published' => !$download->is_published]);
-        return back()->with('status', '公開状態を切り替えました。');
+        return back()->with('status', __('公開状態を切り替えました。'));
     }
 
     public function destroy(Download $download)
@@ -95,6 +95,6 @@ class DownloadController extends Controller
         $download->delete();
         SecurityLog::record('admin_action', 'info', ['action' => 'download_delete', 'title' => $title]);
 
-        return back()->with('status', "配布ファイル「{$title}」を削除しました。");
+        return back()->with('status', __('配布ファイル「:title」を削除しました。', ['title' => $title]));
     }
 }

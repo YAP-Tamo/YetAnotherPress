@@ -91,7 +91,7 @@ Route::prefix('{lang}')
 // Admin Auth (dynamic ADMIN_PATH prefix)
 Route::prefix($adminPath)->group(function () {
     Route::get('/locale/{lang}', function (string $lang) {
-        if (in_array($lang, ['ja', 'en'], true)) {
+        if (in_array($lang, array_keys(\App\Services\TranslationService::LANGUAGES), true)) {
             session(['admin_locale' => $lang]);
             return back()->withCookie(cookie('yap_admin_locale', $lang, 60 * 24 * 365));
         }

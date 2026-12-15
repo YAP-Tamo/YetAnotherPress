@@ -3,6 +3,7 @@
 use App\Http\Middleware\ApiTokenMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityGuardMiddleware;
+use App\Http\Middleware\SetAdminLocale;
 use App\Http\Middleware\TrackPageView;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->web(append: [
             SecurityGuardMiddleware::class,
+            SetAdminLocale::class,
             TrackPageView::class,
         ]);
         $middleware->alias([

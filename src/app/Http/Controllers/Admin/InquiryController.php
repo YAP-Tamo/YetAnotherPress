@@ -37,13 +37,13 @@ class InquiryController extends Controller
         ]);
         $inquiry->update($data);
 
-        return back()->with('status', 'お問い合わせの対応ステータスを更新しました。');
+        return back()->with('status', __('お問い合わせの対応ステータスを更新しました。'));
     }
 
     public function destroy(Inquiry $inquiry)
     {
         $inquiry->delete();
-        return back()->with('status', 'お問い合わせを削除しました。');
+        return back()->with('status', __('お問い合わせを削除しました。'));
     }
 
     public function exportCsv()

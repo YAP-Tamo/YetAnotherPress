@@ -35,7 +35,7 @@ class AdController extends Controller
 
         $clientId = trim((string) ($data['adsense_client_id'] ?? ''));
         if ($clientId !== '' && !preg_match('/^ca-pub-\d{10,20}$/', $clientId)) {
-            return back()->withInput()->with('error', 'Google AdSense ID は ca-pub- から始まる数字（例: ca-pub-1234567890123456）で入力してください。');
+            return back()->withInput()->with('error', __('Google AdSense ID は ca-pub- から始まる数字（例: ca-pub-1234567890123456）で入力してください。'));
         }
 
         SiteSetting::setValue('ads_enabled', $request->boolean('ads_enabled') ? '1' : '0');
@@ -51,7 +51,7 @@ class AdController extends Controller
             'ads_enabled' => $request->boolean('ads_enabled'),
         ]);
 
-        return back()->with('status', '広告全体設定（AdSense / ads.txt / CSP 連動）を保存しました。');
+        return back()->with('status', __('広告全体設定（AdSense / ads.txt / CSP 連動）を保存しました。'));
     }
 
     public function store(Request $request)
@@ -87,7 +87,7 @@ class AdController extends Controller
             'placement' => $unit->placement,
         ]);
 
-        return back()->with('status', "広告ユニット「{$unit->name}」を追加しました（ショートコード: [[ad:{$unit->id}]]）。");
+        return back()->with('status', __('広告ユニット「:name」を追加しました（ショートコード: [[ad::id]]）。', ['name' => $unit->name, 'id' => $unit->id]));
     }
 
     public function toggle(AdUnit $adUnit)
@@ -95,7 +95,7 @@ class AdController extends Controller
         $adUnit->update(['is_active' => !$adUnit->is_active]);
         AdManager::clearCache();
 
-        return back()->with('status', "広告ユニット「{$adUnit->name}」を " . ($adUnit->is_active ? '有効' : '停止') . ' にしました。');
+        return back()->with('status', "広告ユニット「{$adUnit->name}」を " . ($adUnit->is_active ? __('有効') : __('停止')) . __(' にしました。'));
     }
 
     public function destroy(AdUnit $adUnit)
@@ -104,6 +104,6 @@ class AdController extends Controller
         $adUnit->delete();
         AdManager::clearCache();
 
-        return back()->with('status', "広告ユニット「{$name}」を削除しました。");
+        return back()->with('status', __('広告ユニット「:name」を削除しました。', ['name' => $name]));
     }
 }

@@ -18,10 +18,10 @@ class ThemeStudioController extends Controller
         $presets = ThemeConfig::presets();
         $history = ThemeConfig::with('creator')->latest('id')->take(12)->get();
         $fonts = [
-            'system-sans' => 'モダンゴシック（標準）',
-            'editorial-serif' => '明朝体（新聞・雑誌風）',
-            'retro-mono' => '等幅フォント（レトロPC / 技術系）',
-            'rounded-sans' => '丸ゴシック（親しみやすい）',
+            'system-sans' => __('モダンゴシック（標準）'),
+            'editorial-serif' => __('明朝体（新聞・雑誌風）'),
+            'retro-mono' => __('等幅フォント（レトロPC / 技術系）'),
+            'rounded-sans' => __('丸ゴシック（親しみやすい）'),
         ];
 
         $aiSummary = GeminiService::settingsSummary();
@@ -75,13 +75,13 @@ class ThemeStudioController extends Controller
         $raw = $request->input('config_json');
         $decoded = is_string($raw) ? json_decode($raw, true) : $request->input('config', []);
         if (!is_array($decoded)) {
-            return back()->with('error', 'デザイン設定データの読み込みに失敗しました。');
+            return back()->with('error', __('デザイン設定データの読み込みに失敗しました。'));
         }
 
         $config = $this->sanitizeIncomingConfig($decoded);
         $name = trim((string) $request->input('theme_name', ''));
         if ($name === '') {
-            $name = 'デザイン更新 ' . now()->format('Y-m-d H:i');
+            $name = __('デザイン更新 ') . now()->format('Y-m-d H:i');
         }
 
         ThemeConfig::where('is_active', true)->update(['is_active' => false]);
@@ -98,7 +98,7 @@ class ThemeStudioController extends Controller
 
         SecurityLog::record('theme_publish', 'info', ['theme_id' => $saved->id, 'name' => $saved->name]);
 
-        return redirect()->route('admin.studio.index')->with('status', '新しいデザインを公開しました（履歴にも保存されています）。');
+        return redirect()->route('admin.studio.index')->with('status', __('新しいデザインを公開しました（履歴にも保存されています）。'));
     }
 
     public function rollback(ThemeConfig $themeConfig)
@@ -111,7 +111,7 @@ class ThemeStudioController extends Controller
 
         SecurityLog::record('theme_publish', 'info', ['action' => 'rollback', 'theme_id' => $themeConfig->id, 'name' => $themeConfig->name]);
 
-        return redirect()->route('admin.studio.index')->with('status', "「{$themeConfig->name}」へロールバックしました。");
+        return redirect()->route('admin.studio.index')->with('status', __('「:name」へロールバックしました。', ['name' => $themeConfig->name]));
     }
 
     private function sanitizeIncomingConfig(array $in): array
@@ -158,7 +158,7 @@ class ThemeStudioController extends Controller
         }
 
         $widgets = [];
-        $allowedWidgets = ['search' => '記事検索', 'about' => 'ブログについて', 'categories' => 'カテゴリー', 'recent' => '最新記事', 'tags' => 'タグクラウド'];
+        $allowedWidgets = ['search' => __('記事検索'), 'about' => __('ブログについて'), 'categories' => __('カテゴリー'), 'recent' => __('最新記事'), 'tags' => __('タグクラウド')];
         if (!empty($in['sidebar_widgets']) && is_array($in['sidebar_widgets'])) {
             foreach ($in['sidebar_widgets'] as $w) {
                 $id = (string) ($w['id'] ?? '');
@@ -225,7 +225,7 @@ class ThemeStudioController extends Controller
                 'bio' => mb_substr((string) ($in['profile']['bio'] ?? ''), 0, 400),
                 'tags' => $pTags,
                 'link_url' => mb_substr($pLink, 0, 200),
-                'link_label' => mb_substr((string) ($in['profile']['link_label'] ?? 'この研究所について →'), 0, 60),
+                'link_label' => mb_substr((string) ($in['profile']['link_label'] ?? __('この研究所について →')), 0, 60),
             ];
         }
 

@@ -33,7 +33,7 @@ class CommentController extends Controller
         if ($url !== '' && !DiscordNotifier::isValidWebhookUrl($url)) {
             return back()
                 ->withInput()
-                ->with('error', 'Discord Webhook URL は https://discord.com/api/webhooks/... の形式で入力してください。');
+                ->with('error', __('Discord Webhook URL は https://discord.com/api/webhooks/... の形式で入力してください。'));
         }
 
         SiteSetting::updateOrCreate(
@@ -46,15 +46,15 @@ class CommentController extends Controller
         ]);
 
         return back()->with('status', $url !== ''
-            ? 'Discord Webhook URL を保存しました。'
-            : 'Discord 通知を無効化しました。');
+            ? __('Discord Webhook URL を保存しました。')
+            : __('Discord 通知を無効化しました。'));
     }
 
     public function testNotification()
     {
         $url = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
         if ($url === '') {
-            return back()->with('error', '先に Discord Webhook URL を入力して保存してください。');
+            return back()->with('error', __('先に Discord Webhook URL を入力して保存してください。'));
         }
 
         $result = DiscordNotifier::sendTest($url);
@@ -68,7 +68,7 @@ class CommentController extends Controller
         $comment->update(['status' => $data['status']]);
         SecurityLog::record('admin_action', 'info', ['action' => 'comment_status', 'comment_id' => $comment->id, 'status' => $data['status']]);
 
-        return back()->with('status', 'コメントのステータスを更新しました。');
+        return back()->with('status', __('コメントのステータスを更新しました。'));
     }
 
     public function blockIpAndSpam(Comment $comment)
@@ -77,18 +77,18 @@ class CommentController extends Controller
         if ($comment->ip_address) {
             SecurityRule::firstOrCreate(
                 ['rule_type' => 'ip_block', 'pattern' => $comment->ip_address],
-                ['reason' => 'スパムコメント発信元 (Comment #' . $comment->id . ')', 'is_active' => true, 'created_by' => auth()->id()]
+                ['reason' => __('スパムコメント発信元 (Comment #') . $comment->id . ')', 'is_active' => true, 'created_by' => auth()->id()]
             );
             SecurityRule::clearCache();
             SecurityLog::record('security_change', 'warning', ['action' => 'ip_blocked_from_comment', 'ip' => $comment->ip_address]);
         }
 
-        return back()->with('status', 'スパム判定し、発信元 IP を即座にブロックしました。');
+        return back()->with('status', __('スパム判定し、発信元 IP を即座にブロックしました。'));
     }
 
     public function destroy(Comment $comment)
     {
         $comment->delete();
-        return back()->with('status', 'コメントを削除しました。');
+        return back()->with('status', __('コメントを削除しました。'));
     }
 }

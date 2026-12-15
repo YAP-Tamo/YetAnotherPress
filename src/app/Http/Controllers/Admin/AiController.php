@@ -62,7 +62,7 @@ class AiController extends Controller
             'text_model' => $data['gemini_text_model'],
         ]);
 
-        return back()->with('status', 'Gemini AI 設定を保存しました。');
+        return back()->with('status', __('Gemini AI 設定を保存しました。'));
     }
 
     public function testConnection()

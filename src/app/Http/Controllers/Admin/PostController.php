@@ -84,7 +84,7 @@ class PostController extends Controller
             app()->terminating(fn () => DiscordNotifier::notifyReviewRequest($post, $authorName));
         }
 
-        return redirect()->route('admin.posts.edit', $post)->with('status', '保存しました。');
+        return redirect()->route('admin.posts.edit', $post)->with('status', __('保存しました。'));
     }
 
     public function edit(Post $post)
@@ -136,7 +136,7 @@ class PostController extends Controller
 
         SecurityLog::record('admin_action', 'info', ['action' => 'post_update', 'post_id' => $post->id]);
 
-        return redirect()->route('admin.posts.edit', $post)->with('status', '更新しました。');
+        return redirect()->route('admin.posts.edit', $post)->with('status', __('更新しました。'));
     }
 
     public function destroy(Post $post)
@@ -146,7 +146,7 @@ class PostController extends Controller
         $post->delete();
         SecurityLog::record('admin_action', 'warning', ['action' => 'post_delete', 'title' => $title]);
 
-        return redirect()->route('admin.posts.index', ['type' => $type])->with('status', '削除しました。');
+        return redirect()->route('admin.posts.index', ['type' => $type])->with('status', __('削除しました。'));
     }
 
     public function restoreRevision(Post $post, PostRevision $revision)
@@ -161,7 +161,7 @@ class PostController extends Controller
 
         SecurityLog::record('admin_action', 'info', ['action' => 'post_restore_revision', 'post_id' => $post->id, 'revision_id' => $revision->id]);
 
-        return redirect()->route('admin.posts.edit', $post)->with('status', 'リビジョンから復元しました。');
+        return redirect()->route('admin.posts.edit', $post)->with('status', __('リビジョンから復元しました。'));
     }
 
     public function previewMarkdown(Request $request)

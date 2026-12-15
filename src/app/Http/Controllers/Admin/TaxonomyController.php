@@ -43,7 +43,7 @@ class TaxonomyController extends Controller
         ]);
 
         SecurityLog::record('admin_action', 'info', ['action' => 'category_create', 'name' => $data['name']]);
-        return back()->with('status', 'カテゴリーを追加しました。');
+        return back()->with('status', __('カテゴリーを追加しました。'));
     }
 
     public function destroyCategory(Category $category)
@@ -51,7 +51,7 @@ class TaxonomyController extends Controller
         $name = $category->name;
         $category->delete();
         SecurityLog::record('admin_action', 'info', ['action' => 'category_delete', 'name' => $name]);
-        return back()->with('status', 'カテゴリーを削除しました。');
+        return back()->with('status', __('カテゴリーを削除しました。'));
     }
 
     public function storeTag(Request $request)
@@ -64,12 +64,12 @@ class TaxonomyController extends Controller
         $slug = Str::slug($data['slug'] ?: $data['name']) ?: 'tag-' . substr(md5($data['name']), 0, 8);
         Tag::firstOrCreate(['slug' => $slug], ['name' => $data['name']]);
 
-        return back()->with('status', 'タグを追加しました。');
+        return back()->with('status', __('タグを追加しました。'));
     }
 
     public function destroyTag(Tag $tag)
     {
         $tag->delete();
-        return back()->with('status', 'タグを削除しました。');
+        return back()->with('status', __('タグを削除しました。'));
     }
 }

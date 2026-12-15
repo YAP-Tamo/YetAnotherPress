@@ -43,7 +43,7 @@ class CorporateController extends Controller
 
         $ga4 = trim((string) ($data['ga4_measurement_id'] ?? ''));
         if ($ga4 !== '' && !preg_match('/^G-[A-Z0-9]{6,20}$/', $ga4)) {
-            return back()->withInput()->with('error', 'GA4 測定 ID は G-XXXXXXXXXX の形式で入力してください。');
+            return back()->withInput()->with('error', __('GA4 測定 ID は G-XXXXXXXXXX の形式で入力してください。'));
         }
 
         $services = [];
@@ -70,7 +70,7 @@ class CorporateController extends Controller
             'founded' => trim((string) ($data['founded'] ?? '')),
             'hero_title' => trim((string) ($data['hero_title'] ?? '')),
             'hero_subtitle' => trim((string) ($data['hero_subtitle'] ?? '')),
-            'hero_cta_label' => trim((string) ($data['hero_cta_label'] ?? 'お問い合わせ')),
+            'hero_cta_label' => trim((string) ($data['hero_cta_label'] ?? __('お問い合わせ'))),
             'hero_cta_url' => trim((string) ($data['hero_cta_url'] ?? '/contact')),
             'services' => $services,
         ];
@@ -85,18 +85,18 @@ class CorporateController extends Controller
             'site_mode' => $data['site_mode'],
         ]);
 
-        return back()->with('status', '企業サイト・GA4・Cookie 同意設定を保存しました。');
+        return back()->with('status', __('企業サイト・GA4・Cookie 同意設定を保存しました。'));
     }
 
     public function generateStarterPages()
     {
         $res = CorporateService::createStarterPages((int) auth()->id());
-        $msg = 'コーポレート定番ページの生成が完了しました。';
+        $msg = __('コーポレート定番ページの生成が完了しました。');
         if (!empty($res['created'])) {
-            $msg .= ' 作成（下書き）: ' . implode('・', $res['created']);
+            $msg .= __(' 作成（下書き）: ') . implode(__('・'), $res['created']);
         }
         if (!empty($res['skipped'])) {
-            $msg .= ' ／ 既存スキップ: ' . implode('・', $res['skipped']);
+            $msg .= __(' ／ 既存スキップ: ') . implode(__('・'), $res['skipped']);
         }
         return back()->with('status', $msg);
     }
@@ -121,7 +121,7 @@ class CorporateController extends Controller
         ]);
         SiteDomain::clearCache();
 
-        return back()->with('status', "マルチサイト用ドメイン「{$data['domain']}」を登録しました。");
+        return back()->with('status', __('マルチサイト用ドメイン「:domain」を登録しました。', ['domain' => $data['domain']]));
     }
 
     public function destroyDomain(SiteDomain $siteDomain)
@@ -130,6 +130,6 @@ class CorporateController extends Controller
         $siteDomain->delete();
         SiteDomain::clearCache();
 
-        return back()->with('status', "ドメイン「{$dom}」を削除しました。");
+        return back()->with('status', __('ドメイン「:domain」を削除しました。', ['domain' => $dom]));
     }
 }

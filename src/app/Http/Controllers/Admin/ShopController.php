@@ -49,7 +49,7 @@ class ShopController extends Controller
 
         SecurityLog::record('admin_action', 'info', ['action' => 'shop_settings_updated']);
 
-        return back()->with('status', 'ショップ・Stripe 設定を保存しました。');
+        return back()->with('status', __('ショップ・Stripe 設定を保存しました。'));
     }
 
     public function storeProduct(Request $request)
@@ -86,20 +86,20 @@ class ShopController extends Controller
             'is_active' => true,
         ]);
 
-        return back()->with('status', "商品「{$data['name']}」を登録しました。");
+        return back()->with('status', __('商品「:name」を登録しました。', ['name' => $data['name']]));
     }
 
     public function toggleProduct(Product $product)
     {
         $product->update(['is_active' => !$product->is_active]);
-        return back()->with('status', "商品「{$product->name}」を " . ($product->is_active ? '公開' : '非公開') . ' にしました。');
+        return back()->with('status', "商品「{$product->name}」を " . ($product->is_active ? __('公開') : __('非公開')) . __(' にしました。'));
     }
 
     public function destroyProduct(Product $product)
     {
         $name = $product->name;
         $product->delete();
-        return back()->with('status', "商品「{$name}」を削除しました。");
+        return back()->with('status', __('商品「:name」を削除しました。', ['name' => $name]));
     }
 
     public function updateOrder(Request $request, Order $order)
@@ -110,6 +110,6 @@ class ShopController extends Controller
         ]);
 
         $order->update($data);
-        return back()->with('status', "注文 {$order->order_number} の発送ステータスを更新しました。");
+        return back()->with('status', __('注文 :order の発送ステータスを更新しました。', ['order' => $order->order_number]));
     }
 }

@@ -85,17 +85,17 @@ class MediaController extends Controller
 
         $notes = [];
         if ($processed['resized']) {
-            $notes[] = "リサイズ済 ({$media->width}x{$media->height})";
+            $notes[] = __('リサイズ済 (:w x :h)', ['w' => $media->width, 'h' => $media->height]);
         }
         if ($processed['watermarked']) {
-            $notes[] = '透かし合成済';
+            $notes[] = __('透かし合成済');
         }
         if ($media->exifSummary()) {
-            $notes[] = 'EXIF抽出＆GPS除去済';
+            $notes[] = __('EXIF抽出＆GPS除去済');
         }
         $suffix = empty($notes) ? '' : '（' . implode(' / ', $notes) . '）';
 
-        return back()->with('status', '画像をアップロードしました' . $suffix . '。');
+        return back()->with('status', __('画像をアップロードしました') . $suffix . '。');
     }
 
     public function updateSettings(Request $request)
@@ -115,7 +115,7 @@ class MediaController extends Controller
 
         SecurityLog::record('admin_action', 'info', ['action' => 'media_pipeline_settings_updated']);
 
-        return back()->with('status', '画像自動処理（リサイズ・透かし）の設定を保存しました。');
+        return back()->with('status', __('画像自動処理（リサイズ・透かし）の設定を保存しました。'));
     }
 
     /**
@@ -136,19 +136,19 @@ class MediaController extends Controller
             'webm' => 'video/webm',
         ];
         if (!isset($allowed[$ext])) {
-            return response()->json(['error' => '許可された形式は .glb / .gltf / .mp4 / .webm のみです。'], 422);
+            return response()->json(['error' => __('許可された形式は .glb / .gltf / .mp4 / .webm のみです。')], 422);
         }
 
         // Basic magic-byte validation for binary formats
         $head = @file_get_contents($file->getRealPath(), false, null, 0, 16) ?: '';
         if ($ext === 'glb' && !str_starts_with($head, 'glTF')) {
-            return response()->json(['error' => 'GLB ファイルのヘッダー検証に失敗しました。'], 422);
+            return response()->json(['error' => __('GLB ファイルのヘッダー検証に失敗しました。')], 422);
         }
         if ($ext === 'mp4' && !str_contains($head, 'ftyp')) {
-            return response()->json(['error' => 'MP4 ファイルのヘッダー検証に失敗しました。'], 422);
+            return response()->json(['error' => __('MP4 ファイルのヘッダー検証に失敗しました。')], 422);
         }
         if ($ext === 'webm' && !str_starts_with($head, "\x1A\x45\xDF\xA3")) {
-            return response()->json(['error' => 'WebM ファイルのヘッダー検証に失敗しました。'], 422);
+            return response()->json(['error' => __('WebM ファイルのヘッダー検証に失敗しました。')], 422);
         }
 
         $filename = \Illuminate\Support\Str::uuid()->toString() . '.' . $ext;
@@ -184,6 +184,6 @@ class MediaController extends Controller
         $media->delete();
         SecurityLog::record('admin_action', 'info', ['action' => 'media_delete', 'filename' => $media->filename]);
 
-        return back()->with('status', 'メディアを削除しました。');
+        return back()->with('status', __('メディアを削除しました。'));
     }
 }

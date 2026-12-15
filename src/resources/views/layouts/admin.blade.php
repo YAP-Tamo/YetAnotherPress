@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', '管理画面') — YetAnotherPress</title>
+    <title>@yield('title', __('管理画面')) — YetAnotherPress</title>
     <style>
         :root {
             --a-bg: #0b1116;
@@ -160,8 +160,8 @@
 
     <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_dashboard') }}</a>
 
-    <a href="{{ route('admin.analytics.index') }}" class="nav-link {{ request()->routeIs('admin.analytics.*') ? 'active' : '' }}">📊 {{ \App\Services\AdminLocale::isEnglish() ? 'Analytics' : 'アクセス解析' }}</a>
-    <div class="nav-section">コンテンツ</div>
+    <a href="{{ route('admin.analytics.index') }}" class="nav-link {{ request()->routeIs('admin.analytics.*') ? 'active' : '' }}">📊 {{ \App\Services\AdminLocale::t('nav_analytics') }}</a>
+    <div class="nav-section">{{ __('コンテンツ') }}</div>
     <a href="{{ route('admin.posts.index', ['type' => 'post']) }}" class="nav-link {{ request()->routeIs('admin.posts.*') && request('type', 'post') !== 'page' ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_posts') }}</a>
     <a href="{{ route('admin.posts.index', ['type' => 'page']) }}" class="nav-link {{ request()->routeIs('admin.posts.*') && request('type') === 'page' ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_pages') }}</a>
     <a href="{{ route('admin.taxonomy.index') }}" class="nav-link {{ request()->routeIs('admin.taxonomy.*') ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_taxonomy') }}</a>
@@ -228,7 +228,16 @@
     </a>
 
     <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--a-border);display:grid;gap:8px;">
-        <div style="display:flex;gap:6px;margin-bottom:4px;"><a href="{{ route('admin.locale.switch', ['lang' => 'ja']) }}" class="btn btn-sm {{ \App\Services\AdminLocale::current() === 'ja' ? 'btn-primary' : 'btn-ghost' }}" style="flex:1;justify-content:center;">🇯🇵 日本語</a><a href="{{ route('admin.locale.switch', ['lang' => 'en']) }}" class="btn btn-sm {{ \App\Services\AdminLocale::current() === 'en' ? 'btn-primary' : 'btn-ghost' }}" style="flex:1;justify-content:center;">🇺🇸 EN</a></div>
+        <div style="margin-bottom:4px;">
+            <label for="admin-lang-select" style="display:block;font-size:0.7rem;color:var(--a-muted);margin-bottom:4px;">🌐 {{ \App\Services\AdminLocale::t('lang_label') }}</label>
+            <select id="admin-lang-select" onchange="if(this.value) window.location.href=this.value;" style="width:100%;background:var(--a-bg);color:var(--a-text);border:1px solid var(--a-border);border-radius:6px;padding:6px 8px;font-size:0.8rem;cursor:pointer;">
+                @foreach(\App\Services\AdminLocale::supported() as $code => $meta)
+                    <option value="{{ route('admin.locale.switch', ['lang' => $code]) }}" @selected(\App\Services\AdminLocale::current() === $code)>
+                        {{ $meta['flag'] }} {{ $meta['native'] }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
         <a href="{{ route('blog.index') }}" target="_blank" class="btn btn-ghost btn-sm">{{ \App\Services\AdminLocale::t('view_site') }}</a>
         <div style="font-size:0.76rem;color:var(--a-muted);padding:0 4px;">
             {{ auth()->user()->name }} ({{ auth()->user()->role }})
@@ -238,14 +247,14 @@
             <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;">{{ \App\Services\AdminLocale::t('logout') }}</button>
         </form>
         <div style="font-size:0.68rem;color:var(--a-muted);padding:4px 4px 0;line-height:1.4;">
-            &copy; 2026 YetAnotherPress<br>v0.9.1-beta (MIT License)
+            &copy; 2026 YetAnotherPress<br>v0.9.3-beta (MIT License)
         </div>
     </div>
 </aside>
 
 <main class="admin-main">
     <div class="topbar">
-        <h1>@yield('heading', '管理画面')</h1>
+        <h1>@yield('heading', __('管理画面'))</h1>
         <div>@yield('actions')</div>
     </div>
 
@@ -268,22 +277,5 @@
     @yield('content')
 </main>
 @stack('scripts')
-@if(\App\Services\AdminLocale::isEnglish())
-<script>
-(function(){
-    const yapEnPhraseMap = @json(\App\Services\AdminLocale::enPhraseMap());
-    const main = document.querySelector('main') || document.body;
-    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, null);
-    let node;
-    while ((node = walker.nextNode())) {
-        const raw = node.nodeValue;
-        const t = raw ? raw.trim() : '';
-        if (t && yapEnPhraseMap[t]) {
-            node.nodeValue = raw.replace(t, yapEnPhraseMap[t]);
-        }
-    }
-})();
-</script>
-@endif
 </body>
 </html>

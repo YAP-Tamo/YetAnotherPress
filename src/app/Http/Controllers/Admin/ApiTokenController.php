@@ -48,7 +48,7 @@ class ApiTokenController extends Controller
 
         return redirect()
             ->route('admin.api_tokens.index')
-            ->with('status', "API キー「{$token->name}」を発行しました。以下のキーはこの画面を閉じると再表示できませんので必ず控えてください。")
+            ->with('status', __('API キー「:name」を発行しました。以下のキーはこの画面を閉じると再表示できませんので必ず控えてください。', ['name' => $token->name]))
             ->with('new_plain_token', $plain);
     }
 
@@ -61,7 +61,7 @@ class ApiTokenController extends Controller
             'name' => $apiToken->name,
         ]);
 
-        return back()->with('status', "API キー「{$apiToken->name}」を即時失効しました。");
+        return back()->with('status', __('API キー「:name」を即時失効しました。', ['name' => $apiToken->name]));
     }
 
     public function destroy(ApiToken $apiToken)
@@ -73,6 +73,6 @@ class ApiTokenController extends Controller
             'name' => $name,
         ]);
 
-        return back()->with('status', "API キー「{$name}」を削除しました。");
+        return back()->with('status', __('API キー「:name」を削除しました。', ['name' => $name]));
     }
 }

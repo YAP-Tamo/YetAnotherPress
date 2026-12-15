@@ -28,8 +28,13 @@
     <div class="top-row">
         <h1>YetAnotherPress CMS</h1>
         <div class="lang-sw">
-            <a href="{{ route('admin.locale.switch', ['lang' => 'ja']) }}" class="{{ $al::current() === 'ja' ? 'active' : '' }}">日本語</a>
-            <a href="{{ route('admin.locale.switch', ['lang' => 'en']) }}" class="{{ $al::current() === 'en' ? 'active' : '' }}">EN</a>
+            <select aria-label="{{ $al::t('lang_label') }}" onchange="if(this.value) window.location.href=this.value;" style="background:#0b1116;color:#e6eef5;border:1px solid #243443;border-radius:6px;padding:4px 8px;font-size:0.78rem;cursor:pointer;">
+                @foreach($al::supported() as $code => $meta)
+                    <option value="{{ route('admin.locale.switch', ['lang' => $code]) }}" @selected($al::current() === $code)>
+                        {{ $meta['flag'] }} {{ $meta['native'] }}
+                    </option>
+                @endforeach
+            </select>
         </div>
     </div>
     <p>{{ request()->getHost() }} — {{ $al::t('login_subtitle') }}</p>

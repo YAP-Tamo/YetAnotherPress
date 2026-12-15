@@ -32,13 +32,13 @@ class AuthController extends Controller
         if (!$user || !Hash::check($credentials['password'], $user->password)) {
             SecurityLog::record('login_fail', 'warning', ['email' => $credentials['email']]);
             return back()
-                ->withErrors(['email' => 'メールアドレスまたはパスワードが正しくありません。'])
+                ->withErrors(['email' => __('メールアドレスまたはパスワードが正しくありません。')])
                 ->onlyInput('email');
         }
 
         if (!$user->is_active) {
             SecurityLog::record('login_fail', 'warning', ['email' => $credentials['email'], 'reason' => 'inactive']);
-            return back()->withErrors(['email' => 'このアカウントは無効化されています。']);
+            return back()->withErrors(['email' => __('このアカウントは無効化されています。')]);
         }
 
         // If 2FA (TOTP) is enabled, pause login and challenge
@@ -75,7 +75,7 @@ class AuthController extends Controller
         $pendingAt = (int) $request->session()->get('totp_pending_at', 0);
         if (!$userId || (time() - $pendingAt) > 300) {
             $request->session()->forget(['totp_pending_user_id', 'totp_pending_remember', 'totp_pending_at']);
-            return redirect()->route('admin.login')->with('error', '認証の有効期限が切れました。再度ログインしてください。');
+            return redirect()->route('admin.login')->with('error', __('認証の有効期限が切れました。再度ログインしてください。'));
         }
 
         $data = $request->validate(['code' => ['required', 'string', 'max:32']]);
@@ -104,7 +104,7 @@ class AuthController extends Controller
 
         if (!$verified) {
             SecurityLog::record('2fa_fail', 'warning', ['email' => $user->email], $user->id);
-            return back()->withErrors(['code' => '認証コードまたはリカバリーコードが正しくありません。']);
+            return back()->withErrors(['code' => __('認証コードまたはリカバリーコードが正しくありません。')]);
         }
 
         $remember = (bool) $request->session()->pull('totp_pending_remember', false);
@@ -120,7 +120,7 @@ class AuthController extends Controller
         SecurityLog::record('login_ok', 'info', ['email' => $user->email, '2fa' => true, 'recovery' => $usedRecovery], $user->id);
 
         return redirect()->intended(route('admin.dashboard'))
-            ->with('status', $usedRecovery ? 'リカバリーコードでログインしました（残りのコード数をご確認ください）。' : null);
+            ->with('status', $usedRecovery ? __('リカバリーコードでログインしました（残りのコード数をご確認ください）。') : null);
     }
 
     public function logout(Request $request)
@@ -131,6 +131,6 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
         SecurityLog::record('logout', 'info', [], $uid);
 
-        return redirect()->route('admin.login')->with('status', 'ログアウトしました。');
+        return redirect()->route('admin.login')->with('status', __('ログアウトしました。'));
     }
 }

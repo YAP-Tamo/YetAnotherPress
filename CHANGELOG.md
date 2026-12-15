@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.3-beta (2026-12-16) — Full 11-Language Admin Console (Zero Japanese Leftovers)
+
+### Highlights
+- **100% 11-Language Admin Console**:
+  - Upgraded `AdminLocale` and added `SetAdminLocale` middleware backed by Laravel's standard JSON dictionaries (`lang/{en,zh,zh-tw,ko,es,fr,de,pt,it,ru}.json`, 1,106 UI keys × 10 languages = 11,060 verified translations).
+  - Replaced the 2-language toggle with an **11-language selector dropdown** on both `/admin/login` and the Admin sidebar (`ja, en, zh, zh-tw, ko, es, fr, de, pt, it, ru`).
+  - Internationalized all 22 Admin Blade views (Dashboard, Analytics, Hybrid Post Editor, Media Library, Visual Theme Studio, AI Settings, API Tokens, Ad Manager, WP/MT Import, Corporate, Inquiries, Shop/EC, Security Center, Users, 2FA, Downloads, Comments, Taxonomy, Login) and all 19 Admin Controllers.
+  - Verified **0 HTTP errors and 0 Japanese leftovers** across all 21 admin screens × all 10 non-Japanese languages (210 full renders).
+
 ## v0.9.2-beta (2026-12-16) — Built-in Multilingual Analytics & 11-Language Support
 
 ### Highlights

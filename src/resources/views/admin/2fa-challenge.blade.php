@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>2段階認証 — YetAnotherPress CMS</title>
+    <title>{{ __('2段階認証 — YetAnotherPress CMS') }}</title>
     <style>
         body { font-family: "Segoe UI", "Hiragino Sans", system-ui, sans-serif; background: #0b1116; color: #e6eef5; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 20px; }
         .box { width: 100%; max-width: 400px; background: #111921; border: 1px solid #243443; border-radius: 14px; padding: 32px; }
@@ -18,19 +18,19 @@
 </head>
 <body>
 <div class="box">
-    <h1>2段階認証（TOTP）</h1>
-    <p>認証アプリ（Google Authenticator / 1Password / Authy 等）に表示されている <strong>6桁のコード</strong>、または <strong>リカバリーコード</strong> を入力してください。</p>
+    <h1>{{ __('2段階認証（TOTP）') }}</h1>
+    <p>{{ __('認証アプリ（Google Authenticator / 1Password / Authy 等）に表示されている') }} <strong>{{ __('6桁のコード') }}</strong>{{ __('、または') }} <strong>{{ __('リカバリーコード') }}</strong> {{ __('を入力してください。') }}</p>
 
     @if($errors->any())<div class="err">{{ $errors->first() }}</div>@endif
 
     <form action="{{ route('admin.2fa.verify') }}" method="post">
         @csrf
-        <label for="code">認証コード</label>
+        <label for="code">{{ __('認証コード') }}</label>
         <input id="code" type="text" name="code" required autofocus autocomplete="one-time-code" placeholder="000000">
-        <button type="submit">認証してログイン</button>
+        <button type="submit">{{ __('認証してログイン') }}</button>
     </form>
 
-    <a href="{{ route('admin.login') }}" class="back">← ログイン画面へ戻る</a>
+    <a href="{{ route('admin.login') }}" class="back">{{ __('← ログイン画面へ戻る') }}</a>
 </div>
 </body>
 </html>

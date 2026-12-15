@@ -30,14 +30,14 @@ class SecurityCenterController extends Controller
         $admin2faCount = User::where('role', 'admin')->where('is_active', true)->where('totp_enabled', true)->count();
 
         $health = [
-            ['label' => 'PHP バージョン', 'value' => PHP_VERSION, 'ok' => version_compare(PHP_VERSION, '8.2.0', '>=')],
-            ['label' => 'APP_DEBUG 状態', 'value' => config('app.debug') ? 'ON（危険）' : 'OFF（安全）', 'ok' => !config('app.debug')],
-            ['label' => 'HTTPS 強制 (APP_URL)', 'value' => (string) config('app.url'), 'ok' => str_starts_with((string) config('app.url'), 'https://')],
-            ['label' => '管理画面 URL (ADMIN_PATH)', 'value' => '/' . $adminPath . ($adminPath === 'admin' ? '（初期値・.envで変更推奨）' : '（カスタム設定済み）'), 'ok' => $adminPath !== 'admin'],
-            ['label' => '管理者の 2段階認証 (TOTP)', 'value' => "{$admin2faCount} / {$adminCount} 名が有効", 'ok' => $adminCount > 0 && $admin2faCount === $adminCount],
-            ['label' => '厳格 CSP ヘッダー', 'value' => ($settings['strict_csp'] ?? '0') === '1' ? '有効' : '無効', 'ok' => ($settings['strict_csp'] ?? '0') === '1'],
-            ['label' => 'アップロード領域の PHP 実行禁止', 'value' => 'Nginx レイヤーで遮断済み', 'ok' => true],
-            ['label' => 'XSS 防御 (SafeMarkdown)', 'value' => '生 HTML 自動エスケープ有効', 'ok' => true],
+            ['label' => __('PHP バージョン'), 'value' => PHP_VERSION, 'ok' => version_compare(PHP_VERSION, '8.2.0', '>=')],
+            ['label' => __('APP_DEBUG 状態'), 'value' => config('app.debug') ? __('ON（危険）') : __('OFF（安全）'), 'ok' => !config('app.debug')],
+            ['label' => __('HTTPS 強制 (APP_URL)'), 'value' => (string) config('app.url'), 'ok' => str_starts_with((string) config('app.url'), 'https://')],
+            ['label' => __('管理画面 URL (ADMIN_PATH)'), 'value' => '/' . $adminPath . ($adminPath === 'admin' ? __('（初期値・.envで変更推奨）') : __('（カスタム設定済み）')), 'ok' => $adminPath !== 'admin'],
+            ['label' => __('管理者の 2段階認証 (TOTP)'), 'value' => "{$admin2faCount} / {$adminCount} " . __('名が有効'), 'ok' => $adminCount > 0 && $admin2faCount === $adminCount],
+            ['label' => __('厳格 CSP ヘッダー'), 'value' => ($settings['strict_csp'] ?? '0') === '1' ? __('有効') : __('無効'), 'ok' => ($settings['strict_csp'] ?? '0') === '1'],
+            ['label' => __('アップロード領域の PHP 実行禁止'), 'value' => __('Nginx レイヤーで遮断済み'), 'ok' => true],
+            ['label' => __('XSS 防御 (SafeMarkdown)'), 'value' => __('生 HTML 自動エスケープ有効'), 'ok' => true],
         ];
 
         $activeSessions = 0;
@@ -82,7 +82,7 @@ class SecurityCenterController extends Controller
             if (!is_array($decoded)) {
                 $decoded = [
                     'error' => true,
-                    'message' => mb_substr($process->getErrorOutput() ?: $rawOut ?: 'composer audit の出力解析に失敗しました。', 0, 500),
+                    'message' => mb_substr($process->getErrorOutput() ?: $rawOut ?: __('composer audit の出力解析に失敗しました。'), 0, 500),
                     'advisories' => [],
                     'abandoned' => [],
                 ];
@@ -116,11 +116,11 @@ class SecurityCenterController extends Controller
             return back()->with(
                 $advisoryCount > 0 ? 'error' : 'status',
                 $advisoryCount > 0
-                    ? "脆弱性スキャン完了: {$advisoryCount} 件の既知脆弱性が検出されました。詳細を確認し composer update を実施してください。"
-                    : '脆弱性スキャン完了: 依存パッケージに既知の脆弱性は検出されませんでした（0件）。'
+                    ? __('脆弱性スキャン完了: :count 件の既知脆弱性が検出されました。詳細を確認し composer update を実施してください。', ['count' => $advisoryCount])
+                    : __('脆弱性スキャン完了: 依存パッケージに既知の脆弱性は検出されませんでした（0件）。')
             );
         } catch (\Throwable $e) {
-            return back()->with('error', 'composer audit の実行に失敗しました: ' . $e->getMessage());
+            return back()->with('error', __('composer audit の実行に失敗しました: ') . $e->getMessage());
         }
     }
 
@@ -145,7 +145,7 @@ class SecurityCenterController extends Controller
             'strict_csp' => $request->boolean('strict_csp'),
         ]);
 
-        return back()->with('status', 'サイト・セキュリティ設定を即座に反映しました。');
+        return back()->with('status', __('サイト・セキュリティ設定を即座に反映しました。'));
     }
 
     public function quickMode(Request $request)
@@ -155,12 +155,12 @@ class SecurityCenterController extends Controller
         SecurityLog::record('security_change', $data['mode'] === 'normal' ? 'info' : 'critical', ['quick_mode' => $data['mode']]);
 
         $label = match ($data['mode']) {
-            'lockdown' => '緊急ロックダウンモード（公開停止）',
-            'read_only' => '読み取り専用モード（投稿・コメント停止）',
-            default => '通常稼働モード',
+            'lockdown' => __('緊急ロックダウンモード（公開停止）'),
+            'read_only' => __('読み取り専用モード（投稿・コメント停止）'),
+            default => __('通常稼働モード'),
         };
 
-        return back()->with('status', "セキュリティモードを「{$label}」へ切り替えました。");
+        return back()->with('status', __('セキュリティモードを「:mode」へ切り替えました。', ['mode' => $label]));
     }
 
     public function storeRule(Request $request)
@@ -172,7 +172,7 @@ class SecurityCenterController extends Controller
         ]);
 
         if ($data['rule_type'] === 'ip_block' && trim($data['pattern']) === $request->ip()) {
-            return back()->with('error', '自分自身の現在の IP アドレスはブロックできません。');
+            return back()->with('error', __('自分自身の現在の IP アドレスはブロックできません。'));
         }
 
         SecurityRule::create([
@@ -186,14 +186,14 @@ class SecurityCenterController extends Controller
 
         SecurityLog::record('security_change', 'warning', ['action' => 'rule_add', 'type' => $data['rule_type'], 'pattern' => $data['pattern']]);
 
-        return back()->with('status', 'WAF ブロックルールを追加し、即座に有効化しました。');
+        return back()->with('status', __('WAF ブロックルールを追加し、即座に有効化しました。'));
     }
 
     public function toggleRule(SecurityRule $rule)
     {
         $rule->update(['is_active' => !$rule->is_active]);
         SecurityRule::clearCache();
-        return back()->with('status', 'ルールの有効/無効を切り替えました。');
+        return back()->with('status', __('ルールの有効/無効を切り替えました。'));
     }
 
     public function destroyRule(SecurityRule $rule)
@@ -202,7 +202,7 @@ class SecurityCenterController extends Controller
         $rule->delete();
         SecurityRule::clearCache();
         SecurityLog::record('security_change', 'info', ['action' => 'rule_delete', 'pattern' => $pattern]);
-        return back()->with('status', 'ルールを削除しました。');
+        return back()->with('status', __('ルールを削除しました。'));
     }
 
     public function revokeOtherSessions(Request $request)
@@ -212,6 +212,6 @@ class SecurityCenterController extends Controller
 
         SecurityLog::record('security_change', 'critical', ['action' => 'revoke_all_other_sessions', 'count' => $deleted]);
 
-        return back()->with('status', "他端末の全セッション（{$deleted} 件）を強制切断しました。");
+        return back()->with('status', __('他端末の全セッション（:count 件）を強制切断しました。', ['count' => $deleted]));
     }
 }

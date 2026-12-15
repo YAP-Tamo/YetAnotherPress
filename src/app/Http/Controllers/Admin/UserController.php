@@ -37,7 +37,7 @@ class UserController extends Controller
 
         SecurityLog::record('security_change', 'info', ['action' => 'user_create', 'target_id' => $user->id, 'role' => $user->role]);
 
-        return back()->with('status', 'ユーザーを作成しました。');
+        return back()->with('status', __('ユーザーを作成しました。'));
     }
 
     public function update(Request $request, User $user)
@@ -49,7 +49,7 @@ class UserController extends Controller
         ]);
 
         if ($user->id === auth()->id() && !$request->boolean('is_active', true)) {
-            return back()->with('error', '自分自身のアカウントは無効化できません。');
+            return back()->with('error', __('自分自身のアカウントは無効化できません。'));
         }
 
         $user->role = $data['role'];
@@ -61,6 +61,6 @@ class UserController extends Controller
 
         SecurityLog::record('security_change', 'warning', ['action' => 'user_update', 'target_id' => $user->id, 'role' => $user->role, 'active' => $user->is_active]);
 
-        return back()->with('status', 'ユーザー情報を更新しました。');
+        return back()->with('status', __('ユーザー情報を更新しました。'));
     }
 }

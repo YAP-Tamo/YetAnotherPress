@@ -6,7 +6,7 @@
 
 **End plugin hell with an AI-native, self-hosted, plugin-free CMS built on Laravel 13.**
 
-[![Version](https://img.shields.io/badge/release-v0.9.2--beta-0f766e?style=for-the-badge)](https://github.com/YAP-Tamo/YetAnotherPress/releases)
+[![Version](https://img.shields.io/badge/release-v0.9.3--beta-0f766e?style=for-the-badge)](https://github.com/YAP-Tamo/YetAnotherPress/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 [![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
 [![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](compose.yaml)
@@ -81,8 +81,8 @@ chmod +x update.sh
 ./update.sh
 ```
 
-> **Public Beta Notice (`v0.9.2-beta`):**
-> YetAnotherPress originated in Japanese and is currently in Public Beta ahead of `v1.0.0`. Setting `APP_LOCALE=en` launches your public site in English by default, and the Admin Console includes a built-in **Japanese / English UI switcher**. A few deeper admin sub-labels may still contain Japanese while we finalize full i18n for `v1.0.0`. Bug reports and PRs are warmly welcomed!
+> **Public Beta (`v0.9.3-beta` — Full 11-Language Admin Console):**
+> Both the public site AND the entire Admin Console (all 21 screens, 1,106 UI strings, and controller flash messages) are now **100% localized across all 11 languages** (`ja, en, zh, zh-tw, ko, es, fr, de, pt, it, ru`). Setting `APP_LOCALE=en` (or any supported locale) boots both the site and Admin Console in that language immediately, and administrators can switch languages anytime via the 11-language selector on the login screen or sidebar. Bug reports and PRs are warmly welcomed!
 
 ---
 

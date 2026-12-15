@@ -40,11 +40,11 @@ class TotpController extends Controller
         $data = $request->validate(['code' => ['required', 'string', 'size:6']]);
         $secret = (string) $request->session()->get('totp_setup_secret', '');
         if ($secret === '') {
-            return back()->with('error', 'セットアップセッションが切れました。ページを再読込してください。');
+            return back()->with('error', __('セットアップセッションが切れました。ページを再読込してください。'));
         }
 
         if (!TotpService::verifyCode($secret, $data['code'])) {
-            return back()->with('error', '6桁の確認コードが一致しません。認証アプリの時刻とコードをご確認ください。');
+            return back()->with('error', __('6桁の確認コードが一致しません。認証アプリの時刻とコードをご確認ください。'));
         }
 
         $recoveryCodes = TotpService::generateRecoveryCodes(8);
@@ -61,7 +61,7 @@ class TotpController extends Controller
 
         SecurityLog::record('security_change', 'info', ['action' => '2fa_enabled'], $user->id);
 
-        return redirect()->route('admin.2fa.setup')->with('status', '2段階認証（TOTP）を有効化しました。下のリカバリーコードを必ず安全な場所に保管してください。');
+        return redirect()->route('admin.2fa.setup')->with('status', __('2段階認証（TOTP）を有効化しました。下のリカバリーコードを必ず安全な場所に保管してください。'));
     }
 
     public function disable(Request $request)
@@ -70,7 +70,7 @@ class TotpController extends Controller
         $user = $request->user();
 
         if (!Hash::check($data['password'], $user->password)) {
-            return back()->with('error', '現在のパスワードが正しくありません。');
+            return back()->with('error', __('現在のパスワードが正しくありません。'));
         }
 
         $user->forceFill([
@@ -82,6 +82,6 @@ class TotpController extends Controller
 
         SecurityLog::record('security_change', 'warning', ['action' => '2fa_disabled'], $user->id);
 
-        return redirect()->route('admin.2fa.setup')->with('status', '2段階認証（TOTP）を無効化しました。');
+        return redirect()->route('admin.2fa.setup')->with('status', __('2段階認証（TOTP）を無効化しました。'));
     }
 }

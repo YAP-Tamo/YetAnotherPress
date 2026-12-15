@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Visual Theme Studio')
-@section('heading', 'Visual Theme Studio（CSS・PHP 知識不要のデザインツール）')
+@section('heading', __('Visual Theme Studio（CSS・PHP 知識不要のデザインツール）'))
 
 @push('styles')
 <style>
@@ -131,21 +131,21 @@
 <div class="studio-wrap">
     <div class="studio-controls">
         <div class="studio-tabs">
-            <button type="button" class="studio-tab active" onclick="openTab(0,this)">配色</button>
-            <button type="button" class="studio-tab" onclick="openTab(1,this)">文字</button>
-            <button type="button" class="studio-tab" onclick="openTab(2,this)">配置</button>
-            <button type="button" class="studio-tab" onclick="openTab(3,this)">構成</button>
-            <button type="button" class="studio-tab" onclick="openTab(4,this)">履歴</button>
+            <button type="button" class="studio-tab active" onclick="openTab(0,this)">{{ __('配色') }}</button>
+            <button type="button" class="studio-tab" onclick="openTab(1,this)">{{ __('文字') }}</button>
+            <button type="button" class="studio-tab" onclick="openTab(2,this)">{{ __('配置') }}</button>
+            <button type="button" class="studio-tab" onclick="openTab(3,this)">{{ __('構成') }}</button>
+            <button type="button" class="studio-tab" onclick="openTab(4,this)">{{ __('履歴') }}</button>
             <button type="button" class="studio-tab" onclick="openTab(5,this)" style="color:#38bdf8;">✨ AI</button>
         </div>
 
         {{-- TAB 0: Colors & Presets --}}
         <div class="studio-pane active" id="pane-0">
             <div class="field">
-                <label>ワンクリック配色プリセット</label>
+                <label>{{ __('ワンクリック配色プリセット') }}</label>
                 @foreach($presets as $key => $p)
                     <button type="button" class="preset-btn" onclick="applyPreset('{{ $key }}')">
-                        <span>{{ $p['label'] }}</span>
+                        <span>{{ __($p['label']) }}</span>
                         <span class="swatches">
                             <span class="swatch" style="background:{{ $p['colors']['bg'] }}"></span>
                             <span class="swatch" style="background:{{ $p['colors']['surface'] }}"></span>
@@ -157,15 +157,15 @@
             </div>
 
             <div class="field">
-                <label>詳細カラーピッカー</label>
+                <label>{{ __('詳細カラーピッカー') }}</label>
                 <div class="color-grid">
                     @php
                         $colorLabels = [
-                            'bg' => 'ページ背景', 'surface' => 'カード背景',
-                            'surface_alt' => '補助背景', 'border' => '枠線',
-                            'text' => '本文文字', 'muted' => '補助文字',
-                            'primary' => 'メイン強調', 'secondary' => 'サブ強調',
-                            'header_bg' => 'ヘッダー背景', 'footer_bg' => 'フッター背景',
+                            'bg' => __('ページ背景'), 'surface' => __('カード背景'),
+                            'surface_alt' => __('補助背景'), 'border' => __('枠線'),
+                            'text' => __('本文文字'), 'muted' => __('補助文字'),
+                            'primary' => __('メイン強調'), 'secondary' => __('サブ強調'),
+                            'header_bg' => __('ヘッダー背景'), 'footer_bg' => __('フッター背景'),
                         ];
                     @endphp
                     @foreach($colorLabels as $ck => $clabel)
@@ -181,7 +181,7 @@
         {{-- TAB 1: Typography --}}
         <div class="studio-pane" id="pane-1">
             <div class="field">
-                <label>見出しフォント</label>
+                <label>{{ __('見出しフォント') }}</label>
                 <select data-path="typography.heading_font">
                     @foreach($fonts as $fk => $fl)
                         <option value="{{ $fk }}" @selected(($activeConfig['typography']['heading_font'] ?? '') === $fk)>{{ $fl }}</option>
@@ -189,7 +189,7 @@
                 </select>
             </div>
             <div class="field">
-                <label>本文フォント</label>
+                <label>{{ __('本文フォント') }}</label>
                 <select data-path="typography.body_font">
                     @foreach($fonts as $fk => $fl)
                         <option value="{{ $fk }}" @selected(($activeConfig['typography']['body_font'] ?? '') === $fk)>{{ $fl }}</option>
@@ -197,15 +197,15 @@
                 </select>
             </div>
             <div class="field">
-                <label>基本文字サイズ: <span id="val-base-size">{{ $activeConfig['typography']['base_size'] ?? 16 }}</span>px</label>
+                <label>{{ __('基本文字サイズ:') }} <span id="val-base-size">{{ $activeConfig['typography']['base_size'] ?? 16 }}</span>px</label>
                 <input type="range" min="13" max="20" step="1" data-path="typography.base_size" data-out="val-base-size" value="{{ $activeConfig['typography']['base_size'] ?? 16 }}" style="width:100%;">
             </div>
             <div class="field">
-                <label>行間 (line-height): <span id="val-lh">{{ $activeConfig['typography']['line_height'] ?? 1.8 }}</span></label>
+                <label>{{ __('行間 (line-height):') }} <span id="val-lh">{{ $activeConfig['typography']['line_height'] ?? 1.8 }}</span></label>
                 <input type="range" min="1.4" max="2.1" step="0.05" data-path="typography.line_height" data-out="val-lh" value="{{ $activeConfig['typography']['line_height'] ?? 1.8 }}" style="width:100%;">
             </div>
             <div class="field">
-                <label>見出しサイズ倍率: <span id="val-hscale">{{ $activeConfig['typography']['heading_scale'] ?? 1.15 }}</span></label>
+                <label>{{ __('見出しサイズ倍率:') }} <span id="val-hscale">{{ $activeConfig['typography']['heading_scale'] ?? 1.15 }}</span></label>
                 <input type="range" min="0.95" max="1.4" step="0.05" data-path="typography.heading_scale" data-out="val-hscale" value="{{ $activeConfig['typography']['heading_scale'] ?? 1.15 }}" style="width:100%;">
             </div>
         </div>
@@ -213,48 +213,48 @@
         {{-- TAB 2: Layout --}}
         <div class="studio-pane" id="pane-2">
             <div class="field">
-                <label>ヘッダースタイル</label>
+                <label>{{ __('ヘッダースタイル') }}</label>
                 <select data-path="layout.header_style">
-                    <option value="split" @selected(($activeConfig['layout']['header_style'] ?? '') === 'split')>左右分割（ロゴ左・メニュー右）</option>
-                    <option value="centered" @selected(($activeConfig['layout']['header_style'] ?? '') === 'centered')>中央揃え（雑誌風）</option>
-                    <option value="left" @selected(($activeConfig['layout']['header_style'] ?? '') === 'left')>左寄せコンパクト</option>
+                    <option value="split" @selected(($activeConfig['layout']['header_style'] ?? '') === 'split')>{{ __('左右分割（ロゴ左・メニュー右）') }}</option>
+                    <option value="centered" @selected(($activeConfig['layout']['header_style'] ?? '') === 'centered')>{{ __('中央揃え（雑誌風）') }}</option>
+                    <option value="left" @selected(($activeConfig['layout']['header_style'] ?? '') === 'left')>{{ __('左寄せコンパクト') }}</option>
                 </select>
             </div>
             <div class="field">
-                <label>記事一覧レイアウト</label>
+                <label>{{ __('記事一覧レイアウト') }}</label>
                 <select data-path="layout.post_layout">
-                    <option value="grid-2" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'grid-2')>2カラム カードグリッド</option>
-                    <option value="grid-3" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'grid-3')>3カラム カードグリッド</option>
-                    <option value="magazine" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'magazine')>マガジン型（先頭記事ワイド）</option>
-                    <option value="classic" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'classic')>クラシック1カラム</option>
+                    <option value="grid-2" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'grid-2')>{{ __('2カラム カードグリッド') }}</option>
+                    <option value="grid-3" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'grid-3')>{{ __('3カラム カードグリッド') }}</option>
+                    <option value="magazine" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'magazine')>{{ __('マガジン型（先頭記事ワイド）') }}</option>
+                    <option value="classic" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'classic')>{{ __('クラシック1カラム') }}</option>
                 </select>
             </div>
             <div class="field">
-                <label>サイドバー位置</label>
+                <label>{{ __('サイドバー位置') }}</label>
                 <select data-path="layout.sidebar_position">
-                    <option value="right" @selected(($activeConfig['layout']['sidebar_position'] ?? '') === 'right')>右サイドバー</option>
-                    <option value="left" @selected(($activeConfig['layout']['sidebar_position'] ?? '') === 'left')>左サイドバー</option>
-                    <option value="none" @selected(($activeConfig['layout']['sidebar_position'] ?? '') === 'none')>サイドバーなし（1カラム集中）</option>
+                    <option value="right" @selected(($activeConfig['layout']['sidebar_position'] ?? '') === 'right')>{{ __('右サイドバー') }}</option>
+                    <option value="left" @selected(($activeConfig['layout']['sidebar_position'] ?? '') === 'left')>{{ __('左サイドバー') }}</option>
+                    <option value="none" @selected(($activeConfig['layout']['sidebar_position'] ?? '') === 'none')>{{ __('サイドバーなし（1カラム集中）') }}</option>
                 </select>
             </div>
             <div class="field">
-                <label>最大コンテンツ幅: <span id="val-mw">{{ $activeConfig['layout']['max_width'] ?? 1120 }}</span>px</label>
+                <label>{{ __('最大コンテンツ幅:') }} <span id="val-mw">{{ $activeConfig['layout']['max_width'] ?? 1120 }}</span>px</label>
                 <input type="range" min="900" max="1360" step="20" data-path="layout.max_width" data-out="val-mw" value="{{ $activeConfig['layout']['max_width'] ?? 1120 }}" style="width:100%;">
             </div>
             <div class="field">
-                <label>カード角丸: <span id="val-rad">{{ $activeConfig['layout']['card_radius'] ?? 14 }}</span>px</label>
+                <label>{{ __('カード角丸:') }} <span id="val-rad">{{ $activeConfig['layout']['card_radius'] ?? 14 }}</span>px</label>
                 <input type="range" min="0" max="28" step="2" data-path="layout.card_radius" data-out="val-rad" value="{{ $activeConfig['layout']['card_radius'] ?? 14 }}" style="width:100%;">
             </div>
             <div class="field">
-                <label>カードの影</label>
+                <label>{{ __('カードの影') }}</label>
                 <select data-path="layout.card_shadow">
-                    <option value="none" @selected(($activeConfig['layout']['card_shadow'] ?? '') === 'none')>なし（フラット）</option>
-                    <option value="soft" @selected(($activeConfig['layout']['card_shadow'] ?? '') === 'soft')>ソフト</option>
-                    <option value="elevated" @selected(($activeConfig['layout']['card_shadow'] ?? '') === 'elevated')>立体（強め）</option>
+                    <option value="none" @selected(($activeConfig['layout']['card_shadow'] ?? '') === 'none')>{{ __('なし（フラット）') }}</option>
+                    <option value="soft" @selected(($activeConfig['layout']['card_shadow'] ?? '') === 'soft')>{{ __('ソフト') }}</option>
+                    <option value="elevated" @selected(($activeConfig['layout']['card_shadow'] ?? '') === 'elevated')>{{ __('立体（強め）') }}</option>
                 </select>
             </div>
             <div class="field">
-                <label>カード内余白: <span id="val-pad">{{ $activeConfig['layout']['content_padding'] ?? 26 }}</span>px</label>
+                <label>{{ __('カード内余白:') }} <span id="val-pad">{{ $activeConfig['layout']['content_padding'] ?? 26 }}</span>px</label>
                 <input type="range" min="16" max="40" step="2" data-path="layout.content_padding" data-out="val-pad" value="{{ $activeConfig['layout']['content_padding'] ?? 26 }}" style="width:100%;">
             </div>
         </div>
@@ -263,36 +263,36 @@
         <div class="studio-pane" id="pane-3">
             <div class="field">
                 <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);">
-                    <input type="checkbox" data-path="hero.enabled" @checked($activeConfig['hero']['enabled'] ?? true)> ヒーローバナーを表示
+                    <input type="checkbox" data-path="hero.enabled" @checked($activeConfig['hero']['enabled'] ?? true)> {{ __('ヒーローバナーを表示') }}
                 </label>
             </div>
-            <div class="field"><label>ヒーローバッジ</label><input type="text" class="input" data-path="hero.badge" value="{{ $activeConfig['hero']['badge'] ?? '' }}"></div>
-            <div class="field"><label>ヒーロー見出し</label><input type="text" class="input" data-path="hero.title" value="{{ $activeConfig['hero']['title'] ?? '' }}"></div>
-            <div class="field"><label>ヒーロー説明文</label><textarea rows="2" data-path="hero.subtitle">{{ $activeConfig['hero']['subtitle'] ?? '' }}</textarea></div>
+            <div class="field"><label>{{ __('ヒーローバッジ') }}</label><input type="text" class="input" data-path="hero.badge" value="{{ $activeConfig['hero']['badge'] ?? '' }}"></div>
+            <div class="field"><label>{{ __('ヒーロー見出し') }}</label><input type="text" class="input" data-path="hero.title" value="{{ $activeConfig['hero']['title'] ?? '' }}"></div>
+            <div class="field"><label>{{ __('ヒーロー説明文') }}</label><textarea rows="2" data-path="hero.subtitle">{{ $activeConfig['hero']['subtitle'] ?? '' }}</textarea></div>
             <div class="field">
-                <label>ヒーロースタイル</label>
+                <label>{{ __('ヒーロースタイル') }}</label>
                 <select data-path="hero.style">
-                    <option value="gradient" @selected(($activeConfig['hero']['style'] ?? '') === 'gradient')>グラデーション</option>
-                    <option value="bordered" @selected(($activeConfig['hero']['style'] ?? '') === 'bordered')>カード枠付き</option>
-                    <option value="minimal" @selected(($activeConfig['hero']['style'] ?? '') === 'minimal')>ミニマル</option>
+                    <option value="gradient" @selected(($activeConfig['hero']['style'] ?? '') === 'gradient')>{{ __('グラデーション') }}</option>
+                    <option value="bordered" @selected(($activeConfig['hero']['style'] ?? '') === 'bordered')>{{ __('カード枠付き') }}</option>
+                    <option value="minimal" @selected(($activeConfig['hero']['style'] ?? '') === 'minimal')>{{ __('ミニマル') }}</option>
                 </select>
             </div>
 
             <div class="field" style="display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--a-border);">
-                <label>表示パーツ</label>
-                <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_category_bar" @checked($activeConfig['sections']['show_category_bar'] ?? true)> 上部カテゴリーバー</label>
-                <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_excerpt" @checked($activeConfig['sections']['show_excerpt'] ?? true)> 記事カードの抜粋文</label>
-                <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_author" @checked($activeConfig['sections']['show_author'] ?? true)> 著者名</label>
-                <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_reading_time" @checked($activeConfig['sections']['show_reading_time'] ?? true)> 読了目安時間</label>
+                <label>{{ __('表示パーツ') }}</label>
+                <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_category_bar" @checked($activeConfig['sections']['show_category_bar'] ?? true)> {{ __('上部カテゴリーバー') }}</label>
+                <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_excerpt" @checked($activeConfig['sections']['show_excerpt'] ?? true)> {{ __('記事カードの抜粋文') }}</label>
+                <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_author" @checked($activeConfig['sections']['show_author'] ?? true)> {{ __('著者名') }}</label>
+                <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_reading_time" @checked($activeConfig['sections']['show_reading_time'] ?? true)> {{ __('読了目安時間') }}</label>
             </div>
 
             <div class="field" style="padding-top:8px;border-top:1px solid var(--a-border);">
-                <label>サイドバーウィジェット（表示切替・並び替え）</label>
+                <label>{{ __('サイドバーウィジェット（表示切替・並び替え）') }}</label>
                 <div id="widget-list"></div>
             </div>
 
             <div class="field">
-                <label>フッター表記</label>
+                <label>{{ __('フッター表記') }}</label>
                 <input type="text" class="input" data-path="footer_text" value="{{ $activeConfig['footer_text'] ?? '' }}">
             </div>
         </div>
@@ -300,24 +300,24 @@
         {{-- TAB 4: Menu & Revision History --}}
         <div class="studio-pane" id="pane-4">
             <div class="field">
-                <label>ヘッダーナビゲーションメニュー</label>
+                <label>{{ __('ヘッダーナビゲーションメニュー') }}</label>
                 <div id="menu-list"></div>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="addMenuItem()" style="margin-top:6px;">+ メニュー項目を追加</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="addMenuItem()" style="margin-top:6px;">{{ __('+ メニュー項目を追加') }}</button>
             </div>
 
             <div class="field" style="padding-top:12px;border-top:1px solid var(--a-border);">
-                <label>デザイン履歴（ワンクリックでロールバック）</label>
+                <label>{{ __('デザイン履歴（ワンクリックでロールバック）') }}</label>
                 @foreach($history as $h)
                     <div class="widget-row">
                         <div>
                             <strong>{{ $h->name }}</strong>
-                            @if($h->is_active)<span class="badge badge-ok">公開中</span>@endif
+                            @if($h->is_active)<span class="badge badge-ok">{{ __('公開中') }}</span>@endif
                             <div style="font-size:0.72rem;color:var(--a-muted);">{{ $h->created_at->format('Y-m-d H:i') }}</div>
                         </div>
                         @if(!$h->is_active)
-                            <form action="{{ route('admin.studio.rollback', $h) }}" method="post" onsubmit="return confirm('このデザインへ戻しますか？');">
+                            <form action="{{ route('admin.studio.rollback', $h) }}" method="post" onsubmit="return confirm({{ json_encode(__('このデザインへ戻しますか？')) }});">
                                 @csrf
-                                <button type="submit" class="btn btn-ghost btn-sm">復元</button>
+                                <button type="submit" class="btn btn-ghost btn-sm">{{ __('復元') }}</button>
                             </form>
                         @endif
                     </div>
@@ -328,64 +328,64 @@
         {{-- TAB 5: AI Design Assistant & Nano Banana Banner --}}
         <div class="studio-pane" id="pane-5">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;flex-wrap:wrap;">
-                <strong style="font-size:0.9rem;">✨ Gemini テーマデザイナー</strong>
+                <strong style="font-size:0.9rem;">{{ __('✨ Gemini テーマデザイナー') }}</strong>
                 @if(!empty($aiSummary['has_api_key']))
                     <span class="badge badge-ok">{{ $aiSummary['text_model'] }}</span>
                 @else
-                    <span class="badge badge-warn">API 未設定</span>
+                    <span class="badge badge-warn">{{ __('API 未設定') }}</span>
                 @endif
             </div>
 
             @if(empty($aiSummary['has_api_key']))
                 <div style="font-size:0.8rem;color:var(--a-muted);padding:10px;border-radius:8px;background:var(--a-bg);border:1px solid var(--a-border);margin-bottom:14px;">
-                    Gemini API キーを設定すると、自然言語でのテーマ調整や Nano Banana バナー生成がここから直接使えます。
-                    <a href="{{ route('admin.ai.index') }}">AI 設定へ →</a>
+                    {{ __('Gemini API キーを設定すると、自然言語でのテーマ調整や Nano Banana バナー生成がここから直接使えます。') }}
+                    <a href="{{ route('admin.ai.index') }}">{{ __('AI 設定へ →') }}</a>
                 </div>
             @endif
 
             <div class="field">
-                <label>デザインの要望を入力（配色・フォント・雰囲気）</label>
-                <textarea id="studio-ai-instruction" rows="3" placeholder="例: PC-6001の明るい緑を活かしつつ、秋っぽい温かみのあるオレンジアクセントのブログにして"></textarea>
+                <label>{{ __('デザインの要望を入力（配色・フォント・雰囲気）') }}</label>
+                <textarea id="studio-ai-instruction" rows="3" placeholder="{{ __('例: PC-6001の明るい緑を活かしつつ、秋っぽい温かみのあるオレンジアクセントのブログにして') }}"></textarea>
                 <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">
-                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('PC-6001の明るいライトグリーンを基調に、春の桜ピンクを少しアクセントにした爽やかなブログ')">春パピコン</button>
-                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('80年代ホビーパソコン雑誌のように明るくポップで読みやすい、見出し大きめのマガジン風レイアウト')">80年代雑誌風</button>
-                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('PC-8001風のシャープな等幅見出しと清潔な白カード、ミントグリーンの技術ブログ風')">技術ブログ風</button>
+                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('PC-6001の明るいライトグリーンを基調に、春の桜ピンクを少しアクセントにした爽やかなブログ')">{{ __('春パピコン') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('80年代ホビーパソコン雑誌のように明るくポップで読みやすい、見出し大きめのマガジン風レイアウト')">{{ __('80年代雑誌風') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('PC-8001風のシャープな等幅見出しと清潔な白カード、ミントグリーンの技術ブログ風')">{{ __('技術ブログ風') }}</button>
                 </div>
             </div>
 
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-                <button type="button" id="studio-ai-run-btn" class="btn btn-blue btn-sm" onclick="runStudioAiSuggest()" @disabled(empty($aiSummary['has_api_key']))>✨ Gemini に提案させる</button>
-                <button type="button" id="studio-ai-undo-btn" class="btn btn-warn btn-sm" style="display:none;" onclick="undoStudioAi()">↩️ AI変更前に戻す</button>
+                <button type="button" id="studio-ai-run-btn" class="btn btn-blue btn-sm" onclick="runStudioAiSuggest()" @disabled(empty($aiSummary['has_api_key']))>{{ __('✨ Gemini に提案させる') }}</button>
+                <button type="button" id="studio-ai-undo-btn" class="btn btn-warn btn-sm" style="display:none;" onclick="undoStudioAi()">{{ __('↩️ AI変更前に戻す') }}</button>
             </div>
             <div id="studio-ai-status" style="display:none;font-size:0.78rem;padding:8px 10px;border-radius:8px;background:var(--a-bg);border:1px solid var(--a-blue);margin-bottom:14px;line-height:1.5;"></div>
 
             <div style="padding-top:12px;border-top:1px solid var(--a-border);">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                    <strong style="font-size:0.88rem;">🍌 Nano Banana ヘッダーバナー生成</strong>
-                    <span style="font-size:0.72rem;color:var(--a-muted);">約 {{ number_format(($aiSummary['image_pricing']['image_usd'] ?? 0.039) * ($aiSummary['usd_jpy'] ?? 155), 1) }} 円/枚</span>
+                    <strong style="font-size:0.88rem;">{{ __('🍌 Nano Banana ヘッダーバナー生成') }}</strong>
+                    <span style="font-size:0.72rem;color:var(--a-muted);">{{ __('約') }} {{ number_format(($aiSummary['image_pricing']['image_usd'] ?? 0.039) * ($aiSummary['usd_jpy'] ?? 155), 1) }} {{ __('円/枚') }}</span>
                 </div>
                 <div class="field">
-                    <label>現在のヘッダーバナー URL（直接指定も可）</label>
+                    <label>{{ __('現在のヘッダーバナー URL（直接指定も可）') }}</label>
                     <input type="text" id="studio-banner-url" class="input" style="font-size:0.8rem;" data-path="header_banner_url" value="{{ $activeConfig['header_banner_url'] ?? '' }}" placeholder="/images/tamo3-header-banner.jpg">
                 </div>
                 <div class="field">
-                    <label>新しいバナーのイメージ（プロンプト）</label>
-                    <textarea id="studio-nb-prompt" rows="2" placeholder="例: テック系ブログの横長ヘッダーバナー、清潔感のあるミントグリーン背景、モダンな幾何学デザイン"></textarea>
+                    <label>{{ __('新しいバナーのイメージ（プロンプト）') }}</label>
+                    <textarea id="studio-nb-prompt" rows="2" placeholder="{{ __('例: テック系ブログの横長ヘッダーバナー、清潔感のあるミントグリーン背景、モダンな幾何学デザイン') }}"></textarea>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
                     <select id="studio-nb-style" style="width:auto;flex:1;padding:5px 8px;font-size:0.78rem;">
-                        <option value="retro-illustration">80年代レトロイラスト</option>
-                        <option value="pixel-art">ピクセルアート</option>
-                        <option value="diagram">フラットデザイン</option>
+                        <option value="retro-illustration">{{ __('80年代レトロイラスト') }}</option>
+                        <option value="pixel-art">{{ __('ピクセルアート') }}</option>
+                        <option value="diagram">{{ __('フラットデザイン') }}</option>
                     </select>
-                    <button type="button" id="studio-nb-btn" class="btn btn-warn btn-sm" onclick="runStudioNanoBanana()" @disabled(empty($aiSummary['has_api_key']))>🍌 バナー生成</button>
+                    <button type="button" id="studio-nb-btn" class="btn btn-warn btn-sm" onclick="runStudioNanoBanana()" @disabled(empty($aiSummary['has_api_key']))>{{ __('🍌 バナー生成') }}</button>
                 </div>
                 <div id="studio-nb-status" style="display:none;font-size:0.78rem;padding:8px 10px;border-radius:8px;background:var(--a-bg);border:1px solid #f59e0b;margin-bottom:8px;"></div>
                 <div id="studio-nb-preview-box" style="display:none;">
                     <img id="studio-nb-img" src="" alt="Generated banner" style="width:100%;border-radius:8px;border:1px solid var(--a-border);margin-bottom:6px;">
                     <div style="display:flex;gap:6px;">
-                        <button type="button" class="btn btn-primary btn-sm" onclick="applyStudioBanner()">🖼️ バナーに適用</button>
-                        <button type="button" class="btn btn-ghost btn-sm" onclick="restoreOriginalBanner()">元のバナーに戻す</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="applyStudioBanner()">{{ __('🖼️ バナーに適用') }}</button>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="restoreOriginalBanner()">{{ __('元のバナーに戻す') }}</button>
                     </div>
                 </div>
             </div>
@@ -395,20 +395,20 @@
         <form action="{{ route('admin.studio.publish') }}" method="post" id="publish-form" style="padding:14px 16px;border-top:1px solid var(--a-border);background:var(--a-panel-2);display:grid;gap:8px;">
             @csrf
             <input type="hidden" name="config_json" id="config_json_input">
-            <input type="text" id="theme_name_input" name="theme_name" class="input" placeholder="バージョン名（例: 春のパピコンテーマ）" style="font-size:0.84rem;padding:7px 10px;">
-            <button type="submit" class="btn btn-primary" style="width:100%;">このデザインをサイトに公開する</button>
+            <input type="text" id="theme_name_input" name="theme_name" class="input" placeholder="{{ __('バージョン名（例: 春のパピコンテーマ）') }}" style="font-size:0.84rem;padding:7px 10px;">
+            <button type="submit" class="btn btn-primary" style="width:100%;">{{ __('このデザインをサイトに公開する') }}</button>
         </form>
     </div>
 
     {{-- Live Preview --}}
     <div class="preview-shell">
         <div class="preview-toolbar">
-            <div style="font-size:0.84rem;font-weight:700;color:var(--a-accent);">ライブプレビュー <span id="sync-status" style="color:var(--a-muted);font-weight:400;margin-left:8px;">同期済み</span></div>
+            <div style="font-size:0.84rem;font-weight:700;color:var(--a-accent);">{{ __('ライブプレビュー') }} <span id="sync-status" style="color:var(--a-muted);font-weight:400;margin-left:8px;">{{ __('同期済み') }}</span></div>
             <div style="display:flex;gap:6px;">
                 <button type="button" class="btn btn-ghost btn-sm" onclick="setViewport('100%')">PC</button>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="setViewport('768px')">タブレット</button>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="setViewport('390px')">スマホ</button>
-                <button type="button" class="btn btn-blue btn-sm" onclick="pushPreview()">再読込</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="setViewport('768px')">{{ __('タブレット') }}</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="setViewport('390px')">{{ __('スマホ') }}</button>
+                <button type="button" class="btn btn-blue btn-sm" onclick="pushPreview()">{{ __('再読込') }}</button>
             </div>
         </div>
         <div class="preview-stage">
@@ -504,13 +504,13 @@ function renderMenu() {
 }
 function addMenuItem() {
     themeConfig.menu = themeConfig.menu || [];
-    themeConfig.menu.push({ label: '新規リンク', url: '/' });
+    themeConfig.menu.push({ label: @json(__('新規リンク')), url: '/' });
     renderMenu();
     schedulePreview();
 }
 
 function schedulePreview() {
-    document.getElementById('sync-status').textContent = '更新中...';
+    document.getElementById('sync-status').textContent = @json(__('更新中...'));
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(pushPreview, 260);
 }
@@ -528,9 +528,9 @@ async function pushPreview() {
         });
         const iframe = document.getElementById('studio_iframe');
         iframe.src = '{{ route("blog.index", ["studio_preview" => 1]) }}&_t=' + Date.now();
-        document.getElementById('sync-status').textContent = '同期済み';
+        document.getElementById('sync-status').textContent = @json(__('同期済み'));
     } catch (e) {
-        document.getElementById('sync-status').textContent = '同期エラー';
+        document.getElementById('sync-status').textContent = @json(__('同期エラー'));
     }
 }
 
@@ -593,14 +593,14 @@ async function runStudioAiSuggest() {
     const btn = document.getElementById('studio-ai-run-btn');
     if (instruction.length < 3) {
         st.style.display = 'block';
-        st.textContent = 'デザインの要望を入力してください。';
+        st.textContent = @json(__('デザインの要望を入力してください。'));
         return;
     }
 
     btn.disabled = true;
     st.style.display = 'block';
     st.style.borderColor = '#38bdf8';
-    st.textContent = '⏳ Gemini が配色とレイアウトをデザインしています...';
+    st.textContent = @json(__('⏳ Gemini が配色とレイアウトをデザインしています...'));
 
     try {
         const res = await fetch(STUDIO_AI_SUGGEST_URL, {
@@ -611,7 +611,7 @@ async function runStudioAiSuggest() {
         const data = await res.json();
         if (!res.ok || !data.ok) {
             st.style.borderColor = '#ef4444';
-            st.textContent = '❌ ' + (data.message || 'テーマ提案に失敗しました');
+            st.textContent = '❌ ' + (data.message || @json(__('テーマ提案に失敗しました')));
             return;
         }
 
@@ -622,13 +622,13 @@ async function runStudioAiSuggest() {
         const nameInput = document.getElementById('theme_name_input');
         if (nameInput && data.theme_name) nameInput.value = data.theme_name;
 
-        const costTxt = data.usage ? `（目安 約${Number(data.usage.jpy).toFixed(2)}円）` : '';
+        const costTxt = data.usage ? `${@json(__('（目安 約'))}${Number(data.usage.jpy).toFixed(2)}${@json(__('円）'))}` : '';
         st.style.borderColor = '#22c55e';
-        st.innerHTML = `✅ <strong>${data.theme_name || 'AIデザイン案'}</strong> をライブプレビューへ適用しました ${costTxt}<br><span style="color:var(--a-muted);">${data.summary || ''}</span>`;
+        st.innerHTML = `✅ <strong>${data.theme_name || 'AIデザイン案'}</strong> ${@json(__('をライブプレビューへ適用しました'))} ${costTxt}<br><span style="color:var(--a-muted);">${data.summary || ''}</span>`;
         pushPreview();
     } catch (e) {
         st.style.borderColor = '#ef4444';
-        st.textContent = '❌ 通信エラーが発生しました。';
+        st.textContent = @json(__('❌ 通信エラーが発生しました。'));
     } finally {
         btn.disabled = false;
     }
@@ -642,7 +642,7 @@ function undoStudioAi() {
     document.getElementById('studio-ai-undo-btn').style.display = 'none';
     const st = document.getElementById('studio-ai-status');
     st.style.display = 'block';
-    st.textContent = '↩️ AI 適用前のデザインに戻しました。';
+    st.textContent = @json(__('↩️ AI 適用前のデザインに戻しました。'));
     pushPreview();
 }
 
@@ -652,14 +652,14 @@ async function runStudioNanoBanana() {
     const btn = document.getElementById('studio-nb-btn');
     if (prompt.length < 3) {
         st.style.display = 'block';
-        st.textContent = 'バナーのイメージを入力してください。';
+        st.textContent = @json(__('バナーのイメージを入力してください。'));
         return;
     }
 
     btn.disabled = true;
     st.style.display = 'block';
     st.style.borderColor = '#f59e0b';
-    st.textContent = '⏳ Nano Banana でヘッダーバナーを生成中（15〜30秒）...';
+    st.textContent = @json(__('⏳ Nano Banana でヘッダーバナーを生成中（15〜30秒）...'));
 
     try {
         const res = await fetch(STUDIO_NB_URL, {
@@ -675,19 +675,19 @@ async function runStudioNanoBanana() {
         const data = await res.json();
         if (!res.ok || !data.ok) {
             st.style.borderColor = '#ef4444';
-            st.textContent = '❌ ' + (data.message || '生成に失敗しました');
+            st.textContent = '❌ ' + (data.message || @json(__('生成に失敗しました')));
             return;
         }
 
         studioLastBannerUrl = data.media.url;
         document.getElementById('studio-nb-img').src = studioLastBannerUrl;
         document.getElementById('studio-nb-preview-box').style.display = 'block';
-        const costTxt = data.usage ? `（目安 約${Number(data.usage.jpy).toFixed(1)}円）` : '';
+        const costTxt = data.usage ? `${@json(__('（目安 約'))}${Number(data.usage.jpy).toFixed(1)}${@json(__('円）'))}` : '';
         st.style.borderColor = '#22c55e';
-        st.textContent = `✅ バナー生成完了！${costTxt} 下の「バナーに適用」でプレビュー確認できます。`;
+        st.textContent = `${@json(__('✅ バナー生成完了！'))}${costTxt} ${@json(__('下の「バナーに適用」でプレビュー確認できます。'))}`;
     } catch (e) {
         st.style.borderColor = '#ef4444';
-        st.textContent = '❌ 通信エラーが発生しました。';
+        st.textContent = @json(__('❌ 通信エラーが発生しました。'));
     } finally {
         btn.disabled = false;
     }

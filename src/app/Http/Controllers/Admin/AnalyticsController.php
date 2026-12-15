@@ -46,8 +46,8 @@ class AnalyticsController extends Controller
         return back()->with(
             $ok ? 'status' : 'error',
             $ok
-                ? (AdminLocale::isEnglish() ? 'Analytics summary sent to Discord!' : 'アクセス解析サマリーをDiscordへ送信しました。')
-                : (AdminLocale::isEnglish() ? 'Discord Webhook URL is not configured or failed.' : 'Discord Webhook URLが未設定か、送信に失敗しました。')
+                ? (AdminLocale::isEnglish() ? 'Analytics summary sent to Discord!' : __('アクセス解析サマリーをDiscordへ送信しました。'))
+                : (AdminLocale::isEnglish() ? 'Discord Webhook URL is not configured or failed.' : __('Discord Webhook URLが未設定か、送信に失敗しました。'))
         );
     }
 
@@ -185,7 +185,7 @@ class AnalyticsController extends Controller
         }
         $ctrl = app(self::class);
         $r = $ctrl->buildReport($range, false);
-        $label = $range === 'all' ? '全期間' : ($range === '1' ? '過去24時間' : "過去{$range}日間");
+        $label = $range === 'all' ? __('全期間') : ($range === '1' ? __('過去24時間') : "過去{$range}日間");
 
         $langLines = [];
         foreach (array_slice($r['byLang'], 0, 6) as $l) {
@@ -203,11 +203,11 @@ class AnalyticsController extends Controller
                 'title' => "📊 {$siteName} アクセス解析サマリー（{$label}）",
                 'color' => 0x0F766E,
                 'fields' => [
-                    ['name' => '合計PV（Bot除外）', 'value' => number_format($r['totalViews']) . ' PV', 'inline' => true],
-                    ['name' => 'ユニーク訪問者', 'value' => number_format($r['uniqueVisitors']) . ' UV', 'inline' => true],
-                    ['name' => '累計ダウンロード', 'value' => number_format($r['totalDownloads']) . ' DL', 'inline' => true],
-                    ['name' => '言語別トップ', 'value' => $langLines ? implode("\n", $langLines) : 'データなし', 'inline' => false],
-                    ['name' => '人気記事トップ5', 'value' => $postLines ? implode("\n", $postLines) : 'データなし', 'inline' => false],
+                    ['name' => __('合計PV（Bot除外）'), 'value' => number_format($r['totalViews']) . ' PV', 'inline' => true],
+                    ['name' => __('ユニーク訪問者'), 'value' => number_format($r['uniqueVisitors']) . ' UV', 'inline' => true],
+                    ['name' => __('累計ダウンロード'), 'value' => number_format($r['totalDownloads']) . ' DL', 'inline' => true],
+                    ['name' => __('言語別トップ'), 'value' => $langLines ? implode("\n", $langLines) : __('データなし'), 'inline' => false],
+                    ['name' => __('人気記事トップ5'), 'value' => $postLines ? implode("\n", $postLines) : __('データなし'), 'inline' => false],
                 ],
                 'timestamp' => now()->toIso8601String(),
             ]],

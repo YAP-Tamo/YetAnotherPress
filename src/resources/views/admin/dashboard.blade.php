@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'ダッシュボード')
-@section('heading', 'ダッシュボード')
+@section('title', __('ダッシュボード'))
+@section('heading', __('ダッシュボード'))
 
 @section('actions')
-    <a href="{{ route('admin.posts.create') }}" class="btn btn-primary">+ 新規記事を作成</a>
+    <a href="{{ route('admin.posts.create') }}" class="btn btn-primary">{{ __('+ 新規記事を作成') }}</a>
     @if(auth()->user()->canDesign())
         <a href="{{ route('admin.studio.index') }}" class="btn btn-blue">Visual Theme Studio</a>
     @endif
@@ -13,19 +13,19 @@
 @section('content')
     <div class="grid-4" style="margin-bottom:20px;">
         <div class="card" style="margin-bottom:0;">
-            <div style="font-size:0.8rem;color:var(--a-muted);">公開記事 / 下書き</div>
+            <div style="font-size:0.8rem;color:var(--a-muted);">{{ __('公開記事 / 下書き') }}</div>
             <div style="font-size:1.7rem;font-weight:800;color:var(--a-accent);">{{ $stats['published_posts'] }} <span style="font-size:1rem;color:var(--a-muted);">/ {{ $stats['draft_posts'] }}</span></div>
         </div>
         <div class="card" style="margin-bottom:0;">
-            <div style="font-size:0.8rem;color:var(--a-muted);">承認待ちコメント</div>
+            <div style="font-size:0.8rem;color:var(--a-muted);">{{ __('承認待ちコメント') }}</div>
             <div style="font-size:1.7rem;font-weight:800;color:{{ $stats['pending_comments'] > 0 ? 'var(--a-warn)' : 'var(--a-text)' }};">{{ $stats['pending_comments'] }}</div>
         </div>
         <div class="card" style="margin-bottom:0;">
-            <div style="font-size:0.8rem;color:var(--a-muted);">有効な WAF ルール</div>
+            <div style="font-size:0.8rem;color:var(--a-muted);">{{ __('有効な WAF ルール') }}</div>
             <div style="font-size:1.7rem;font-weight:800;color:var(--a-blue);">{{ $stats['active_rules'] }}</div>
         </div>
         <div class="card" style="margin-bottom:0;">
-            <div style="font-size:0.8rem;color:var(--a-muted);">直近24h セキュリティ警告</div>
+            <div style="font-size:0.8rem;color:var(--a-muted);">{{ __('直近24h セキュリティ警告') }}</div>
             <div style="font-size:1.7rem;font-weight:800;color:{{ $stats['recent_warnings'] > 0 ? 'var(--a-danger)' : 'var(--a-accent)' }};">{{ $stats['recent_warnings'] }}</div>
         </div>
     </div>
@@ -34,15 +34,15 @@
         <div class="card" style="border-color: {{ $securityMode === 'normal' ? 'var(--a-border)' : 'var(--a-warn)' }};">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
                 <div>
-                    <h2 style="margin-bottom:4px;">セキュリティ即応コントロール</h2>
+                    <h2 style="margin-bottom:4px;">{{ __('セキュリティ即応コントロール') }}</h2>
                     <div style="font-size:0.86rem;color:var(--a-muted);">
-                        現在の稼働モード:
+                        {{ __('現在の稼働モード:') }}
                         @if($securityMode === 'lockdown')
-                            <span class="badge badge-danger">緊急ロックダウン中（公開停止）</span>
+                            <span class="badge badge-danger">{{ __('緊急ロックダウン中（公開停止）') }}</span>
                         @elseif($securityMode === 'read_only')
-                            <span class="badge badge-warn">読み取り専用モード（投稿・コメント停止）</span>
+                            <span class="badge badge-warn">{{ __('読み取り専用モード（投稿・コメント停止）') }}</span>
                         @else
-                            <span class="badge badge-ok">通常稼働</span>
+                            <span class="badge badge-ok">{{ __('通常稼働') }}</span>
                         @endif
                     </div>
                 </div>
@@ -50,17 +50,17 @@
                     <form action="{{ route('admin.security.quick_mode') }}" method="post">
                         @csrf
                         <input type="hidden" name="mode" value="normal">
-                        <button type="submit" class="btn btn-ghost btn-sm">通常稼働</button>
+                        <button type="submit" class="btn btn-ghost btn-sm">{{ __('通常稼働') }}</button>
                     </form>
                     <form action="{{ route('admin.security.quick_mode') }}" method="post">
                         @csrf
                         <input type="hidden" name="mode" value="read_only">
-                        <button type="submit" class="btn btn-warn btn-sm">読み取り専用にする</button>
+                        <button type="submit" class="btn btn-warn btn-sm">{{ __('読み取り専用にする') }}</button>
                     </form>
-                    <form action="{{ route('admin.security.quick_mode') }}" method="post" onsubmit="return confirm('公開サイトを緊急ロックダウン（503停止）しますか？');">
+                    <form action="{{ route('admin.security.quick_mode') }}" method="post" onsubmit="return confirm({{ json_encode(__('公開サイトを緊急ロックダウン（503停止）しますか？')) }});">
                         @csrf
                         <input type="hidden" name="mode" value="lockdown">
-                        <button type="submit" class="btn btn-danger btn-sm">緊急ロックダウン</button>
+                        <button type="submit" class="btn btn-danger btn-sm">{{ __('緊急ロックダウン') }}</button>
                     </form>
                 </div>
             </div>
@@ -69,9 +69,9 @@
 
     <div class="grid-2">
         <div class="card">
-            <h2>最近更新した記事・ページ</h2>
+            <h2>{{ __('最近更新した記事・ページ') }}</h2>
             <table>
-                <thead><tr><th>タイトル</th><th>状態</th><th>更新</th></tr></thead>
+                <thead><tr><th>{{ __('タイトル') }}</th><th>{{ __('状態') }}</th><th>{{ __('更新') }}</th></tr></thead>
                 <tbody>
                 @foreach($recentPosts as $p)
                     <tr>
@@ -85,9 +85,9 @@
         </div>
 
         <div class="card">
-            <h2>最新セキュリティ監査ログ</h2>
+            <h2>{{ __('最新セキュリティ監査ログ') }}</h2>
             <table>
-                <thead><tr><th>種別</th><th>IP</th><th>時刻</th></tr></thead>
+                <thead><tr><th>{{ __('種別') }}</th><th>IP</th><th>{{ __('時刻') }}</th></tr></thead>
                 <tbody>
                 @forelse($recentLogs as $log)
                     <tr>
@@ -100,7 +100,7 @@
                         <td style="color:var(--a-muted);">{{ $log->created_at->format('m-d H:i') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="3" style="color:var(--a-muted);">ログはまだありません。</td></tr>
+                    <tr><td colspan="3" style="color:var(--a-muted);">{{ __('ログはまだありません。') }}</td></tr>
                 @endforelse
                 </tbody>
             </table>
