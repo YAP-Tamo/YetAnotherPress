@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', '管理画面') — YetAnotherPress</title>
+    <style>
+        :root {
+            --a-bg: #0b1116;
+            --a-panel: #111921;
+            --a-panel-2: #17222d;
+            --a-border: #243443;
+            --a-text: #e6eef5;
+            --a-muted: #8ca0b3;
+            --a-accent: #2ee5a8;
+            --a-blue: #38bdf8;
+            --a-warn: #f59e0b;
+            --a-danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+            background: var(--a-bg);
+            color: var(--a-text);
+            display: flex;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        a { color: var(--a-blue); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .admin-nav {
+            width: 244px;
+            background: var(--a-panel);
+            border-right: 1px solid var(--a-border);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .admin-brand {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--a-accent);
+            padding: 6px 10px 14px;
+            border-bottom: 1px solid var(--a-border);
+            margin-bottom: 8px;
+        }
+        .admin-brand small { display: block; font-size: 0.72rem; color: var(--a-muted); font-weight: 500; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border-radius: 8px;
+            color: var(--a-text);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .nav-link:hover { background: var(--a-panel-2); text-decoration: none; }
+        .nav-link.active { background: rgba(46, 229, 168, 0.14); color: var(--a-accent); }
+        .nav-section { font-size: 0.72rem; color: var(--a-muted); padding: 12px 12px 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+        .admin-main { flex: 1; min-width: 0; padding: 26px 32px; }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--a-border);
+            flex-wrap: wrap;
+        }
+        .topbar h1 { font-size: 1.45rem; }
+
+        .card {
+            background: var(--a-panel);
+            border: 1px solid var(--a-border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .card h2 { font-size: 1.05rem; margin-bottom: 14px; color: var(--a-text); }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover { opacity: 0.9; text-decoration: none; }
+        .btn-primary { background: var(--a-accent); color: #07130f; }
+        .btn-blue { background: var(--a-blue); color: #07131a; }
+        .btn-warn { background: var(--a-warn); color: #1a1000; }
+        .btn-danger { background: var(--a-danger); color: #fff; }
+        .btn-ghost { background: var(--a-panel-2); color: var(--a-text); border-color: var(--a-border); }
+        .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+        .field { margin-bottom: 14px; }
+        .field label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--a-muted); margin-bottom: 5px; }
+        .input, select, textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--a-border);
+            background: var(--a-bg);
+            color: var(--a-text);
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--a-border); vertical-align: top; }
+        th { color: var(--a-muted); font-weight: 600; font-size: 0.8rem; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+        .badge-ok { background: rgba(46, 229, 168, 0.16); color: var(--a-accent); }
+        .badge-warn { background: rgba(245, 158, 11, 0.18); color: var(--a-warn); }
+        .badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .badge-muted { background: var(--a-panel-2); color: var(--a-muted); }
+
+        .alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 0.9rem; }
+        .alert-ok { background: rgba(46, 229, 168, 0.12); border: 1px solid var(--a-accent); color: #bff7e2; }
+        .alert-err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--a-danger); color: #fecaca; }
+
+        @media (max-width: 960px) {
+            body { flex-direction: column; }
+            .admin-nav { width: 100%; border-right: none; border-bottom: 1px solid var(--a-border); }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+    </style>
+    @stack('styles')
+</head>
+<body>
+<aside class="admin-nav">
+    <div class="admin-brand">
+        YetAnotherPress CMS
+        <small>Security-First &amp; Visual Studio</small>
+    </div>
+
+    <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">ダッシュボード</a>
+
+    <div class="nav-section">コンテンツ</div>
+    <a href="{{ route('admin.posts.index', ['type' => 'post']) }}" class="nav-link {{ request()->routeIs('admin.posts.*') && request('type', 'post') !== 'page' ? 'active' : '' }}">記事管理</a>
+    <a href="{{ route('admin.posts.index', ['type' => 'page']) }}" class="nav-link {{ request()->routeIs('admin.posts.*') && request('type') === 'page' ? 'active' : '' }}">固定ページ</a>
+    <a href="{{ route('admin.taxonomy.index') }}" class="nav-link {{ request()->routeIs('admin.taxonomy.*') ? 'active' : '' }}">カテゴリー・タグ</a>
+    <a href="{{ route('admin.media.index') }}" class="nav-link {{ request()->routeIs('admin.media.*') ? 'active' : '' }}">メディアライブラリ</a>
+    <a href="{{ route('admin.downloads.index') }}" class="nav-link {{ request()->routeIs('admin.downloads.*') ? 'active' : '' }}">
+        <span>配布ファイル</span>
+        <span class="badge badge-muted">DL</span>
+    </a>
+    @if(auth()->user()->canModerate())
+        <a href="{{ route('admin.comments.index') }}" class="nav-link {{ request()->routeIs('admin.comments.*') ? 'active' : '' }}">コメント管理</a>
+    @endif
+
+    @if(auth()->user()->canDesign())
+        <div class="nav-section">デザイン（ノーコード）</div>
+        <a href="{{ route('admin.studio.index') }}" class="nav-link {{ request()->routeIs('admin.studio.*') ? 'active' : '' }}">
+            <span>Visual Theme Studio</span>
+            <span class="badge badge-ok">LIVE</span>
+        </a>
+    @endif
+
+    @if(auth()->user()->isAdmin())
+        <div class="nav-section">セキュリティ・運用</div>
+        <a href="{{ route('admin.ai.index') }}" class="nav-link {{ request()->routeIs('admin.ai.*') ? 'active' : '' }}">
+            <span>AI 設定 (Gemini)</span>
+            <span class="badge badge-ok">AI</span>
+        </a>
+        <a href="{{ route('admin.api_tokens.index') }}" class="nav-link {{ request()->routeIs('admin.api_tokens.*') ? 'active' : '' }}">
+            <span>API キー管理</span>
+            <span class="badge badge-muted">API</span>
+        </a>
+        <a href="{{ route('admin.ads.index') }}" class="nav-link {{ request()->routeIs('admin.ads.*') ? 'active' : '' }}">
+            <span>広告管理 (Ads)</span>
+            <span class="badge badge-warn">AD</span>
+        </a>
+        <a href="{{ route('admin.import_wp.index') }}" class="nav-link {{ request()->routeIs('admin.import_wp.*') ? 'active' : '' }}">
+            <span>ブログ移行 (WP/MT)</span>
+            <span class="badge badge-muted">IMP</span>
+        </a>
+        <a href="{{ route('admin.corporate.index') }}" class="nav-link {{ request()->routeIs('admin.corporate.*') ? 'active' : '' }}">
+            <span>企業サイト・解析</span>
+            <span class="badge badge-ok">CORP</span>
+        </a>
+        <a href="{{ route('admin.inquiries.index') }}" class="nav-link {{ request()->routeIs('admin.inquiries.*') ? 'active' : '' }}">
+            <span>お問い合わせ・リード</span>
+            <span class="badge badge-blue" style="background:rgba(56,189,248,0.18);color:var(--a-blue);">CRM</span>
+        </a>
+        <a href="{{ route('admin.shop.index') }}" class="nav-link {{ request()->routeIs('admin.shop.*') ? 'active' : '' }}">
+            <span>ショップ・EC管理</span>
+            <span class="badge badge-ok">EC</span>
+        </a>
+        <a href="{{ route('admin.security.index') }}" class="nav-link {{ request()->routeIs('admin.security.*') ? 'active' : '' }}">
+            <span>セキュリティセンター</span>
+            <span class="badge badge-warn">SOC</span>
+        </a>
+        <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">ユーザー・権限</a>
+    @endif
+
+    <div class="nav-section">アカウント保護</div>
+    <a href="{{ route('admin.2fa.setup') }}" class="nav-link {{ request()->routeIs('admin.2fa.*') ? 'active' : '' }}">
+        <span>2段階認証 (2FA)</span>
+        <span class="badge {{ auth()->user()->totp_enabled ? 'badge-ok' : 'badge-warn' }}">
+            {{ auth()->user()->totp_enabled ? 'ON' : 'OFF' }}
+        </span>
+    </a>
+
+    <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--a-border);display:grid;gap:8px;">
+        <a href="{{ route('blog.index') }}" target="_blank" class="btn btn-ghost btn-sm">公開サイトを見る ↗</a>
+        <div style="font-size:0.76rem;color:var(--a-muted);padding:0 4px;">
+            {{ auth()->user()->name }} ({{ auth()->user()->role }})
+        </div>
+        <form action="{{ route('admin.logout') }}" method="post">
+            @csrf
+            <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;">ログアウト</button>
+        </form>
+        <div style="font-size:0.68rem;color:var(--a-muted);padding:4px 4px 0;line-height:1.4;">
+            &copy; 2026 NL Tech Works<br>YetAnotherPress (無断改変・商用化禁止)
+        </div>
+    </div>
+</aside>
+
+<main class="admin-main">
+    <div class="topbar">
+        <h1>@yield('heading', '管理画面')</h1>
+        <div>@yield('actions')</div>
+    </div>
+
+    @if(session('status'))
+        <div class="alert alert-ok">{{ session('status') }}</div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-err">{{ session('error') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="alert alert-err">
+            <ul style="margin-left:18px;">
+                @foreach($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    @yield('content')
+</main>
+@stack('scripts')
+</body>
+</html>

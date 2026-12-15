@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>YetAnotherPress Complete Installation &amp; Operations Guide</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 15mm 14mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #1e293b; font-size: 9.2pt; line-height: 1.62; background: #fff; }
+  .cover {
+    width: 210mm; height: 297mm;
+    background: linear-gradient(155deg, #07191f 0%, #0d3542 52%, #081e26 100%);
+    color: #f1f5f9; padding: 36mm 24mm 26mm; display: flex; flex-direction: column; justify-content: space-between;
+    page-break-after: always;
+  }
+  .bar { width: 68px; height: 6px; background: #2ee5a8; border-radius: 3px; margin-bottom: 18px; }
+  .kicker { font-family: Consolas, monospace; font-size: 10pt; letter-spacing: 0.14em; color: #2ee5a8; margin-bottom: 14px; }
+  .cover h1 { font-size: 31pt; line-height: 1.2; font-weight: 800; color: #fff; margin-bottom: 14px; }
+  .cover-sub { font-size: 12.5pt; color: #cbd5e1; line-height: 1.6; max-width: 155mm; margin-bottom: 24px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .pill { font-size: 8.5pt; padding: 5px 12px; border-radius: 999px; background: rgba(46,229,168,0.14); border: 1px solid rgba(46,229,168,0.45); color: #a7f3d0; font-weight: 700; }
+  .cbox { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 16px 20px; }
+  .cbox h3 { color: #f5b942; font-size: 10pt; margin-bottom: 8px; }
+  .cbox ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 9pt; color: #e2e8f0; }
+  .cfoot { border-top: 1px solid rgba(255,255,255,0.18); padding-top: 14px; display: flex; justify-content: space-between; font-size: 8.5pt; color: #94a3b8; }
+
+  .ch-break { page-break-before: always; }
+  h1.ch { font-size: 16.5pt; font-weight: 800; color: #0d3542; border-bottom: 2.5px solid #0d3542; padding-bottom: 6px; margin-bottom: 13px; }
+  .num { display: inline-block; background: #0d3542; color: #2ee5a8; font-size: 9pt; padding: 2px 9px; border-radius: 5px; margin-right: 10px; vertical-align: middle; font-family: Consolas, monospace; }
+  h2 { font-size: 11.4pt; font-weight: 700; color: #0f4c5c; margin: 13px 0 6px; padding-left: 9px; border-left: 4px solid #2ee5a8; page-break-after: avoid; }
+  p { margin-bottom: 7px; }
+  ul, ol { margin: 0 0 8px 20px; }
+  li { margin-bottom: 3px; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 8px 11px; border-radius: 7px; font-family: Consolas, monospace; font-size: 7.9pt; line-height: 1.45; white-space: pre-wrap; word-break: break-all; margin: 6px 0 10px; border: 1px solid #1e293b; break-inside: avoid; }
+  code { font-family: Consolas, monospace; background: #f1f5f9; color: #0f4c5c; padding: 1px 4px; border-radius: 4px; font-size: 8.5pt; }
+  pre code { background: none; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 8.6pt; break-inside: avoid; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef6f8; color: #0d3542; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .callout { border-radius: 8px; padding: 9px 12px; margin: 8px 0 12px; font-size: 8.8pt; break-inside: avoid; }
+  .c-tip { background: #ecfdf5; border-left: 4px solid #10b981; color: #064e3b; }
+  .c-warn { background: #fffbeb; border-left: 4px solid #f59e0b; color: #78350f; }
+  .c-info { background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e3a8a; }
+  .callout strong.ct { display: block; margin-bottom: 2px; }
+  .toc { list-style: none; margin: 8px 0 0 0; }
+  .toc li { display: flex; justify-content: space-between; padding: 7px 4px; border-bottom: 1px dotted #cbd5e1; font-size: 9.8pt; }
+  .toc span { font-size: 8.4pt; color: #64748b; }
+  .diag { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; margin: 8px 0 12px; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="bar"></div>
+    <div class="kicker">YETANOTHERPRESS // COMPLETE INSTALLATION &amp; OPERATIONS MANUAL</div>
+    <h1>YetAnotherPress<br>Complete Guide</h1>
+    <p class="cover-sub">
+      "Not WordPress. Just a safer, calmer, design-first blog engine."<br>
+      End-to-end engineering manual covering Linux server provisioning, Docker &amp; Reverse Proxy SSL, YetAnotherPress deployment, Visual Theme Studio, Security Operations (SOC), and backup runbooks.
+    </p>
+    <div class="pills">
+      <span class="pill">PHP 8.4 + Laravel 13</span>
+      <span class="pill">MariaDB + Nginx / Caddy</span>
+      <span class="pill">Multi-Arch Docker</span>
+      <span class="pill">Visual Theme Studio</span>
+      <span class="pill">SOC / WAF / TOTP 2FA</span>
+    </div>
+    <div class="cbox">
+      <h3>What This Manual Covers</h3>
+      <ul>
+        <li>✓ Architecture &amp; WordPress Security Comparison</li>
+        <li>✓ Linux Server, Swap &amp; Docker Engine Setup</li>
+        <li>✓ Automatic HTTPS (Caddy) &amp; Custom Nginx Proxy</li>
+        <li>✓ All-in-One Container &amp; Manual Stack Deployment</li>
+        <li>✓ Hardening: TOTP 2FA, ADMIN_PATH &amp; composer audit</li>
+        <li>✓ Full CMS Workflow (Markdown, Media, Comments)</li>
+        <li>✓ Visual Theme Studio (No-Code Design Reference)</li>
+        <li>✓ SOC Incident Response, Backups &amp; Troubleshooting</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Target: YetAnotherPress CMS v1.0</span>
+    <span>Platforms: Linux amd64 / arm64 (Docker Compose)</span>
+    <span>December 2026</span>
+  </div>
+</section>
+
+<section>
+  <h1 class="ch"><span class="num">TOC</span>Table of Contents</h1>
+  <ul class="toc">
+    <li><strong>Chapter 1. Architecture &amp; Design Philosophy</strong><span>WordPress comparison, system diagram, requirements</span></li>
+    <li><strong>Chapter 2. Deployment Modes: One-Command vs. Custom Stack</strong><span>Caddy auto-HTTPS vs. shared Nginx reverse proxy</span></li>
+    <li><strong>Chapter 3. Linux Server Preparation &amp; Docker Setup</strong><span>DNS, firewall, 2 GB Swap, Docker CE</span></li>
+    <li><strong>Chapter 4. Reverse Proxy, Wildcard SSL &amp; Stack Deployment</strong><span>proxy-nginx, hardened Nginx, .env, migrations</span></li>
+    <li><strong>Chapter 5. Post-Install Security Hardening</strong><span>Roles, RFC 6238 TOTP 2FA, ADMIN_PATH, composer audit</span></li>
+    <li><strong>Chapter 6. Publishing &amp; Content Management</strong><span>Posts/Pages, SafeMarkdown, Media, Comments, RSS</span></li>
+    <li><strong>Chapter 7. Visual Theme Studio Reference (No-Code)</strong><span>Presets, colors, typography, layout, widgets, rollback</span></li>
+    <li><strong>Chapter 8. Security Operations (SOC) &amp; Backup Runbook</strong><span>Emergency modes, WAF rules, kill-switch, DB backups</span></li>
+    <li><strong>Chapter 9. Troubleshooting &amp; Operations Cheat Sheet</strong><span>Common issues &amp; daily maintenance commands</span></li>
+  </ul>
+</section>
+
+<section class="ch-break">
+  <h1 class="ch"><span class="num">CH.01</span>Architecture &amp; Design Philosophy</h1>
+  <p><strong>YetAnotherPress</strong> is built for teams and creators who want WordPress-class blogging features without WordPress's attack surface or PHP/CSS theme complexity. It combines <strong>structural attack-surface reduction</strong>, <strong>instant incident response controls</strong>, and a <strong>no-code Visual Theme Studio</strong>.</p>
+  <table>
+    <thead><tr><th style="width:20%;">Capability</th><th style="width:40%;">Traditional WordPress</th><th style="width:40%;">YetAnotherPress</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Visual Design</strong></td><td>Often requires PHP child themes &amp; custom CSS</td><td>Live split-screen <strong>Visual Theme Studio</strong> (validated JSON only) + one-click rollback</td></tr>
+      <tr><td><strong>Attack Surface</strong></td><td>Arbitrary PHP plugins, XML-RPC, mixed raw HTML</td><td>No arbitrary PHP plugins, XSS-proof <code>SafeMarkdown</code>, Nginx blocks <code>/storage/*.php</code></td></tr>
+      <tr><td><strong>Incident Response</strong></td><td>Requires external WAF or SSH intervention</td><td>Built-in <strong>SOC</strong>: Read-Only / Lockdown modes, dynamic WAF, session kill-switch</td></tr>
+      <tr><td><strong>Authentication</strong></td><td>Fixed <code>/wp-login.php</code> constantly targeted</td><td>Customizable <code>ADMIN_PATH</code> + built-in offline <strong>RFC 6238 TOTP 2FA</strong></td></tr>
+      <tr><td><strong>Dependency Audit</strong></td><td>Manual tracking across dozens of plugins</td><td>One-click <strong><code>composer audit</code></strong> CVE scan inside Security Center</td></tr>
+    </tbody>
+  </table>
+
+  <div class="diag">
+    <svg viewBox="0 0 720 155" width="100%" height="145" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0f4c5c"/></marker></defs>
+      <rect x="10" y="42" width="105" height="68" rx="8" fill="#eef6f8" stroke="#0d3542" stroke-width="1.4"/>
+      <text x="62" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#0d3542">Visitors</text>
+      <text x="62" y="88" text-anchor="middle" font-size="9" fill="#475569">HTTPS 443 / HTTP 80</text>
+      <line x1="115" y1="76" x2="152" y2="76" stroke="#0f4c5c" stroke-width="1.8" marker-end="url(#a2)"/>
+      <rect x="156" y="28" width="146" height="96" rx="8" fill="#0d3542"/>
+      <text x="229" y="54" text-anchor="middle" font-size="11" font-weight="bold" fill="#2ee5a8">Caddy / proxy-nginx</text>
+      <text x="229" y="73" text-anchor="middle" font-size="9" fill="#e2e8f0">Let's Encrypt TLS 1.3</text>
+      <text x="229" y="89" text-anchor="middle" font-size="9" fill="#e2e8f0">HSTS &amp; Security Headers</text>
+      <text x="229" y="106" text-anchor="middle" font-size="8.5" fill="#f5b942">Virtual Host Routing</text>
+      <line x1="302" y1="76" x2="342" y2="76" stroke="#0f4c5c" stroke-width="1.8" marker-end="url(#a2)"/>
+      <rect x="346" y="28" width="190" height="96" rx="8" fill="#f0fdf9" stroke="#10b981" stroke-width="1.4"/>
+      <text x="441" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#065f46">YetAnotherPress App</text>
+      <text x="441" y="70" text-anchor="middle" font-size="9" fill="#334155">Hardened Nginx + PHP 8.4 FPM</text>
+      <text x="441" y="86" text-anchor="middle" font-size="9" fill="#334155">Laravel 13 + SecurityGuard WAF</text>
+      <text x="441" y="102" text-anchor="middle" font-size="9" fill="#065f46">Visual Theme Studio + SOC</text>
+      <line x1="536" y1="76" x2="574" y2="76" stroke="#0f4c5c" stroke-width="1.8" marker-end="url(#a2)"/>
+      <rect x="578" y="34" width="128" height="84" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+      <text x="642" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">MariaDB 11</text>
+      <text x="642" y="83" text-anchor="middle" font-size="9" fill="#78350f">Persistent Volume</text>
+      <text x="642" y="99" text-anchor="middle" font-size="8.5" fill="#78350f">Internal Network Only</text>
+    </svg>
+  </div>
+</section>
+
+<section class="ch-break">
+  <h1 class="ch"><span class="num">CH.02-04</span>Server Setup, Docker &amp; Deployment</h1>
+  <h2>Option A: Automated One-Command Install (Recommended for Single VPS)</h2>
+  <p>Uses our multi-arch all-in-one Docker image (<code>linux/amd64</code> &amp; <code>linux/arm64</code>) paired with <strong>Caddy</strong> for zero-config Let's Encrypt HTTPS:</p>
+  <pre><code>curl -fsSL https://raw.githubusercontent.com/&lt;YOUR_ORG&gt;/yetanotherpress/main/install.sh | sudo bash</code></pre>
+  <p>The installer detects Ubuntu/Debian/Rocky/AlmaLinux, creates a 2 GB Swap file on &le;2 GB hosts, installs Docker Engine, generates random credentials and a secret <code>ADMIN_PATH</code>, and launches Caddy + YetAnotherPress + MariaDB.</p>
+
+  <h2>Option B: Manual Multi-Site Server with Shared Nginx Reverse Proxy</h2>
+  <p>When hosting multiple sites on one server (e.g., Rocky Linux 10 with a wildcard Let's Encrypt certificate):</p>
+  <pre><code># 1. Create 2 GB persistent swap
+fallocate -l 2G /swapfile &amp;&amp; chmod 600 /swapfile &amp;&amp; mkswap /swapfile &amp;&amp; swapon /swapfile
+echo '/swapfile none swap sw 0 0' &gt;&gt; /etc/fstab
+
+# 2. Install Docker CE &amp; Compose plugin (RHEL / Rocky)
+dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
+dnf install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
+docker network create proxy-net</code></pre>
+
+  <p>Place your SSL certificate under <code>/opt/reverse-proxy/certs/</code> (<code>chmod 600 privkey.pem</code>), configure <code>00-default.conf</code> (returning <code>444</code> and <code>ssl_reject_handshake on</code> for unknown hosts) and your site vhost using Docker's internal resolver <code>127.0.0.11</code>, then deploy the YetAnotherPress stack:</p>
+  <pre><code>cd /opt/retropc-web
+docker compose up -d --build
+docker exec retropc-php php artisan key:generate --force
+docker exec retropc-php php artisan storage:link
+docker exec retropc-php php artisan migrate --seed --force
+docker exec retropc-php php artisan optimize
+
+# Verify TLS + HTTP 200 locally
+curl -sS -o /dev/null -w "HTTP %{http_code} / SSL %{ssl_verify_result}\n" \
+  --resolve retropc.nl-tech-works.net:443:127.0.0.1 https://retropc.nl-tech-works.net/</code></pre>
+</section>
+
+<section class="ch-break">
+  <h1 class="ch"><span class="num">CH.05-06</span>Security Hardening &amp; Content Publishing</h1>
+  <h2>5.1 Role-Based Access Control</h2>
+  <table>
+    <thead><tr><th>Role</th><th>Posts / Pages / Media</th><th>Comments</th><th>Visual Theme Studio</th><th>SOC / Users</th></tr></thead>
+    <tbody>
+      <tr><td><strong>admin</strong></td><td>Full</td><td>Full</td><td>Full</td><td>Full</td></tr>
+      <tr><td><strong>designer</strong></td><td>Full</td><td>—</td><td><strong>Full (No server access)</strong></td><td>—</td></tr>
+      <tr><td><strong>editor</strong></td><td>Full</td><td>Full</td><td>—</td><td>—</td></tr>
+      <tr><td><strong>author</strong></td><td>Full</td><td>—</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.2 Essential Hardening Checklist</h2>
+  <ol>
+    <li><strong>Enable TOTP 2FA</strong> (<code>/{admin_path}/2fa</code>): Register the Base32 secret or <code>otpauth://</code> URI in Google Authenticator / 1Password (100% local, never sent to external QR APIs), verify with a 6-digit code, and store the 8 one-time recovery codes.</li>
+    <li><strong>Customize <code>ADMIN_PATH</code></strong>: Set <code>ADMIN_PATH=console-k9x4m</code> in <code>.env</code> and run <code>php artisan optimize</code>. The public footer automatically hides the Admin link when customized.</li>
+    <li><strong>Run <code>composer audit</code></strong>: Click <em>Run Vulnerability Scan</em> in Security Center to verify 0 known CVEs.</li>
+  </ol>
+
+  <h2>6.1 Publishing Workflow</h2>
+  <ul>
+    <li><strong>Posts &amp; Pages</strong>: Draft / Published / Scheduled status, pinned articles, per-post SEO meta tags, and automatic <strong>Revision History</strong> with one-click restore.</li>
+    <li><strong>SafeMarkdown</strong>: Escapes all raw HTML before formatting headings, lists, blockquotes, fenced code blocks, and safe links/images — structurally neutralizing stored XSS.</li>
+    <li><strong>Hardened Media Library</strong>: Enforces JPEG/PNG/GIF/WebP MIME checks + binary <code>getimagesize()</code> verification + UUID filenames; Nginx denies any <code>/storage/*.php</code> execution.</li>
+    <li><strong>Comments &amp; Feeds</strong>: Honeypot + rate-limited comments with moderation queue, one-click <em>Spam + Block IP</em>, plus automatic <code>/feed.xml</code>, <code>/sitemap.xml</code>, and <code>/search</code>.</li>
+  </ul>
+</section>
+
+<section class="ch-break">
+  <h1 class="ch"><span class="num">CH.07-09</span>Visual Theme Studio, SOC &amp; Operations</h1>
+  <h2>7.1 Visual Theme Studio (5 Tabs + Live Responsive Preview)</h2>
+  <p>Designers customize the entire site via validated JSON properties rendered as safe CSS variables — zero PHP/CSS editing required:</p>
+  <ul>
+    <li><strong>Colors</strong>: 5 built-in presets (<em>Retro CRT</em>, <em>Editorial Paper</em>, <em>Warm Kraft</em>, <em>Twilight Indigo</em>, <em>Botanical Mint</em>) + 10 individual color pickers.</li>
+    <li><strong>Typography</strong>: Independent heading/body font families, base font size (13–20px), line height (1.4–2.1), and heading scale (0.95–1.4).</li>
+    <li><strong>Layout</strong>: Header style (Split / Centered / Left), post grid (2-col / 3-col / Magazine / Classic), sidebar position (Right / Left / None), max width, border radius, shadows, and card padding.</li>
+    <li><strong>Structure &amp; Menu</strong>: Hero banner editor, section toggles, sidebar widget reordering (↑/↓), navigation menu editor, and <strong>12-version theme history with one-click rollback</strong>.</li>
+  </ul>
+
+  <h2>8.1 Security Operations Center (SOC) Incident Runbook</h2>
+  <ul>
+    <li><strong>Read-Only Mode</strong>: Instantly blocks all public POST requests/comments while keeping the blog readable.</li>
+    <li><strong>Emergency Lockdown</strong>: Serves an HTTP 503 protection shield to all non-admin traffic.</li>
+    <li><strong>Dynamic WAF Rules</strong>: Block malicious IPs (<code>ip_block</code>), paths (<code>path_block</code>), or bots (<code>ua_block</code>) immediately from the browser.</li>
+    <li><strong>Session Kill-Switch</strong>: Terminate all other active sessions in MariaDB in one click.</li>
+  </ul>
+
+  <h2>8.2 Backup, Update &amp; Troubleshooting Commands</h2>
+  <pre><code># Monthly dependency update
+docker exec retropc-php composer update --no-interaction
+docker exec retropc-php php artisan migrate --force &amp;&amp; docker exec retropc-php php artisan optimize
+
+# Database backup (MariaDB)
+source /opt/retropc-web/.env
+docker exec retropc-db mariadb-dump -u root -p"${DB_ROOT_PASSWORD}" "${DB_DATABASE}" \
+  | gzip &gt; /root/backup-db-$(date +%Y%m%d).sql.gz
+
+# Media + .env backup
+tar -czf /root/backup-files-$(date +%Y%m%d).tar.gz \
+  /opt/retropc-web/.env /opt/retropc-web/src/.env /opt/retropc-web/src/storage/app/public
+
+# Container status &amp; logs
+docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+tail -n 50 /opt/retropc-web/src/storage/logs/laravel.log</code></pre>
+
+  <div class="callout c-warn" style="margin-top:10px;font-size:8.2pt;line-height:1.52;">
+    <strong class="ct">License Terms &amp; Disclaimer (Copyright &copy; 2026 NL Tech Works — nl-tech-works.net)</strong>
+    <strong>License:</strong> YetAnotherPress (source code, Docker images, and documentation) may be installed and operated free of charge as-is for your own blog or website, including standard <code>.env</code> configuration and Visual Theme Studio customization. Without prior written permission from NL Tech Works, <strong>modifying, creating derivative works, redistributing, or commercializing/selling/offering this software as a paid product or managed service</strong>, or removing copyright notices, is prohibited.<br>
+    <strong>Disclaimer:</strong> THIS SOFTWARE IS PROVIDED <strong>"AS IS"</strong> WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY DAMAGES, DATA LOSS, OR SECURITY INCIDENTS ARISING FROM ITS USE. Backups, 2FA, credential management, and updates remain the sole responsibility of the user. Full bilingual terms are included in <code>LICENSE</code>.
+  </div>
+</section>
+
+</body>
+</html>

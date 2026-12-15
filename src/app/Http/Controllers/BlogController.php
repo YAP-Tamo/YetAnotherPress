@@ -1,0 +1,593 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Comment;
+use App\Models\Download;
+use App\Models\DownloadLead;
+use App\Models\Inquiry;
+use App\Models\Post;
+use App\Models\SecurityLog;
+use App\Models\SiteDomain;
+use App\Models\SiteSetting;
+use App\Models\SiteTranslation;
+use App\Models\Tag;
+use App\Models\ThemeConfig;
+use App\Services\AdManager;
+use App\Services\CorporateService;
+use App\Services\DiscordNotifier;
+use App\Services\GrowthService;
+use App\Services\ThemeCssBuilder;
+use App\Services\TranslationService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class BlogController extends Controller
+{
+    private function resolveLang(Request $request): string
+    {
+        $lang = (string) ($request->route('lang') ?: TranslationService::DEFAULT_LANG);
+        return TranslationService::isSupported($lang) ? $lang : TranslationService::DEFAULT_LANG;
+    }
+
+    private function sharedViewData(Request $request): array
+    {
+        $lang = $this->resolveLang($request);
+        $langPrefix = $lang === TranslationService::DEFAULT_LANG ? '' : '/' . $lang;
+
+        // Path without language prefix (for switching languages on the same page/article)
+        $rawPath = '/' . ltrim($request->path(), '/');
+        $pathWithoutLang = $rawPath;
+        if ($lang !== TranslationService::DEFAULT_LANG) {
+            $stripped = preg_replace('#^/' . preg_quote($lang, '#') . '(/|$)#', '/', $rawPath);
+            $pathWithoutLang = $stripped ?: '/';
+        }
+
+        $theme = ThemeConfig::activeConfig();
+        if ($request->boolean('studio_preview') && auth()->check() && auth()->user()->canDesign()) {
+            $draft = session('studio_preview_config');
+            if (is_array($draft)) {
+                $theme = array_replace_recursive(ThemeConfig::defaultConfig(), $draft);
+            }
+        }
+
+        $recentPosts = Post::articles()
+            ->published()
+            ->with('translations')
+            ->latest('published_at')
+            ->take(5)
+            ->get()
+            ->each(fn (Post $p) => $p->localizeFor($lang));
+
+        $siteTitle = SiteSetting::getValue('site_title', 'RetroPC Lab');
+        $siteTagline = SiteSetting::getValue('site_tagline', '');
+        $corp = CorporateService::settings();
+
+        // Multi-site domain resolver (overrides title/tagline/mode/theme per host)
+        $domainEntry = SiteDomain::resolveForHost((string) $request->getHost());
+        if (is_array($domainEntry)) {
+            $siteTitle = $domainEntry['site_title'];
+            if (!empty($domainEntry['site_tagline'])) {
+                $siteTagline = $domainEntry['site_tagline'];
+            }
+            $corp['site_mode'] = $domainEntry['site_mode'];
+            if (!empty($domainEntry['theme_config'])) {
+                $theme = array_replace_recursive(ThemeConfig::defaultConfig(), $domainEntry['theme_config']);
+            }
+        }
+        $allCategories = Category::withCount(['posts' => fn ($q) => $q->articles()->published()])->orderBy('sort_order')->get();
+
+        // Overlay whole-site translation pack if available for this language
+        $siteTr = SiteTranslation::forLang($lang);
+        if (is_array($siteTr)) {
+            if (!empty($siteTr['site_title'])) {
+                $siteTitle = $siteTr['site_title'];
+            }
+            if (isset($siteTr['site_tagline']) && $siteTr['site_tagline'] !== '') {
+                $siteTagline = $siteTr['site_tagline'];
+            }
+            if (!empty($siteTr['footer_text'])) {
+                $theme['footer_text'] = $siteTr['footer_text'];
+            }
+            if (!empty($siteTr['profile']) && is_array($siteTr['profile'])) {
+                foreach (['role', 'bio', 'link_label'] as $pf) {
+                    if (!empty($siteTr['profile'][$pf])) {
+                        $theme['profile'][$pf] = $siteTr['profile'][$pf];
+                    }
+                }
+                if (!empty($siteTr['profile']['tags']) && is_array($siteTr['profile']['tags'])) {
+                    $theme['profile']['tags'] = $siteTr['profile']['tags'];
+                }
+            }
+            if (!empty($siteTr['hero']) && is_array($siteTr['hero'])) {
+                foreach (['title', 'subtitle', 'cta_label'] as $hf) {
+                    if (!empty($siteTr['hero'][$hf])) {
+                        $theme['hero'][$hf] = $siteTr['hero'][$hf];
+                    }
+                }
+            }
+            if (!empty($siteTr['menu']) && is_array($siteTr['menu']) && !empty($theme['menu'])) {
+                foreach ($theme['menu'] as $idx => $mItem) {
+                    $u = (string) ($mItem['url'] ?? '/');
+                    if (!empty($siteTr['menu'][$u])) {
+                        $theme['menu'][$idx]['label'] = $siteTr['menu'][$u];
+                    }
+                }
+            }
+            if (!empty($siteTr['categories']) && is_array($siteTr['categories'])) {
+                foreach ($allCategories as $cat) {
+                    if (!empty($siteTr['categories'][$cat->slug]['name'])) {
+                        $cat->name = $siteTr['categories'][$cat->slug]['name'];
+                    }
+                    if (!empty($siteTr['categories'][$cat->slug]['description'])) {
+                        $cat->description = $siteTr['categories'][$cat->slug]['description'];
+                    }
+                }
+            }
+        }
+
+        return [
+            'theme' => $theme,
+            'themeCss' => ThemeCssBuilder::toCssVariables($theme),
+            'siteTitle' => $siteTitle,
+            'siteTagline' => $siteTagline,
+            'securityMode' => SiteSetting::getValue('security_mode', 'normal'),
+            'commentsEnabled' => SiteSetting::getValue('comments_enabled', '1') === '1',
+            'allCategories' => $allCategories,
+            'recentPosts' => $recentPosts,
+            'allTags' => Tag::withCount(['posts' => fn ($q) => $q->articles()->published()])->orderByDesc('posts_count')->take(20)->get(),
+            'isStudioPreview' => $request->boolean('studio_preview'),
+            'currentLang' => $lang,
+            'langPrefix' => $langPrefix,
+            'languages' => TranslationService::LANGUAGES,
+            'ui' => TranslationService::uiLabels($lang),
+            'pathWithoutLang' => $pathWithoutLang,
+            'adSettings' => AdManager::settings(),
+            'prNoticeText' => AdManager::prNoticeText($lang),
+            'corp' => $corp,
+            'orgJsonLd' => CorporateService::buildOrganizationJsonLd($corp, $siteTitle, $theme['logo_url'] ?? null),
+        ];
+    }
+
+    public function index(Request $request)
+    {
+        $lang = $this->resolveLang($request);
+        $posts = Post::articles()
+            ->published()
+            ->with(['category', 'user', 'tags', 'translations'])
+            ->orderByDesc('is_pinned')
+            ->orderByDesc('published_at')
+            ->paginate(9);
+
+        $posts->getCollection()->each(function (Post $p) use ($lang) {
+            $p->localizeFor($lang);
+            if ($p->category) {
+                $siteTr = SiteTranslation::forLang($lang);
+                if (!empty($siteTr['categories'][$p->category->slug]['name'])) {
+                    $p->category->name = $siteTr['categories'][$p->category->slug]['name'];
+                }
+            }
+        });
+
+        $featured = Post::articles()
+            ->published()
+            ->where('is_pinned', true)
+            ->with('translations')
+            ->latest('published_at')
+            ->take(3)
+            ->get()
+            ->each(fn (Post $p) => $p->localizeFor($lang));
+
+        $shared = $this->sharedViewData($request);
+        $viewName = ($shared['corp']['site_mode'] ?? 'blog') === 'corporate'
+            ? 'blog.corporate-home'
+            : 'blog.index';
+
+        return view($viewName, array_merge($shared, [
+            'posts' => $posts,
+            'featuredPosts' => $featured,
+        ]));
+    }
+
+    public function news(Request $request)
+    {
+        $lang = $this->resolveLang($request);
+        $posts = Post::articles()
+            ->published()
+            ->with(['category', 'user', 'tags', 'translations'])
+            ->orderByDesc('is_pinned')
+            ->orderByDesc('published_at')
+            ->paginate(15);
+
+        $posts->getCollection()->each(fn (Post $p) => $p->localizeFor($lang));
+
+        return view('blog.news', array_merge($this->sharedViewData($request), [
+            'posts' => $posts,
+        ]));
+    }
+
+    public function showContact(Request $request)
+    {
+        return view('blog.contact', $this->sharedViewData($request));
+    }
+
+    public function storeContact(Request $request)
+    {
+        if (SiteSetting::getValue('security_mode', 'normal') !== 'normal') {
+            return back()->with('error', '現在お問い合わせ受付を一時停止しています。');
+        }
+        if ($request->filled('website_url')) {
+            return back()->with('status', 'お問い合わせを受け付けました。ご連絡ありがとうございます。');
+        }
+
+        $data = $request->validate([
+            'company' => ['nullable', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:160'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'category' => ['required', 'in:' . implode(',', array_keys(Inquiry::CATEGORIES))],
+            'subject' => ['required', 'string', 'max:200'],
+            'message' => ['required', 'string', 'min:5', 'max:4000'],
+            'privacy_agreed' => ['accepted'],
+            'lang' => ['nullable', 'string', 'max:10'],
+        ]);
+
+        $inq = Inquiry::create([
+            'company' => $data['company'] ?? null,
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'category' => $data['category'],
+            'subject' => $data['subject'],
+            'message' => $data['message'],
+            'status' => 'new',
+            'ip_address' => $request->ip(),
+            'lang' => $data['lang'] ?? 'ja',
+        ]);
+
+        app()->terminating(fn () => DiscordNotifier::notifyInquiry($inq));
+
+        return back()->with('status', 'お問い合わせを送信しました。内容を確認の上、担当者よりご連絡いたします。');
+    }
+
+    public function captureDownloadLead(Request $request)
+    {
+        $slug = (string) $request->route('slug');
+        $dl = Download::where('slug', $slug)->where('is_published', true)->firstOrFail();
+
+        $data = $request->validate([
+            'company' => ['nullable', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:160'],
+        ]);
+
+        $lead = DownloadLead::create([
+            'download_id' => $dl->id,
+            'company' => $data['company'] ?? null,
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'ip_address' => $request->ip(),
+            'created_at' => now(),
+        ]);
+
+        $dl->increment('download_count');
+        app()->terminating(fn () => DiscordNotifier::notifyDownloadLead($lead, $dl));
+
+        if (!Storage::disk('local')->exists($dl->disk_path)) {
+            abort(404, 'ファイルが見つかりません。');
+        }
+
+        return Storage::disk('local')->download($dl->disk_path, $dl->original_name, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-transform',
+        ]);
+    }
+
+    public function showPost(Request $request)
+    {
+        $lang = $this->resolveLang($request);
+        $slug = (string) $request->route('slug');
+
+        $post = Post::articles()
+            ->published()
+            ->where('slug', $slug)
+            ->with(['category', 'user', 'tags', 'approvedComments', 'translations'])
+            ->firstOrFail();
+
+        if (!$request->boolean('studio_preview')) {
+            $post->increment('view_count');
+        }
+
+        $post->localizeFor($lang);
+        $catSlug = $post->category?->slug;
+        $post->content_html = AdManager::processArticleHtml($post->content_html, $lang, $catSlug, (bool) $post->disable_ads);
+
+        $related = Post::articles()
+            ->published()
+            ->where('id', '!=', $post->id)
+            ->when($post->category_id, fn ($q) => $q->where('category_id', $post->category_id))
+            ->with('translations')
+            ->latest('published_at')
+            ->take(3)
+            ->get()
+            ->each(fn (Post $p) => $p->localizeFor($lang));
+
+        return view('blog.post', array_merge($this->sharedViewData($request), [
+            'post' => $post,
+            'relatedPosts' => $related,
+        ]));
+    }
+
+    public function showPage(Request $request)
+    {
+        $lang = $this->resolveLang($request);
+        $slug = (string) $request->route('slug');
+
+        $page = Post::pages()
+            ->published()
+            ->where('slug', $slug)
+            ->with(['user', 'approvedComments', 'translations'])
+            ->firstOrFail();
+
+        $page->localizeFor($lang);
+
+        return view('blog.page', array_merge($this->sharedViewData($request), [
+            'page' => $page,
+        ]));
+    }
+
+    public function category(Request $request)
+    {
+        $lang = $this->resolveLang($request);
+        $slug = (string) $request->route('slug');
+        $category = Category::where('slug', $slug)->firstOrFail();
+
+        $posts = Post::articles()
+            ->published()
+            ->where('category_id', $category->id)
+            ->with(['category', 'user', 'tags', 'translations'])
+            ->orderByDesc('published_at')
+            ->paginate(9);
+
+        $posts->getCollection()->each(function (Post $p) use ($lang) {
+            $p->localizeFor($lang);
+            if ($p->category) {
+                $siteTr = SiteTranslation::forLang($lang);
+                if (!empty($siteTr['categories'][$p->category->slug]['name'])) {
+                    $p->category->name = $siteTr['categories'][$p->category->slug]['name'];
+                }
+            }
+        });
+
+        return view('blog.archive', array_merge($this->sharedViewData($request), [
+            'archiveTitle' => $category->name,
+            'archiveDescription' => $category->description,
+            'posts' => $posts,
+        ]));
+    }
+
+    public function tag(Request $request)
+    {
+        $lang = $this->resolveLang($request);
+        $slug = (string) $request->route('slug');
+        $tag = Tag::where('slug', $slug)->firstOrFail();
+
+        $posts = $tag->posts()
+            ->articles()
+            ->published()
+            ->with(['category', 'user', 'tags', 'translations'])
+            ->orderByDesc('published_at')
+            ->paginate(9);
+
+        $posts->getCollection()->each(function (Post $p) use ($lang) {
+            $p->localizeFor($lang);
+            if ($p->category) {
+                $siteTr = SiteTranslation::forLang($lang);
+                if (!empty($siteTr['categories'][$p->category->slug]['name'])) {
+                    $p->category->name = $siteTr['categories'][$p->category->slug]['name'];
+                }
+            }
+        });
+
+        return view('blog.archive', array_merge($this->sharedViewData($request), [
+            'archiveTitle' => '#' . $tag->name,
+            'archiveDescription' => null,
+            'posts' => $posts,
+        ]));
+    }
+
+    public function search(Request $request)
+    {
+        $lang = $this->resolveLang($request);
+        $q = trim((string) $request->query('q', ''));
+        $posts = Post::articles()
+            ->published()
+            ->when($q !== '', function ($query) use ($q) {
+                $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+                $query->where(function ($sub) use ($like) {
+                    $sub->where('title', 'like', $like)
+                        ->orWhere('excerpt', 'like', $like)
+                        ->orWhere('content_md', 'like', $like)
+                        ->orWhereHas('translations', function ($tr) use ($like) {
+                            $tr->where('title', 'like', $like)->orWhere('content_md', 'like', $like);
+                        });
+                });
+            })
+            ->with(['category', 'user', 'tags', 'translations'])
+            ->orderByDesc('published_at')
+            ->paginate(9)
+            ->withQueryString();
+
+        $posts->getCollection()->each(function (Post $p) use ($lang) {
+            $p->localizeFor($lang);
+            if ($p->category) {
+                $siteTr = SiteTranslation::forLang($lang);
+                if (!empty($siteTr['categories'][$p->category->slug]['name'])) {
+                    $p->category->name = $siteTr['categories'][$p->category->slug]['name'];
+                }
+            }
+        });
+
+        return view('blog.archive', array_merge($this->sharedViewData($request), [
+            'archiveTitle' => $q !== '' ? "Search: {$q}" : 'Search',
+            'archiveDescription' => null,
+            'searchQuery' => $q,
+            'posts' => $posts,
+        ]));
+    }
+
+    public function storeComment(Request $request)
+    {
+        $slug = (string) $request->route('slug');
+        $post = Post::articles()->published()->where('slug', $slug)->firstOrFail();
+        return $this->handleCommentSubmission($request, $post, $slug);
+    }
+
+    public function storePageComment(Request $request)
+    {
+        $slug = (string) $request->route('slug');
+        $page = Post::pages()->published()->where('slug', $slug)->firstOrFail();
+        return $this->handleCommentSubmission($request, $page, $slug);
+    }
+
+    private function handleCommentSubmission(Request $request, Post $post, string $slug)
+    {
+        if (SiteSetting::getValue('comments_enabled', '1') !== '1') {
+            return back()->with('error', '現在コメント投稿は無効化されています。');
+        }
+
+        if ($request->filled('website_url')) {
+            SecurityLog::record('blocked_request', 'info', ['reason' => 'comment_honeypot', 'slug' => $slug]);
+            return back()->with('status', 'コメントを受け付けました。承認後に表示されます。');
+        }
+
+        if (!$post->allow_comments) {
+            return back()->with('error', 'このページへのコメントは受け付けていません。');
+        }
+
+        $validated = $request->validate([
+            'author_name' => ['required', 'string', 'max:80'],
+            'author_email' => ['nullable', 'email', 'max:160'],
+            'body' => ['required', 'string', 'min:2', 'max:2000'],
+        ]);
+
+        $autoApprove = SiteSetting::getValue('comments_auto_approve', '0') === '1';
+
+        $comment = Comment::create([
+            'post_id' => $post->id,
+            'author_name' => $validated['author_name'],
+            'author_email' => $validated['author_email'] ?? null,
+            'body' => $validated['body'],
+            'status' => $autoApprove ? 'approved' : 'pending',
+            'ip_address' => $request->ip(),
+            'user_agent' => mb_substr((string) $request->userAgent(), 0, 250),
+        ]);
+
+        DiscordNotifier::notifyComment($comment, $post);
+
+        return back()->with('status', $autoApprove
+            ? 'コメントを投稿しました。'
+            : 'コメントを受け付けました。管理者の承認後に公開されます。');
+    }
+
+    public function adsTxt()
+    {
+        $txt = trim((string) SiteSetting::getValue('ads_txt_content', ''));
+        return response($txt !== '' ? $txt . "\n" : '', 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+        ]);
+    }
+
+    public function llmsTxt()
+    {
+        return response(GrowthService::buildLlmsTxt(), 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+        ]);
+    }
+
+    public function indexNowKeyTxt()
+    {
+        return response(GrowthService::indexNowKey() . "\n", 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+        ]);
+    }
+
+    public function feed()
+    {
+        $posts = Post::articles()->published()->latest('published_at')->take(20)->get();
+        $siteTitle = SiteSetting::getValue('site_title', 'RetroPC Lab');
+        $siteTagline = SiteSetting::getValue('site_tagline', '');
+        $corp = CorporateService::settings();
+
+        // Multi-site domain resolver (overrides title/tagline/mode/theme per host)
+        $domainEntry = SiteDomain::resolveForHost((string) $request->getHost());
+        if (is_array($domainEntry)) {
+            $siteTitle = $domainEntry['site_title'];
+            if (!empty($domainEntry['site_tagline'])) {
+                $siteTagline = $domainEntry['site_tagline'];
+            }
+            $corp['site_mode'] = $domainEntry['site_mode'];
+            if (!empty($domainEntry['theme_config'])) {
+                $theme = array_replace_recursive(ThemeConfig::defaultConfig(), $domainEntry['theme_config']);
+            }
+        }
+
+        return response()
+            ->view('blog.feed', compact('posts', 'siteTitle', 'siteTagline'))
+            ->header('Content-Type', 'application/rss+xml; charset=UTF-8');
+    }
+
+    public function sitemap()
+    {
+        $posts = Post::published()->with('translations')->latest('updated_at')->get();
+        $categories = Category::all();
+
+        return response()
+            ->view('blog.sitemap', compact('posts', 'categories'))
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    public function downloads(Request $request)
+    {
+        $lang = $this->resolveLang($request);
+        $downloads = Download::where('is_published', true)->latest()->get();
+        $siteTr = SiteTranslation::forLang($lang);
+        if (!empty($siteTr['downloads']) && is_array($siteTr['downloads'])) {
+            foreach ($downloads as $dl) {
+                if (!empty($siteTr['downloads'][$dl->slug]['title'])) {
+                    $dl->title = $siteTr['downloads'][$dl->slug]['title'];
+                }
+                if (!empty($siteTr['downloads'][$dl->slug]['description'])) {
+                    $dl->description = $siteTr['downloads'][$dl->slug]['description'];
+                }
+            }
+        }
+
+        return view('blog.downloads', array_merge($this->sharedViewData($request), [
+            'downloads' => $downloads,
+        ]));
+    }
+
+    public function downloadFile(Request $request)
+    {
+        $slug = (string) $request->route('slug');
+        $dl = Download::where('slug', $slug)->where('is_published', true)->firstOrFail();
+        if (!Storage::disk('local')->exists($dl->disk_path)) {
+            abort(404, 'ファイルが見つかりません。');
+        }
+
+        $dl->increment('download_count');
+        $dl->refresh();
+        $ip = $request->ip();
+
+        app()->terminating(function () use ($dl, $ip) {
+            DiscordNotifier::notifyDownload($dl, $ip);
+        });
+
+        return Storage::disk('local')->download($dl->disk_path, $dl->original_name, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-transform',
+        ]);
+    }
+}

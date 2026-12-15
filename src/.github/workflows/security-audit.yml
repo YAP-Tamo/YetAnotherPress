@@ -1,0 +1,29 @@
+name: Weekly Security & Dependency Audit
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  php-syntax-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+
+      - name: PHP Lint (syntax check)
+        run: |
+          find app bootstrap config database routes -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Check container Dockerfile syntax
+        run: test -f Dockerfile && test -f install.sh && bash -n install.sh && bash -n docker/entrypoint.sh

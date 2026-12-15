@@ -1,0 +1,361 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Category;
+use App\Models\Download;
+use App\Models\Post;
+use App\Models\PostTranslation;
+use App\Models\SiteSetting;
+use App\Models\SiteTranslation;
+use App\Models\ThemeConfig;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+class TranslationService
+{
+    public const DEFAULT_LANG = 'ja';
+
+    /**
+     * Top 10 supported global languages.
+     */
+    public const LANGUAGES = [
+        'ja' => ['code' => 'ja', 'native' => '日本語', 'english' => 'Japanese', 'flag' => '🇯🇵'],
+        'en' => ['code' => 'en', 'native' => 'English', 'english' => 'English', 'flag' => '🇺🇸'],
+        'zh' => ['code' => 'zh', 'native' => '中文 (简体)', 'english' => 'Simplified Chinese', 'flag' => '🇨🇳'],
+        'ko' => ['code' => 'ko', 'native' => '한국어', 'english' => 'Korean', 'flag' => '🇰🇷'],
+        'es' => ['code' => 'es', 'native' => 'Español', 'english' => 'Spanish', 'flag' => '🇪🇸'],
+        'fr' => ['code' => 'fr', 'native' => 'Français', 'english' => 'French', 'flag' => '🇫🇷'],
+        'de' => ['code' => 'de', 'native' => 'Deutsch', 'english' => 'German', 'flag' => '🇩🇪'],
+        'pt' => ['code' => 'pt', 'native' => 'Português', 'english' => 'Portuguese', 'flag' => '🇧🇷'],
+        'it' => ['code' => 'it', 'native' => 'Italiano', 'english' => 'Italian', 'flag' => '🇮🇹'],
+        'ru' => ['code' => 'ru', 'native' => 'Русский', 'english' => 'Russian', 'flag' => '🇷🇺'],
+    ];
+
+    public static function supportedCodes(): array
+    {
+        return array_keys(self::LANGUAGES);
+    }
+
+    public static function isSupported(string $lang): bool
+    {
+        return isset(self::LANGUAGES[$lang]);
+    }
+
+    public static function langInfo(string $lang): array
+    {
+        return self::LANGUAGES[$lang] ?? self::LANGUAGES[self::DEFAULT_LANG];
+    }
+
+    public static function localizedPath(string $path, string $lang): string
+    {
+        $clean = '/' . ltrim($path, '/');
+        if ($lang === self::DEFAULT_LANG) {
+            return $clean;
+        }
+        return '/' . $lang . ($clean === '/' ? '' : $clean);
+    }
+
+    /**
+     * Lightweight UI dictionary for 10 languages so navigation & labels adapt automatically.
+     */
+    public static function uiLabels(string $lang): array
+    {
+        $ja = [
+            'home' => 'ホーム',
+            'latest_posts' => '新着記事',
+            'total_posts' => '件',
+            'all' => 'すべて',
+            'theme' => 'テーマ:',
+            'read_more' => '続きを読む →',
+            'search_placeholder' => 'キーワードで検索...',
+            'categories' => 'カテゴリー',
+            'recent_posts' => '最新の記事',
+            'tags' => 'タグクラウド',
+            'search' => 'ブログ内検索',
+            'downloads' => 'ダウンロード',
+            'profile' => 'プロフィール',
+            'send_message' => '💬 メッセージを送る',
+            'about_lab' => 'この研究所について →',
+            'comments' => 'コメント',
+            'no_comments' => 'まだコメントはありません。',
+            'prev' => '前へ',
+            'next' => '次へ',
+            'original_notice' => '原文で表示中',
+            'ai_translated_badge' => 'AI 翻訳版',
+        ];
+
+        $en = [
+            'home' => 'Home',
+            'latest_posts' => 'Latest Articles',
+            'total_posts' => 'posts',
+            'all' => 'All',
+            'theme' => 'Topics:',
+            'read_more' => 'Read more →',
+            'search_placeholder' => 'Search articles...',
+            'categories' => 'Categories',
+            'recent_posts' => 'Recent Posts',
+            'tags' => 'Tags',
+            'search' => 'Search',
+            'downloads' => 'Downloads',
+            'profile' => 'Profile',
+            'send_message' => '💬 Send a Message',
+            'about_lab' => 'About This Lab →',
+            'comments' => 'Comments',
+            'no_comments' => 'No comments yet.',
+            'prev' => 'Prev',
+            'next' => 'Next',
+            'original_notice' => 'Shown in original language',
+            'ai_translated_badge' => 'AI Translated',
+        ];
+
+        $overrides = [
+            'ja' => $ja,
+            'en' => $en,
+            'zh' => array_merge($en, ['home' => '首页', 'latest_posts' => '最新文章', 'all' => '全部', 'theme' => '主题:', 'read_more' => '阅读全文 →', 'categories' => '分类', 'recent_posts' => '最新文章', 'search' => '站内搜索', 'downloads' => '下载', 'profile' => '简介', 'comments' => '评论', 'ai_translated_badge' => 'AI 翻译']),
+            'ko' => array_merge($en, ['home' => '홈', 'latest_posts' => '최신 글', 'all' => '전체', 'theme' => '테마:', 'read_more' => '더 보기 →', 'categories' => '카테고리', 'recent_posts' => '최근 글', 'search' => '검색', 'downloads' => '다운로드', 'profile' => '프로필', 'comments' => '댓글', 'ai_translated_badge' => 'AI 번역']),
+            'es' => array_merge($en, ['home' => 'Inicio', 'latest_posts' => 'Artículos Recientes', 'all' => 'Todos', 'theme' => 'Temas:', 'read_more' => 'Leer más →', 'categories' => 'Categorías', 'recent_posts' => 'Recientes', 'search' => 'Buscar', 'downloads' => 'Descargas', 'profile' => 'Perfil', 'comments' => 'Comentarios', 'ai_translated_badge' => 'Traducido por IA']),
+            'fr' => array_merge($en, ['home' => 'Accueil', 'latest_posts' => 'Articles Récents', 'all' => 'Tous', 'theme' => 'Thèmes:', 'read_more' => 'Lire la suite →', 'categories' => 'Catégories', 'recent_posts' => 'Récents', 'search' => 'Rechercher', 'downloads' => 'Téléchargements', 'profile' => 'Profil', 'comments' => 'Commentaires', 'ai_translated_badge' => 'Traduit par IA']),
+            'de' => array_merge($en, ['home' => 'Startseite', 'latest_posts' => 'Neueste Artikel', 'all' => 'Alle', 'theme' => 'Themen:', 'read_more' => 'Weiterlesen →', 'categories' => 'Kategorien', 'recent_posts' => 'Neueste', 'search' => 'Suche', 'downloads' => 'Downloads', 'profile' => 'Profil', 'comments' => 'Kommentare', 'ai_translated_badge' => 'KI-übersetzt']),
+            'pt' => array_merge($en, ['home' => 'Início', 'latest_posts' => 'Artigos Recentes', 'all' => 'Todos', 'theme' => 'Temas:', 'read_more' => 'Ler mais →', 'categories' => 'Categorias', 'recent_posts' => 'Recentes', 'search' => 'Pesquisar', 'downloads' => 'Downloads', 'profile' => 'Perfil', 'comments' => 'Comentários', 'ai_translated_badge' => 'Traduzido por IA']),
+            'it' => array_merge($en, ['home' => 'Home', 'latest_posts' => 'Articoli Recenti', 'all' => 'Tutti', 'theme' => 'Temi:', 'read_more' => 'Leggi tutto →', 'categories' => 'Categorie', 'recent_posts' => 'Recenti', 'search' => 'Cerca', 'downloads' => 'Download', 'profile' => 'Profilo', 'comments' => 'Commenti', 'ai_translated_badge' => 'Tradotto da IA']),
+            'ru' => array_merge($en, ['home' => 'Главная', 'latest_posts' => 'Новые статьи', 'all' => 'Все', 'theme' => 'Темы:', 'read_more' => 'Читать далее →', 'categories' => 'Категории', 'recent_posts' => 'Свежие', 'search' => 'Поиск', 'downloads' => 'Загрузки', 'profile' => 'Профиль', 'comments' => 'Комментарии', 'ai_translated_badge' => 'Переведено ИИ']),
+        ];
+
+        return $overrides[$lang] ?? $en;
+    }
+
+    /**
+     * Translate a Post or Page into a target language using Gemini and store in post_translations.
+     */
+    public static function translatePost(Post $post, string $targetLang): array
+    {
+        if (!self::isSupported($targetLang)) {
+            return ['ok' => false, 'message' => "Unsupported language: {$targetLang}"];
+        }
+
+        $sourceLang = $post->source_lang ?: self::DEFAULT_LANG;
+        if ($targetLang === $sourceLang) {
+            return ['ok' => true, 'skipped' => true, 'lang' => $targetLang, 'message' => '原文と同じ言語のためスキップしました。'];
+        }
+
+        $srcInfo = self::langInfo($sourceLang);
+        $dstInfo = self::langInfo($targetLang);
+
+        $prompt = <<<PROMPT
+You are a professional technical translator specializing in retro computers (NEC PC-6001, PC-8001, PC-98, Z80, BASIC, emulators, and software development).
+Translate the following blog article from {$srcInfo['english']} ({$sourceLang}) into natural, fluent, engaging {$dstInfo['english']} ({$dstInfo['native']}).
+
+CRITICAL RULES:
+- Preserve ALL Markdown formatting (headings, lists, tables, links, bold, blockquotes).
+- Preserve ALL code blocks (```...```) and inline code (`...`) accurately; only translate comments inside code if appropriate.
+- NEVER alter URLs in image tags `![...](/storage/...)` or download links `(/downloads/...)`.
+- Keep brand/hardware model names accurate (e.g., NEC PC-6001 "Papicom", PC-8001, Z80, YetAnotherPress, TAMO-3).
+
+Return ONLY strict JSON in this exact format (no markdown code fences):
+{
+  "title": "Translated article title",
+  "excerpt": "Translated short excerpt (around 100-140 chars)",
+  "content_md": "Full translated Markdown body",
+  "meta_description": "Translated SEO meta description"
+}
+
+---
+[TITLE]
+{$post->title}
+
+[EXCERPT]
+{$post->excerpt}
+
+[CONTENT_MD]
+{$post->content_md}
+PROMPT;
+
+        $res = GeminiService::generateText($prompt, true, 'translate_' . $targetLang);
+        if (!$res['ok']) {
+            return $res;
+        }
+
+        $cleaned = preg_replace('/^```(?:json)?\s*|\s*```$/m', '', trim($res['text']));
+        $decoded = json_decode(trim($cleaned), true);
+        if (!is_array($decoded) || empty($decoded['title']) || empty($decoded['content_md'])) {
+            return [
+                'ok' => false,
+                'lang' => $targetLang,
+                'message' => "{$dstInfo['native']} への翻訳 JSON 解析に失敗しました。",
+            ];
+        }
+
+        $trMd = (string) $decoded['content_md'];
+        $trHtml = SafeMarkdown::toHtml($trMd);
+        $sourceHash = hash('sha256', $post->title . "\n" . $post->content_md);
+
+        $translation = PostTranslation::updateOrCreate(
+            ['post_id' => $post->id, 'lang' => $targetLang],
+            [
+                'title' => Str::limit(trim((string) $decoded['title']), 250, ''),
+                'excerpt' => isset($decoded['excerpt']) ? Str::limit(trim((string) $decoded['excerpt']), 480, '') : null,
+                'content_md' => $trMd,
+                'content_html' => $trHtml,
+                'meta_title' => Str::limit(trim((string) $decoded['title']), 250, ''),
+                'meta_description' => isset($decoded['meta_description']) ? Str::limit(trim((string) $decoded['meta_description']), 480, '') : null,
+                'translated_by' => 'gemini',
+                'source_hash' => $sourceHash,
+            ]
+        );
+
+        return [
+            'ok' => true,
+            'lang' => $targetLang,
+            'lang_native' => $dstInfo['native'],
+            'translation_id' => $translation->id,
+            'title' => $translation->title,
+            'public_url' => url(self::localizedPath(($post->type === 'page' ? '/page/' : '/post/') . $post->slug, $targetLang)),
+            'usage' => $res['usage'] ?? null,
+            'monthly' => GeminiService::monthlyUsageSummary(),
+        ];
+    }
+
+    /**
+     * Collect all translatable site-wide UI, theme, profile, category, and download texts.
+     */
+    public static function collectSitePayload(): array
+    {
+        $theme = ThemeConfig::activeConfig();
+        $categories = [];
+        foreach (Category::orderBy('sort_order')->get() as $cat) {
+            $categories[$cat->slug] = [
+                'name' => $cat->name,
+                'description' => (string) ($cat->description ?? ''),
+            ];
+        }
+
+        $downloads = [];
+        foreach (Download::where('is_published', true)->get() as $dl) {
+            $downloads[$dl->slug] = [
+                'title' => $dl->title,
+                'description' => (string) ($dl->description ?? ''),
+            ];
+        }
+
+        $menuLabels = [];
+        foreach ($theme['menu'] ?? [] as $item) {
+            $u = (string) ($item['url'] ?? '/');
+            $menuLabels[$u] = (string) ($item['label'] ?? '');
+        }
+
+        $profile = $theme['profile'] ?? [];
+        $hero = $theme['hero'] ?? [];
+
+        return [
+            'site_title' => (string) SiteSetting::getValue('site_title', 'YetAnotherPress'),
+            'site_tagline' => (string) SiteSetting::getValue('site_tagline', ''),
+            'footer_text' => (string) ($theme['footer_text'] ?? ''),
+            'profile' => [
+                'role' => (string) ($profile['role'] ?? ''),
+                'bio' => (string) ($profile['bio'] ?? ''),
+                'tags' => array_values((array) ($profile['tags'] ?? [])),
+                'link_label' => (string) ($profile['link_label'] ?? ''),
+            ],
+            'hero' => [
+                'title' => (string) ($hero['title'] ?? ''),
+                'subtitle' => (string) ($hero['subtitle'] ?? ''),
+                'cta_label' => (string) ($hero['cta_label'] ?? ''),
+            ],
+            'menu' => $menuLabels,
+            'categories' => $categories,
+            'downloads' => $downloads,
+        ];
+    }
+
+    public static function sitePayloadHash(?array $payload = null): string
+    {
+        $payload = $payload ?? self::collectSitePayload();
+        return hash('sha256', json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    /**
+     * Translate the entire site chrome (title, tagline, menu, profile, categories, downloads) into a target language.
+     */
+    public static function translateSite(string $targetLang): array
+    {
+        if (!self::isSupported($targetLang) || $targetLang === self::DEFAULT_LANG) {
+            return ['ok' => false, 'message' => 'Invalid target language for site translation.'];
+        }
+
+        $sourcePayload = self::collectSitePayload();
+        $sourceHash = self::sitePayloadHash($sourcePayload);
+        $dstInfo = self::langInfo($targetLang);
+        $jsonIn = json_encode($sourcePayload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        $prompt = <<<PROMPT
+You are a professional localization expert for a Japanese retro-computer blog.
+Translate all Japanese text values inside the following JSON into natural, fluent {$dstInfo['english']} ({$dstInfo['native']}).
+
+CRITICAL RULES:
+- Preserve the EXACT JSON structure and ALL object keys (including URL keys in "menu", slug keys in "categories" and "downloads").
+- Keep proper nouns and hardware model names accurate: "TAMO-3", "PC-6001", "PC-8000", "YetAnotherPress", "Sendai".
+- Keep menu labels and category names concise so they fit cleanly in a website navigation bar.
+- Return ONLY strict valid JSON (no markdown code fences or commentary).
+
+{$jsonIn}
+PROMPT;
+
+        $res = GeminiService::generateText($prompt, true, 'translate_site_' . $targetLang);
+        if (!$res['ok']) {
+            return $res;
+        }
+
+        $cleaned = preg_replace('/^```(?:json)?\s*|\s*```$/m', '', trim($res['text']));
+        $decoded = json_decode(trim($cleaned), true);
+        if (!is_array($decoded) || empty($decoded['site_title'])) {
+            return ['ok' => false, 'lang' => $targetLang, 'message' => "{$dstInfo['native']} のサイト翻訳 JSON 解析に失敗しました。"];
+        }
+
+        SiteTranslation::updateOrCreate(
+            ['lang' => $targetLang],
+            [
+                'payload_json' => $decoded,
+                'source_hash' => $sourceHash,
+            ]
+        );
+        SiteTranslation::clearCache($targetLang);
+
+        return [
+            'ok' => true,
+            'lang' => $targetLang,
+            'lang_native' => $dstInfo['native'],
+            'public_url' => url('/' . $targetLang),
+            'usage' => $res['usage'] ?? null,
+            'monthly' => GeminiService::monthlyUsageSummary(),
+        ];
+    }
+
+    /**
+     * When auto-sync is enabled, refresh already-translated site languages in the background after theme/category changes.
+     */
+    public static function triggerAutoSyncIfEnabled(): void
+    {
+        if (SiteSetting::getValue('auto_translate_site_on_change', '0') !== '1') {
+            return;
+        }
+        if (!GeminiService::hasApiKey() || !Schema::hasTable('site_translations')) {
+            return;
+        }
+
+        $currentHash = self::sitePayloadHash();
+        $staleLangs = SiteTranslation::where(function ($q) use ($currentHash) {
+            $q->whereNull('source_hash')->orWhere('source_hash', '!=', $currentHash);
+        })->pluck('lang')->all();
+
+        if (empty($staleLangs)) {
+            return;
+        }
+
+        app()->terminating(function () use ($staleLangs) {
+            foreach ($staleLangs as $lang) {
+                self::translateSite($lang);
+            }
+        });
+    }
+}

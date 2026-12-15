@@ -1,0 +1,69 @@
+YetAnotherPress Software License & Disclaimer
+Copyright (c) 2026 NL Tech Works (https://nl-tech-works.net/)
+All Rights Reserved.
+
+================================================================================
+[日本語] ライセンス条件および免責事項
+================================================================================
+
+1. 利用許諾
+本ソフトウェア「YetAnotherPress」（ソースコード、Docker イメージ、および付属
+ドキュメントを含みます）は、個人・法人を問わず、ご自身のブログまたは Web サ
+イトの運営目的において、無償でインストールおよび利用することができます。
+なお、環境設定ファイル（.env）の編集、管理画面および Visual Theme Studio を
+用いた通常の記事作成・デザイン設定・運用は許可されています。
+
+2. 禁止事項
+著作権者の事前の書面による許諾なく、以下の行為を行うことを禁止します。
+  (1) 本ソフトウェアのソースコード、Docker イメージ、ドキュメントの改変、
+      派生物の作成、または第三者への再配布・再公開
+  (2) 本ソフトウェア（またはその一部）の無断での商品化、販売、有償での
+      ホスティングサービス提供、その他の営利目的での二次利用
+  (3) 本ソフトウェアに含まれる著作権表示、ライセンス表記、免責事項の削除
+      または改ざん
+
+※ 商用利用・改変許諾・再配布等をご希望の場合は、著作権者までお問い合わせください。
+
+3. 免責事項
+本ソフトウェアは「現状有姿（AS IS）」で提供されます。著作権者は、商品性、
+特定目的への適合性、完全性、正確性、無停止稼働、およびセキュリティ上の完全な
+無欠性を含め、明示的・黙示的を問わず一切の保証を行いません。
+本ソフトウェアの利用、設定、運用、または利用不能に起因して生じたいかなる直接
+的・間接的・特別・付随的・結果的損害（データ消失、不正アクセス等のセキュリティ
+インシデント、業務中断、逸失利益等を含みますがこれらに限定されません）につい
+ても、著作権者は一切の責任を負いません。
+サーバー管理、バックアップ、パスワード管理、2段階認証の有効化、および定期的な
+セキュリティアップデートは、すべて利用者ご自身の責任において行ってください。
+
+================================================================================
+[English] License Terms & Disclaimer
+================================================================================
+
+1. Grant of Use
+"YetAnotherPress" (including its source code, Docker images, and accompanying
+documentation) is provided free of charge for individuals and organizations to
+install and operate for their own blog or website, as-is. Standard configuration
+(.env), content publishing, and visual customization via the Admin Panel and
+Visual Theme Studio are expressly permitted.
+
+2. Restrictions (Prohibited Actions)
+Without prior written permission from the copyright holder, you may NOT:
+  (1) Modify, create derivative works of, or redistribute/republish the source
+      code, Docker images, or documentation of this software;
+  (2) Commercialize, sell, sublicense, or offer this software (in whole or in
+      part) as a paid/commercial product or managed hosting service;
+  (3) Remove, obscure, or alter any copyright, license, or disclaimer notices.
+
+For commercial licensing, modification rights, or redistribution inquiries,
+please contact the copyright holder (NL Tech Works / nl-tech-works.net).
+
+3. Disclaimer of Warranty & Limitation of Liability
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, UNINTERRUPTED OPERATION,
+OR ABSOLUTE SECURITY. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING DATA LOSS, SECURITY BREACHES, BUSINESS INTERRUPTION, OR LOST
+PROFITS) ARISING IN ANY WAY OUT OF THE USE OR INABILITY TO USE THIS SOFTWARE.
+Users are solely responsible for server security, backups, credential hygiene,
+enabling 2FA, and applying updates.

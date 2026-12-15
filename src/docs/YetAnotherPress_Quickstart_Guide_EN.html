@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>YetAnotherPress 3-Minute Quickstart Guide (Designer &amp; Creator Edition)</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 15mm 15mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #1e293b; font-size: 9.6pt; line-height: 1.65; background: #fff; }
+  .cover {
+    width: 210mm; height: 297mm;
+    background: linear-gradient(155deg, #062121 0%, #0f4c5c 55%, #134e4a 100%);
+    color: #fff; padding: 38mm 24mm 26mm; display: flex; flex-direction: column; justify-content: space-between;
+    page-break-after: always;
+  }
+  .bar { width: 64px; height: 6px; background: #34d399; border-radius: 3px; margin-bottom: 16px; }
+  .kicker { font-family: Consolas, monospace; font-size: 10pt; color: #6ee7b7; letter-spacing: 0.12em; margin-bottom: 14px; }
+  .cover h1 { font-size: 32pt; line-height: 1.2; font-weight: 800; margin-bottom: 14px; }
+  .cover-sub { font-size: 12.5pt; color: #d1fae5; line-height: 1.6; margin-bottom: 24px; max-width: 155mm; }
+  .cover-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .ccard { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 14px; }
+  .ccard strong { display: block; color: #fcd34d; font-size: 10pt; margin-bottom: 4px; }
+  .ccard span { font-size: 8.6pt; color: #e2e8f0; }
+  .cover-footer { border-top: 1px solid rgba(255,255,255,0.2); padding-top: 14px; display: flex; justify-content: space-between; font-size: 8.6pt; color: #a7f3d0; }
+
+  .ch-break { page-break-before: always; }
+  h1.sec { font-size: 16pt; color: #0f4c5c; border-bottom: 2.5px solid #0f4c5c; padding-bottom: 6px; margin-bottom: 14px; }
+  .num { display: inline-block; background: #0f4c5c; color: #6ee7b7; font-size: 9pt; padding: 2px 9px; border-radius: 999px; margin-right: 8px; vertical-align: middle; font-family: Consolas, monospace; }
+  h2 { font-size: 11.4pt; color: #0f4c5c; margin: 14px 0 6px; padding-left: 9px; border-left: 4px solid #34d399; page-break-after: avoid; }
+  p { margin-bottom: 8px; }
+  ul, ol { margin: 0 0 9px 20px; }
+  li { margin-bottom: 4px; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 8px; font-family: Consolas, monospace; font-size: 8.4pt; line-height: 1.5; white-space: pre-wrap; word-break: break-all; margin: 7px 0 11px; break-inside: avoid; }
+  code { font-family: Consolas, monospace; background: #f1f5f9; color: #0f4c5c; padding: 1px 5px; border-radius: 4px; font-size: 8.6pt; }
+  pre code { background: none; color: inherit; padding: 0; }
+  .box { border-radius: 9px; padding: 11px 14px; margin: 10px 0 12px; font-size: 9pt; break-inside: avoid; }
+  .box-green { background: #ecfdf5; border-left: 4px solid #10b981; color: #064e3b; }
+  .box-amber { background: #fffbeb; border-left: 4px solid #f59e0b; color: #78350f; }
+  .box-blue { background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e3a8a; }
+  .box strong.bt { display: block; margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 8.8pt; break-inside: avoid; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+  th { background: #ecfdf5; color: #064e3b; }
+  .sw-row { display: inline-flex; gap: 4px; vertical-align: middle; }
+  .sw { width: 13px; height: 13px; border-radius: 3px; border: 1px solid #94a3b8; display: inline-block; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="bar"></div>
+    <div class="kicker">YETANOTHERPRESS // EASY 3-MINUTE QUICKSTART (EN)</div>
+    <h1>YetAnotherPress<br>Quickstart Guide</h1>
+    <p class="cover-sub">
+      The friendly, zero-jargon guide for designers, writers, and independent creators.<br>
+      No CSS, no PHP, no manual SSL certificates. Launch a fast, hardened HTTPS blog in one command and design it live in your browser.
+    </p>
+    <div class="cover-cards">
+      <div class="ccard"><strong>1. One-Line Install</strong><span>Docker, MariaDB, and automatic Let's Encrypt HTTPS included</span></div>
+      <div class="ccard"><strong>2. No-Code Design</strong><span>Visual Theme Studio with live Desktop / Mobile preview</span></div>
+      <div class="ccard"><strong>3. Built-in Safety</strong><span>TOTP 2FA, secret Admin URL, and one-click emergency shield</span></div>
+    </div>
+  </div>
+  <div class="cover-footer">
+    <span>Easy / Designer Edition</span>
+    <span>Setup Time: ~3 Minutes</span>
+    <span>YetAnotherPress v1.0</span>
+  </div>
+</section>
+
+<section>
+  <h1 class="sec"><span class="num">STEP 1</span>What You Need (Just 2 Things)</h1>
+  <p>You don't need to know Nginx, PHP, or SSL configuration. All you need is:</p>
+  <ol>
+    <li><strong>Any Linux VPS</strong> (Ubuntu, Debian, Rocky Linux, or AlmaLinux — 2 GB RAM recommended; works on DigitalOcean, Vultr, Hetzner, Sakura VPS, AWS Lightsail, etc.).</li>
+    <li><strong>A Domain Name</strong> with its DNS <strong>A Record</strong> pointed to your VPS IP address.</li>
+  </ol>
+  <div class="box box-amber">
+    <strong class="bt">Quick Firewall Check</strong>
+    Make sure ports <strong>80 (HTTP)</strong> and <strong>443 (HTTPS)</strong> are open in your VPS provider's firewall panel. Caddy will automatically fetch and renew your Let's Encrypt HTTPS certificate.
+  </div>
+
+  <h1 class="sec" style="margin-top:18px;"><span class="num">STEP 2</span>Install in One Command</h1>
+  <p>Log into your VPS via SSH and paste this single command:</p>
+  <pre><code>curl -fsSL https://raw.githubusercontent.com/&lt;YOUR_ORG&gt;/yetanotherpress/main/install.sh | sudo bash</code></pre>
+  <p>The wizard asks only <strong>2 simple questions</strong>:</p>
+  <ol>
+    <li>Your blog domain (e.g. <code>blog.example.com</code>)</li>
+    <li>Your admin email address (e.g. <code>you@example.com</code>)</li>
+  </ol>
+  <p>In 2–3 minutes, it automatically configures Swap (on 2 GB servers), installs Docker, generates strong random database &amp; admin passwords, creates a secret Admin URL (<code>/console-xxxxxxxx</code>), and starts your HTTPS blog.</p>
+
+  <div class="box box-green">
+    <strong class="bt">Save Your Login Details!</strong>
+    When installation finishes, your terminal displays your <strong>Secret Admin URL</strong>, <strong>Email</strong>, and <strong>Initial Password</strong>. Bookmark the URL and save the password in your password manager.
+  </div>
+</section>
+
+<section class="ch-break">
+  <h1 class="sec"><span class="num">STEP 3</span>2-Minute First-Login Security Setup</h1>
+  <ol>
+    <li><strong>Update Your Password</strong>: Open <em>Users &amp; Roles</em> from the sidebar and set a strong personal password. (You can also invite teammates with the <code>designer</code> role so they can design without touching security settings.)</li>
+    <li><strong>Enable 2-Factor Auth (TOTP)</strong>: Open <em>2FA</em> from the sidebar, add the Base32 key to Google Authenticator, 1Password, or Authy, enter the 6-digit code, and save your <strong>8 one-time recovery codes</strong>.</li>
+  </ol>
+
+  <h1 class="sec" style="margin-top:18px;"><span class="num">STEP 4</span>Design Visually with Visual Theme Studio</h1>
+  <p>Open <strong>Visual Theme Studio</strong> in the admin sidebar. Every slider, color picker, and layout switch updates the live preview on the right within 0.3 seconds — without affecting visitors until you click <strong>Publish</strong>.</p>
+
+  <h2>5 Visual Tabs (Zero CSS / Zero PHP)</h2>
+  <table>
+    <thead><tr><th style="width:20%;">Tab</th><th>What You Control</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. Colors</strong></td><td>5 curated color presets + 10 individual color pickers (background, cards, borders, text, accents, header/footer)</td></tr>
+      <tr><td><strong>2. Typography</strong></td><td>Heading &amp; body font families (Modern Sans, Editorial Serif, Retro Mono, Rounded), font size, line height, heading scale</td></tr>
+      <tr><td><strong>3. Layout</strong></td><td>Header style (Split / Centered / Left), post grid (2-col / 3-col / Magazine / Classic), sidebar position, radius, shadow, padding</td></tr>
+      <tr><td><strong>4. Structure</strong></td><td>Hero banner text &amp; style, category bar, excerpts, reading time, and sidebar widget toggle + ↑/↓ reordering</td></tr>
+      <tr><td><strong>5. Menu &amp; History</strong></td><td>Add/remove navigation links, footer text, and <strong>one-click rollback</strong> to any previously published theme version</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5 Built-In Color Presets</h2>
+  <table>
+    <thead><tr><th>Preset</th><th>Palette</th><th>Best For</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Retro CRT</strong></td><td><span class="sw-row"><span class="sw" style="background:#0b1011"></span><span class="sw" style="background:#131d1f"></span><span class="sw" style="background:#2ee5a8"></span><span class="sw" style="background:#f5b942"></span></span></td><td>Tech blogs, retro computing, dark mode fans</td></tr>
+      <tr><td><strong>Editorial Paper</strong></td><td><span class="sw-row"><span class="sw" style="background:#faf8f5"></span><span class="sw" style="background:#ffffff"></span><span class="sw" style="background:#1d4ed8"></span><span class="sw" style="background:#c2410c"></span></span></td><td>Long-form writing, journalism, clean white paper feel</td></tr>
+      <tr><td><strong>Warm Kraft</strong></td><td><span class="sw-row"><span class="sw" style="background:#f5efe6"></span><span class="sw" style="background:#fffdf9"></span><span class="sw" style="background:#9a3412"></span><span class="sw" style="background:#b45309"></span></span></td><td>Personal essays, craft &amp; warm editorial blogs</td></tr>
+      <tr><td><strong>Twilight Indigo</strong></td><td><span class="sw-row"><span class="sw" style="background:#0f172a"></span><span class="sw" style="background:#1e293b"></span><span class="sw" style="background:#38bdf8"></span><span class="sw" style="background:#c084fc"></span></span></td><td>Modern developer notes and product updates</td></tr>
+      <tr><td><strong>Botanical Mint</strong></td><td><span class="sw-row"><span class="sw" style="background:#f4f9f6"></span><span class="sw" style="background:#ffffff"></span><span class="sw" style="background:#0f766e"></span><span class="sw" style="background:#d97706"></span></span></td><td>Bright, calm lifestyle and tutorial sites</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box box-blue">
+    <strong class="bt">Responsive Preview &amp; Fearless Experimentation</strong>
+    Switch the preview bar between <strong>Desktop</strong>, <strong>Tablet</strong>, and <strong>Mobile</strong> at any time. Every published theme is automatically versioned so you can roll back in one click.
+  </div>
+</section>
+
+<section class="ch-break">
+  <h1 class="sec"><span class="num">STEP 5</span>Publish Your First Post &amp; Stay Protected</h1>
+  <h2>Writing &amp; Publishing</h2>
+  <ol>
+    <li>Click <strong>Posts &rarr; + New Post</strong> in the sidebar.</li>
+    <li>Write using the Markdown toolbar (headings, bold, quotes, code blocks, links) and toggle <strong>Live Preview</strong> anytime.</li>
+    <li>Upload images safely in <strong>Media Library</strong> and click any thumbnail to set a Featured Image.</li>
+    <li>Change status to <strong>Published</strong> and click <strong>Save</strong>. Your post immediately appears on the blog, RSS feed (<code>/feed.xml</code>), and XML sitemap (<code>/sitemap.xml</code>).</li>
+  </ol>
+
+  <h2>One-Click Protection When You Need It (Security Center)</h2>
+  <ul>
+    <li><strong>Read-Only Mode</strong>: Instantly freezes all public comments/submissions while keeping articles readable during spam waves.</li>
+    <li><strong>Emergency Lockdown</strong>: Shows a clean 503 maintenance shield to non-admins in one click.</li>
+    <li><strong>Spam + Block IP</strong>: Delete a spam comment and ban its sender IP in a single click.</li>
+    <li><strong>One-Click Vulnerability Scan</strong>: Run <code>composer audit</code> right from the Security Center once a month to confirm zero known dependency CVEs.</li>
+  </ul>
+
+  <div class="box box-green" style="margin-top:14px;">
+    <strong class="bt">Need Custom Reverse Proxy or Self-Managed Server Docs?</strong>
+    For custom Nginx reverse proxies, manual Docker Compose deployments, and backup/restore runbooks, see the <strong>YetAnotherPress Complete Installation &amp; Operations Guide (Full Edition)</strong>.
+  </div>
+
+  <div class="box box-amber" style="margin-top:12px;font-size:8.3pt;line-height:1.55;">
+    <strong class="bt">License Terms &amp; Disclaimer (Copyright &copy; 2026 NL Tech Works)</strong>
+    <strong>License:</strong> YetAnotherPress is free to install and use as-is for operating your own blog or website (including normal configuration and visual customization in Visual Theme Studio). Without prior written permission from the copyright holder, <strong>modifying, creating derivative works, redistributing, or commercializing/selling/offering this software as a paid service</strong>, as well as removing copyright notices, is strictly prohibited.<br>
+    <strong>Disclaimer:</strong> This software is provided <strong>"AS IS"</strong> without warranty of any kind. The copyright holder assumes no liability for any direct or indirect damages, data loss, or security incidents arising from its use. Users are solely responsible for backups, 2FA, and updates. See the included <code>LICENSE</code> file for full terms.
+  </div>
+</section>
+
+</body>
+</html>
