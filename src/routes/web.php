@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdController;
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AiController;
 use App\Http\Controllers\Admin\ApiTokenController;
 use App\Http\Controllers\Admin\AuthController;
@@ -23,6 +24,11 @@ use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
 $adminPath = config('yetanotherpress.admin_path', 'admin');
+
+Route::get('/api/docs', function () {
+    return response()->view('api-docs')
+        ->header('Content-Security-Policy', "default-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; connect-src 'self' https:;");
+})->name('api.docs');
 
 // Public Blog
 Route::get('/', [BlogController::class, 'index'])->name('blog.index');
@@ -69,7 +75,7 @@ Route::get('/shop/order/{orderNumber}/download/{downloadId}', [ShopController::c
 
 // Multilingual Public Blog Routes (en, zh, ko, es, fr, de, pt, it, ru)
 Route::prefix('{lang}')
-    ->whereIn('lang', ['ja', 'en', 'zh', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'ru'])
+    ->whereIn('lang', ['ja', 'en', 'zh', 'zh-tw', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'ru'])
     ->group(function () {
         Route::get('/', [BlogController::class, 'index']);
         Route::get('/post/{slug}', [BlogController::class, 'showPost']);
@@ -216,6 +222,9 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::get('/import-wp', [WordPressImportController::class, 'index'])->name('import_wp.index');
         Route::post('/import-wp', [WordPressImportController::class, 'handle'])->name('import_wp.handle');
         Route::delete('/import-wp/redirects/{redirectRule}', [WordPressImportController::class, 'destroyRedirect'])->name('import_wp.redirect_destroy');
+
+        Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+        Route::post('/analytics/digest', [AnalyticsController::class, 'sendDigest'])->name('analytics.digest');
 
         Route::get('/corporate', [CorporateController::class, 'index'])->name('corporate.index');
         Route::post('/corporate/settings', [CorporateController::class, 'updateSettings'])->name('corporate.settings');

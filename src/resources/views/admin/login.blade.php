@@ -20,6 +20,8 @@
         .err { background: rgba(239,68,68,0.16); border: 1px solid #ef4444; color: #fecaca; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; }
         .ok { background: rgba(46,229,168,0.12); border: 1px solid #2ee5a8; color: #bff7e2; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; }
     </style>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" href="/favicon.ico" sizes="any">
 </head>
 <body>
 <div class="box">

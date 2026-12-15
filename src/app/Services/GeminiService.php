@@ -260,7 +260,7 @@ PROMPT;
 
         if ($action === 'expand') {
             // Strip outer ```markdown fences if model wrapped the entire response
-            $cleaned = preg_replace('/^```(?:markdown|md)?\s*\n|\n```$/', '', $text);
+            $cleaned = preg_match('/^```(?:markdown|md)\s*\n/', $text) ? preg_replace('/^```(?:markdown|md)\s*\n|\n```$/', '', $text) : $text;
             return [
                 'ok' => true,
                 'action' => 'expand',

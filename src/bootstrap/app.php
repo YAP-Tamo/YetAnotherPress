@@ -3,6 +3,7 @@
 use App\Http\Middleware\ApiTokenMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityGuardMiddleware;
+use App\Http\Middleware\TrackPageView;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->web(append: [
             SecurityGuardMiddleware::class,
+            TrackPageView::class,
         ]);
         $middleware->alias([
             'role' => RoleMiddleware::class,

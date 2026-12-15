@@ -153,7 +153,7 @@ class BlogController extends Controller
             'commentsEnabled' => SiteSetting::getValue('comments_enabled', '1') === '1',
             'allCategories' => $allCategories,
             'recentPosts' => $recentPosts,
-            'allTags' => Tag::withCount(['posts' => fn ($q) => $q->articles()->published()])->orderByDesc('posts_count')->take(20)->get(),
+            'allTags' => (function () use ($siteTr) { /* localized-tags */ $tags = Tag::withCount(['posts' => fn ($q) => $q->articles()->published()])->orderByDesc('posts_count')->take(20)->get(); if (is_array($siteTr) && !empty($siteTr['tags'])) { foreach ($tags as $tg) { if (!empty($siteTr['tags'][$tg->slug])) { $tg->name = $siteTr['tags'][$tg->slug]; } } } return $tags; })(),
             'isStudioPreview' => $request->boolean('studio_preview'),
             'currentLang' => $lang,
             'langPrefix' => $langPrefix,
@@ -377,6 +377,14 @@ class BlogController extends Controller
             }
         });
 
+        /* localized-archive-cat */
+        $siteTrArc = SiteTranslation::forLang($lang);
+        if (is_array($siteTrArc) && !empty($siteTrArc['categories'][$category->slug]['name'])) {
+            $category->name = $siteTrArc['categories'][$category->slug]['name'];
+        }
+        if (is_array($siteTrArc) && !empty($siteTrArc['categories'][$category->slug]['description'])) {
+            $category->description = $siteTrArc['categories'][$category->slug]['description'];
+        }
         return view('blog.archive', array_merge($this->sharedViewData($request), [
             'archiveTitle' => $category->name,
             'archiveDescription' => $category->description,
@@ -408,7 +416,7 @@ class BlogController extends Controller
         });
 
         return view('blog.archive', array_merge($this->sharedViewData($request), [
-            'archiveTitle' => '#' . $tag->name,
+            'archiveTitle' => '#' . (/* localized-archive-tag */ (SiteTranslation::forLang($lang)['tags'][$tag->slug] ?? $tag->name)),
             'archiveDescription' => null,
             'posts' => $posts,
         ]));

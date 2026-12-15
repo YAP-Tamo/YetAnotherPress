@@ -883,6 +883,8 @@
             .site-nav { flex-wrap: nowrap; white-space: nowrap; }
         }
     </style>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" href="/favicon.ico" sizes="any">
 </head>
 <body>
 @if($isStudioPreview)
@@ -922,7 +924,7 @@
                     <a href="{{ $item['url'] }}">{{ $item['label'] }}</a>
                 @endforeach
                 @auth
-                    <a href="{{ route('admin.dashboard') }}" class="nav-admin-link">管理画面</a>
+                    <a href="{{ route('admin.dashboard') }}" class="nav-admin-link">{{ $currentLang === "ja" ? "管理画面" : "Admin" }}</a>
                 @endauth
             </nav>
         </div>
@@ -946,7 +948,7 @@
                     <a href="{{ $localizedUrl }}" class="{{ $isActive ? 'is-active' : '' }}">{{ $item['label'] }}</a>
                 @endforeach
                 @auth
-                    <a href="{{ route('admin.dashboard') }}" class="nav-admin-link">管理画面</a>
+                    <a href="{{ route('admin.dashboard') }}" class="nav-admin-link">{{ $currentLang === "ja" ? "管理画面" : "Admin" }}</a>
                 @endauth
                 @if(!empty($languages))
                     <label class="lang-switcher" title="Language / 言語切替">

@@ -148,6 +148,8 @@
         }
     </style>
     @stack('styles')
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" href="/favicon.ico" sizes="any">
 </head>
 <body>
 <aside class="admin-nav">
@@ -158,6 +160,7 @@
 
     <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_dashboard') }}</a>
 
+    <a href="{{ route('admin.analytics.index') }}" class="nav-link {{ request()->routeIs('admin.analytics.*') ? 'active' : '' }}">📊 {{ \App\Services\AdminLocale::isEnglish() ? 'Analytics' : 'アクセス解析' }}</a>
     <div class="nav-section">コンテンツ</div>
     <a href="{{ route('admin.posts.index', ['type' => 'post']) }}" class="nav-link {{ request()->routeIs('admin.posts.*') && request('type', 'post') !== 'page' ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_posts') }}</a>
     <a href="{{ route('admin.posts.index', ['type' => 'page']) }}" class="nav-link {{ request()->routeIs('admin.posts.*') && request('type') === 'page' ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_pages') }}</a>

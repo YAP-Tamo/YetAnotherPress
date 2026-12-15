@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.9.2-beta (2026-12-16) — Built-in Multilingual Analytics & 11-Language Support
+
+### Highlights
+- **Built-in Multilingual Analytics (`/admin/analytics`)**:
+  - Privacy-friendly tracking middleware (`TrackPageView`) with zero cookies and no raw IP storage (daily salted visitor hash).
+  - Automatic bot/crawler filtering (`is_bot`) with toggleable view.
+  - Visual dashboard featuring Daily PV/UV trend bar chart, 11-language readership share, Top Articles with per-language badges, Top Referrer Domains, and Top URLs.
+  - 1-click **"Send Discord Summary"** button + `php artisan yap:analytics-digest --days=1` Artisan command for scheduled daily reports.
+- **11th Language Added — Traditional Chinese (`zh-tw` / 繁體中文 🇹🇼)**:
+  - Full routing, UI localization, corporate LP, contact form, downloads, comments, and autonomous publishing support for `zh-tw`.
+- **Official SVG & ICO Favicons** wired across public, admin, login, and OpenAPI docs layouts.
+- **Updated 11-Language Official Book Series (Rev 1.1)**: All 3 volumes updated with Built-in Analytics & 11-language documentation across all 11 languages.
+
 ## v0.9.1-beta (2026-12-15) — Public Beta & Global i18n Release
 
 ### Highlights

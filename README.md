@@ -6,7 +6,7 @@
 
 **End plugin hell with an AI-native, self-hosted, plugin-free CMS built on Laravel 13.**
 
-[![Version](https://img.shields.io/badge/release-v0.9.1--beta-0f766e?style=for-the-badge)](https://github.com/YAP-Tamo/YetAnotherPress/releases)
+[![Version](https://img.shields.io/badge/release-v0.9.2--beta-0f766e?style=for-the-badge)](https://github.com/YAP-Tamo/YetAnotherPress/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 [![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
 [![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](compose.yaml)
@@ -41,6 +41,7 @@ Traditional CMS platforms force you to stack 20–30 fragile third-party plugins
 | **4-Layer SOC Security** | TOTP 2FA, custom `/admin` URL, 1-click Lockdown Mode, session revocation, SSRF-safe media fetcher, CSP/HSTS headers, and built-in security audit score. |
 | **WordPress & MovableType Migrator** | Dry-run WXR / MT importer, Gutenberg block converter, SSRF-safe image migration, and automatic 301 redirect registration to preserve SEO. |
 | **SEO + AI Search (GEO)** | Automatic `sitemap.xml`, `robots.txt`, JSON-LD (`Article`, `FAQPage`, `Organization`), IndexNow instant ping, `/llms.txt` for AI search engines, and Discord notifications. |
+| **Built-in Multilingual Analytics** | Privacy-friendly (zero cookies, no raw IPs) dashboard at `/admin/analytics` showing daily PV/UV trends, 11-language readership share, per-article language breakdown, top referrers, bot filtering, and 1-click / scheduled Discord digests (`yap:analytics-digest`). |
 
 ---
 
@@ -80,7 +81,7 @@ chmod +x update.sh
 ./update.sh
 ```
 
-> **Public Beta Notice (`v0.9.1-beta`):**
+> **Public Beta Notice (`v0.9.2-beta`):**
 > YetAnotherPress originated in Japanese and is currently in Public Beta ahead of `v1.0.0`. Setting `APP_LOCALE=en` launches your public site in English by default, and the Admin Console includes a built-in **Japanese / English UI switcher**. A few deeper admin sub-labels may still contain Japanese while we finalize full i18n for `v1.0.0`. Bug reports and PRs are warmly welcomed!
 
 ---

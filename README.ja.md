@@ -6,7 +6,7 @@
 
 **WordPressのプラグイン地獄を終わらせる、AIネイティブ・オールインワン次世代CMS（Laravel 13 / Docker / MITライセンス）**
 
-[![Version](https://img.shields.io/badge/release-v0.9.1--beta-0f766e?style=for-the-badge)](https://github.com/YAP-Tamo/YetAnotherPress/releases)
+[![Version](https://img.shields.io/badge/release-v0.9.2--beta-0f766e?style=for-the-badge)](https://github.com/YAP-Tamo/YetAnotherPress/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 [![11 Languages](https://img.shields.io/badge/Languages-11か国語標準対応-10b981?style=for-the-badge)](https://yetanotherpress.net/)
 
@@ -35,6 +35,7 @@
 - **広告収益管理**：6スロット配置・AdSense＆ASP重み付けA/Bテスト・`/ads.txt`・動的CSP・PR表記自動対応
 - **SOC 4層防御**：TOTP 2FA・管理URL変更・ワンクリック緊急ロックダウン・自動セキュリティ監査
 - **WordPress / MovableType 移行**：WXR/MTインポート・SSRF安全な画像取得・301リダイレクト自動生成
+- **内蔵アクセス解析（11か国語対応）**：Cookie不要・IP非保存の `/admin/analytics` ダッシュボード。言語別PVシェア・日別推移・人気記事×言語内訳・流入元・Bot除外・Discordサマリー送信（`yap:analytics-digest`）を標準装備
 
 ---
 
