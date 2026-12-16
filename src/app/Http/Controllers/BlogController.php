@@ -36,7 +36,7 @@ class BlogController extends Controller
         return $this->sharedViewData($request);
     }
 
-    private function sharedViewData(Request $request): array
+    protected function sharedViewData(Request $request): array
     {
         $lang = $this->resolveLang($request);
         $langPrefix = $lang === TranslationService::defaultLang() ? '' : '/' . $lang;
