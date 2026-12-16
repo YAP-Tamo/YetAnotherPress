@@ -77,6 +77,9 @@ class BlogController extends Controller
             }
         }
         $allCategories = Category::withCount(['posts' => fn ($q) => $q->articles()->published()])->orderBy('sort_order')->get();
+        $freshSince = now()->subHours(24);
+        $freshCategoryIds = Post::articles()->published()->where('published_at', '>=', $freshSince)->whereNotNull('category_id')->distinct()->pluck('category_id')->all();
+        $hasFreshPosts = Post::articles()->published()->where('published_at', '>=', $freshSince)->exists();
 
         // Overlay whole-site translation pack if available for this language
         $siteTr = SiteTranslation::forLang($lang);
@@ -152,6 +155,8 @@ class BlogController extends Controller
             'securityMode' => SiteSetting::getValue('security_mode', 'normal'),
             'commentsEnabled' => SiteSetting::getValue('comments_enabled', '1') === '1',
             'allCategories' => $allCategories,
+            'freshCategoryIds' => $freshCategoryIds,
+            'hasFreshPosts' => $hasFreshPosts,
             'recentPosts' => $recentPosts,
             'allTags' => (function () use ($siteTr) { /* localized-tags */ $tags = Tag::withCount(['posts' => fn ($q) => $q->articles()->published()])->orderByDesc('posts_count')->take(20)->get(); if (is_array($siteTr) && !empty($siteTr['tags'])) { foreach ($tags as $tg) { if (!empty($siteTr['tags'][$tg->slug])) { $tg->name = $siteTr['tags'][$tg->slug]; } } } return $tags; })(),
             'isStudioPreview' => $request->boolean('studio_preview'),

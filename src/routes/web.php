@@ -224,6 +224,8 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::delete('/import-wp/redirects/{redirectRule}', [WordPressImportController::class, 'destroyRedirect'])->name('import_wp.redirect_destroy');
 
         Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+        Route::get('/analytics/report', [AnalyticsController::class, 'report'])->name('analytics.report');
+        Route::get('/analytics/csv', [AnalyticsController::class, 'exportCsv'])->name('analytics.csv');
         Route::post('/analytics/digest', [AnalyticsController::class, 'sendDigest'])->name('analytics.digest');
 
         Route::get('/corporate', [CorporateController::class, 'index'])->name('corporate.index');

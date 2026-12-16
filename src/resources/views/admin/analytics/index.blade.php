@@ -20,6 +20,14 @@
            class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">
             🤖 {{ $includeBots ? (__('Bot含む')) : (__('Bot除外中')) }}
         </a>
+        <a href="{{ route('admin.analytics.report', ['range' => $range, 'bots' => $includeBots ? 1 : 0]) }}"
+           target="_blank" class="btn btn-primary" style="padding:6px 12px;font-size:0.85rem;background:#0f766e;">
+            📄 {{ __('幹部向けレポート (PDF/印刷)') }}
+        </a>
+        <a href="{{ route('admin.analytics.csv', ['range' => $range, 'bots' => $includeBots ? 1 : 0]) }}"
+           class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">
+            📥 {{ __('CSV 出力') }}
+        </a>
         <form method="POST" action="{{ route('admin.analytics.digest') }}" style="margin:0;">
             @csrf
             <input type="hidden" name="range" value="{{ $range }}">

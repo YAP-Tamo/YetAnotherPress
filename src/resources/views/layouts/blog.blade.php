@@ -369,6 +369,24 @@
             text-decoration: none;
             opacity: 1;
         }
+        .cat-new-badge {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 5px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            line-height: 1.3;
+            vertical-align: middle;
+        }
+        .cat-pill.is-active .cat-new-badge, .cat-pill:hover .cat-new-badge {
+            background: #fef08a;
+            color: #713f12;
+        }
 
         /* Main grid */
         main { flex: 1; padding: 30px 0 56px; }
@@ -975,10 +993,14 @@
         <div class="wrap">
             <div class="cat-bar">
                 <span class="cat-bar-label">{{ $ui['theme'] ?? 'テーマ:' }}</span>
-                <a href="{{ ($langPrefix ?? '') ?: '/' }}" class="cat-pill {{ ($pathWithoutLang ?? '/') === '/' ? 'is-active' : '' }}">{{ $ui['all'] ?? 'すべて' }}</a>
+                <a href="{{ ($langPrefix ?? '') ?: '/' }}" class="cat-pill {{ ($pathWithoutLang ?? '/') === '/' ? 'is-active' : '' }}">
+                    {{ $ui['all'] ?? 'すべて' }}
+                    @if(!empty($hasFreshPosts))<span class="cat-new-badge" title="Updated within 24h">NEW</span>@endif
+                </a>
                 @foreach($allCategories as $cat)
                     <a href="{{ ($langPrefix ?? '') . '/category/' . $cat->slug }}" class="cat-pill {{ ($pathWithoutLang ?? '') === '/category/' . $cat->slug ? 'is-active' : '' }}">
                         {{ $cat->name }} ({{ $cat->posts_count }})
+                        @if(in_array($cat->id, $freshCategoryIds ?? [], true))<span class="cat-new-badge" title="Updated within 24h">NEW</span>@endif
                     </a>
                 @endforeach
             </div>

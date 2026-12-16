@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.6-beta (2026-12-16) — 24h Fresh Topic Badges, Executive Analytics Reports & Resilient Translation
+
+### Highlights
+- **24-Hour Fresh Update Badge (`NEW`) on Top Topic Tabs**:
+  - Top navigation category pills automatically display a crisp `NEW` badge whenever a post has been published in that topic within the last 24 hours.
+- **Enterprise Executive Analytics Report (`/admin/analytics/report`) & CSV Export (`/admin/analytics/csv`)**:
+  - 1-click A4 print/PDF-ready report view designed for sharing with executives and teams without requiring admin logins.
+  - Includes KPIs (PVs, UVs, new posts/inquiries, downloads), daily trend chart, 11-language breakdown, top articles, top referrers, UTF-8 BOM Excel CSV export, and optional **1-click Gemini AI Executive Summary & Action Plan** in the current admin language.
+- **Resilient Long-Article Translation (`TranslationService` & `GeminiService`)**:
+  - Switched post translation from fragile JSON to a resilient delimiter format with `maxOutputTokens: 16384` and 90s timeout, eliminating parse failures on long Markdown articles with tables and code blocks.
+
 ## v0.9.5-beta (2026-12-16) — Hotfix for Auto-Translate on Publish (`Post::sourceHash()`)
 
 ### Bug Fixes

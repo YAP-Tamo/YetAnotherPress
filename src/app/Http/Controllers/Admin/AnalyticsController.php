@@ -4,15 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Download;
+use App\Models\Inquiry;
 use App\Models\PageView;
 use App\Models\Post;
 use App\Models\SiteSetting;
 use App\Services\AdminLocale;
+use App\Services\GeminiService;
 use App\Services\TranslationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class AnalyticsController extends Controller
@@ -33,6 +37,105 @@ class AnalyticsController extends Controller
             'langsMeta' => TranslationService::LANGUAGES,
             'isEn' => AdminLocale::isEnglish(),
         ]));
+    }
+
+    public function report(Request $request): View
+    {
+        $range = (string) $request->query('range', '30');
+        if (!in_array($range, ['7', '30', '90', 'all'], true)) {
+            $range = '30';
+        }
+        $includeBots = (bool) $request->boolean('bots', false);
+        $data = $this->buildReport($range, $includeBots);
+
+        $since = $range === 'all' ? null : now()->subDays(max(1, (int) $range) - 1)->startOfDay();
+        $newInquiries = Schema::hasTable('inquiries')
+            ? Inquiry::when($since, fn ($q) => $q->where('created_at', '>=', $since))->count()
+            : 0;
+        $newPosts = Post::articles()->published()
+            ->when($since, fn ($q) => $q->where('published_at', '>=', $since))
+            ->count();
+
+        $aiSummary = null;
+        if ($request->boolean('ai_summary') && GeminiService::hasApiKey()) {
+            $locale = AdminLocale::current();
+            $langInfo = TranslationService::LANGUAGES[$locale] ?? ['english' => 'English', 'native' => 'English'];
+            $topLangStr = collect($data['byLang'])->take(5)->map(fn ($l) => "{$l['lang']}: {$l['pv']} PV ({$l['pct']}%)")->implode(', ');
+            $topPostStr = collect($data['topPosts'])->take(5)->map(fn ($p) => "{$p['title']} ({$p['pv']} PV)")->implode(' / ');
+            $topRefStr = collect($data['topReferers'])->take(5)->map(fn ($r) => "{$r->host}: {$r->pv}")->implode(', ');
+            $periodLabel = $range === 'all' ? 'All Time' : "Last {$range} days";
+
+            $prompt = "You are a digital marketing analyst writing a concise executive report summary in {$langInfo['english']} ({$langInfo['native']}).\n"
+                . "Based on the website analytics below ({$periodLabel}), write exactly 3 concise bullet points:\n"
+                . "1. Overall traffic & global readership highlight\n"
+                . "2. Top content & acquisition channel insight\n"
+                . "3. One concrete recommendation for the next period\n\n"
+                . "Metrics:\n"
+                . "- Total PVs (human): {$data['totalViews']}\n"
+                . "- Unique Visitors: {$data['uniqueVisitors']}\n"
+                . "- Published Articles in period: {$newPosts}\n"
+                . "- Inquiries/Leads in period: {$newInquiries}\n"
+                . "- Total File Downloads: {$data['totalDownloads']}\n"
+                . "- Languages: " . ($topLangStr ?: 'No data yet') . "\n"
+                . "- Top Articles: " . ($topPostStr ?: 'No data yet') . "\n"
+                . "- Referrers: " . ($topRefStr ?: 'No data yet') . "\n";
+
+            $res = GeminiService::generateText($prompt, false, 'analytics_report');
+            if (!empty($res['ok']) && !empty($res['text'])) {
+                $aiSummary = trim((string) $res['text']);
+            }
+        }
+
+        return view('admin.analytics.report', array_merge($data, [
+            'range' => $range,
+            'includeBots' => $includeBots,
+            'langsMeta' => TranslationService::LANGUAGES,
+            'siteName' => SiteSetting::getValue('site_name', 'YetAnotherPress'),
+            'siteHost' => $request->getHost(),
+            'newInquiries' => $newInquiries,
+            'newPosts' => $newPosts,
+            'hasApiKey' => GeminiService::hasApiKey(),
+            'aiSummary' => $aiSummary,
+            'generatedAt' => now()->format('Y-m-d H:i'),
+        ]));
+    }
+
+    public function exportCsv(Request $request): Response
+    {
+        $range = (string) $request->query('range', '30');
+        if (!in_array($range, ['7', '30', '90', 'all'], true)) {
+            $range = '30';
+        }
+        $includeBots = (bool) $request->boolean('bots', false);
+        $r = $this->buildReport($range, $includeBots);
+
+        $fh = fopen('php://temp', 'r+');
+        fwrite($fh, "\xEF\xBB\xBF");
+        fputcsv($fh, ['Section', 'Key', 'Label', 'PV', 'UV', 'Share / Extra']);
+        fputcsv($fh, ['SUMMARY', 'total_pv', 'Total Page Views', $r['totalViews'], $r['uniqueVisitors'], 'Bots filtered: ' . $r['botViews']]);
+        fputcsv($fh, ['SUMMARY', 'downloads', 'Total Downloads', $r['totalDownloads'], '', '']);
+        foreach ($r['byLang'] as $l) {
+            fputcsv($fh, ['LANGUAGE', $l['lang'], $l['label'], $l['pv'], $l['uv'], $l['pct'] . '%']);
+        }
+        foreach ($r['dailySeries'] as $d) {
+            fputcsv($fh, ['DAILY', $d['date'], $d['date'], $d['pv'], $d['uv'], '']);
+        }
+        foreach ($r['topPosts'] as $p) {
+            $langBreak = collect($p['langs'])->map(fn ($cnt, $lg) => "{$lg}:{$cnt}")->implode(' ');
+            fputcsv($fh, ['TOP_POST', $p['slug'], $p['title'], $p['pv'], $p['uv'], $langBreak]);
+        }
+        foreach ($r['topReferers'] as $ref) {
+            fputcsv($fh, ['REFERER', $ref->host, $ref->host, $ref->pv, '', '']);
+        }
+        rewind($fh);
+        $csv = stream_get_contents($fh);
+        fclose($fh);
+
+        $fname = 'yetanotherpress_analytics_' . $range . '_' . now()->format('Ymd') . '.csv';
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$fname}\"",
+        ]);
     }
 
     public function sendDigest(Request $request): RedirectResponse
