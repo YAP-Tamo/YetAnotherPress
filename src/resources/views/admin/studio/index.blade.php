@@ -19,14 +19,14 @@
     }
     .studio-tabs {
         display: grid;
-        grid-template-columns: repeat(6, 1fr);
+        grid-template-columns: repeat(7, 1fr);
         border-bottom: 1px solid var(--a-border);
         background: var(--a-panel-2);
     }
     .studio-tab {
-        padding: 10px 4px;
+        padding: 10px 2px;
         text-align: center;
-        font-size: 0.76rem;
+        font-size: 0.72rem;
         font-weight: 700;
         color: var(--a-muted);
         cursor: pointer;
@@ -180,6 +180,7 @@
             <button type="button" class="studio-tab" onclick="openTab(1,this)">{{ __('文字') }}</button>
             <button type="button" class="studio-tab" onclick="openTab(2,this)">{{ __('配置') }}</button>
             <button type="button" class="studio-tab" onclick="openTab(3,this)">{{ __('構成') }}</button>
+            <button type="button" class="studio-tab" onclick="openTab(6,this)">{{ __('プロフィール') }}</button>
             <button type="button" class="studio-tab" onclick="openTab(4,this)">{{ __('履歴') }}</button>
             <button type="button" class="studio-tab" onclick="openTab(5,this)" style="color:#38bdf8;">✨ AI</button>
         </div>
@@ -335,6 +336,10 @@
             <div class="field"><label>{{ __('ヒーローバッジ') }}</label><input type="text" class="input" data-path="hero.badge" value="{{ $activeConfig['hero']['badge'] ?? '' }}"></div>
             <div class="field"><label>{{ __('ヒーロー見出し') }}</label><input type="text" class="input" data-path="hero.title" value="{{ $activeConfig['hero']['title'] ?? '' }}"></div>
             <div class="field"><label>{{ __('ヒーロー説明文') }}</label><textarea rows="2" data-path="hero.subtitle">{{ $activeConfig['hero']['subtitle'] ?? '' }}</textarea></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="field"><label>{{ __('ヒーローCTAボタン文言') }}</label><input type="text" class="input" data-path="hero.cta_label" value="{{ $activeConfig['hero']['cta_label'] ?? '' }}" placeholder="{{ __('記事一覧を見る') }}"></div>
+                <div class="field"><label>{{ __('ヒーローCTAリンク先') }}</label><input type="text" class="input" data-path="hero.cta_url" value="{{ $activeConfig['hero']['cta_url'] ?? '#articles' }}" placeholder="#articles"></div>
+            </div>
             <div class="field">
                 <label>{{ __('ヒーロースタイル') }}</label>
                 <select data-path="hero.style">
@@ -360,6 +365,107 @@
             <div class="field">
                 <label>{{ __('フッター表記') }}</label>
                 <input type="text" class="input" data-path="footer_text" value="{{ $activeConfig['footer_text'] ?? '' }}">
+            </div>
+        </div>
+
+        {{-- TAB 6: Profile, Logo & Header Banner --}}
+        @php
+            $pf = $activeConfig['profile'] ?? [];
+            $pfTagsStr = is_array($pf['tags'] ?? null) ? implode(', ', $pf['tags']) : '';
+        @endphp
+        <div class="studio-pane" id="pane-6">
+            <div style="font-size:0.86rem;font-weight:700;margin-bottom:10px;color:var(--a-text);">👤 {{ __('サイドバー・プロフィール設定') }}</div>
+
+            <div class="field">
+                <label>{{ __('プロフィールアイコン画像') }}</label>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                    <img id="preview-profile-avatar" src="{{ !empty($pf['avatar_url']) ? $pf['avatar_url'] : ($activeConfig['logo_url'] ?? '') }}" alt="" style="width:48px;height:48px;border-radius:999px;object-fit:cover;border:1px solid var(--a-border);background:var(--a-bg);{{ empty($pf['avatar_url']) && empty($activeConfig['logo_url']) ? 'display:none;' : '' }}">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;flex:1;">
+                        <label class="btn btn-primary btn-sm" style="cursor:pointer;margin:0;">
+                            {{ __('画像をアップロード') }}
+                            <input type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.svg" style="display:none;" onchange="uploadStudioAsset(this, 'avatar', 'profile.avatar_url', 'preview-profile-avatar')">
+                        </label>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="clearStudioAsset('profile.avatar_url', 'preview-profile-avatar')">{{ __('クリア') }}</button>
+                    </div>
+                </div>
+                <input type="text" class="input" style="font-size:0.8rem;" data-path="profile.avatar_url" value="{{ $pf['avatar_url'] ?? '' }}" placeholder="/storage/uploads/studio/avatar.png">
+                <div id="upload-status-avatar" style="font-size:0.74rem;color:var(--a-muted);margin-top:4px;"></div>
+            </div>
+
+            <div class="field">
+                <label>{{ __('表示名・ハンドルネーム') }}</label>
+                <input type="text" class="input" data-path="profile.name" value="{{ $pf['name'] ?? '' }}" placeholder="{{ __('例: サイト運営者名') }}">
+            </div>
+
+            <div class="field">
+                <label>{{ __('肩書き・サブタイトル') }}</label>
+                <input type="text" class="input" data-path="profile.role" value="{{ $pf['role'] ?? '' }}" placeholder="{{ __('例: エンジニア / ブロガー') }}">
+            </div>
+
+            <div class="field">
+                <label>{{ __('自己紹介文') }}</label>
+                <textarea rows="3" data-path="profile.bio" placeholder="{{ __('サイドバーに表示される自己紹介文を入力してください') }}">{{ $pf['bio'] ?? '' }}</textarea>
+            </div>
+
+            <div class="field">
+                <label>{{ __('プロフィールタグ（カンマ区切り・最大12個）') }}</label>
+                <input type="text" id="profile-tags-input" class="input" value="{{ $pfTagsStr }}" placeholder="{{ __('例: Laravel, AI, 写真, ガジェット') }}" oninput="updateProfileTags(this.value)">
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="field">
+                    <label>{{ __('詳細ボタン文言') }}</label>
+                    <input type="text" class="input" data-path="profile.link_label" value="{{ $pf['link_label'] ?? '' }}" placeholder="{{ __('詳しく見る →') }}">
+                </div>
+                <div class="field">
+                    <label>{{ __('詳細リンク先URL') }}</label>
+                    <input type="text" class="input" data-path="profile.link_url" value="{{ $pf['link_url'] ?? '/page/about' }}" placeholder="/page/about">
+                </div>
+            </div>
+
+            <div class="field">
+                <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;">
+                    <input type="checkbox" data-path="profile.show_message_btn" @checked($pf['show_message_btn'] ?? true)>
+                    {{ __('「メッセージを送る」ボタンを表示') }}
+                </label>
+            </div>
+
+            <div style="padding-top:12px;margin-top:12px;border-top:1px solid var(--a-border);">
+                <div style="font-size:0.86rem;font-weight:700;margin-bottom:10px;color:var(--a-text);">🖼️ {{ __('サイトロゴ・ヘッダーバナー画像') }}</div>
+
+                <div class="field">
+                    <label>{{ __('サイトロゴ画像（バナー未設定時に表示）') }}</label>
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                        <img id="preview-site-logo" src="{{ $activeConfig['logo_url'] ?? '' }}" alt="" style="height:34px;max-width:120px;object-fit:contain;border:1px solid var(--a-border);border-radius:6px;background:var(--a-bg);{{ empty($activeConfig['logo_url']) ? 'display:none;' : '' }}">
+                        <label class="btn btn-ghost btn-sm" style="cursor:pointer;margin:0;">
+                            {{ __('ロゴをアップロード') }}
+                            <input type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.svg" style="display:none;" onchange="uploadStudioAsset(this, 'logo', 'logo_url', 'preview-site-logo')">
+                        </label>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="clearStudioAsset('logo_url', 'preview-site-logo')">{{ __('クリア') }}</button>
+                    </div>
+                    <input type="text" class="input" style="font-size:0.8rem;" data-path="logo_url" value="{{ $activeConfig['logo_url'] ?? '' }}" placeholder="/storage/uploads/studio/logo.png">
+                    <div id="upload-status-logo" style="font-size:0.74rem;color:var(--a-muted);margin-top:4px;"></div>
+                </div>
+
+                <div class="field">
+                    <label>{{ __('ヘッダーバナー画像') }}</label>
+                    <div style="margin-bottom:6px;">
+                        <img id="preview-header-banner" src="{{ $activeConfig['header_banner_url'] ?? '' }}" alt="" style="width:100%;max-height:90px;object-fit:cover;border:1px solid var(--a-border);border-radius:6px;background:var(--a-bg);margin-bottom:6px;{{ empty($activeConfig['header_banner_url']) ? 'display:none;' : '' }}">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <label class="btn btn-ghost btn-sm" style="cursor:pointer;margin:0;">
+                                {{ __('バナーをアップロード') }}
+                                <input type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.svg" style="display:none;" onchange="uploadStudioAsset(this, 'banner', 'header_banner_url', 'preview-header-banner')">
+                            </label>
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="clearStudioAsset('header_banner_url', 'preview-header-banner')">{{ __('クリア') }}</button>
+                        </div>
+                    </div>
+                    <input type="text" class="input" style="font-size:0.8rem;" data-path="header_banner_url" value="{{ $activeConfig['header_banner_url'] ?? '' }}" placeholder="/storage/uploads/studio/banner.jpg">
+                    <div id="upload-status-banner" style="font-size:0.74rem;color:var(--a-muted);margin-top:4px;"></div>
+                </div>
+
+                <div style="font-size:0.76rem;color:var(--a-muted);padding:8px 10px;border-radius:8px;background:var(--a-bg);border:1px solid var(--a-border);">
+                    ℹ️ {{ __('サイトタイトルとキャッチコピーは') }} <a href="{{ route('admin.security.index') }}">{{ __('セキュリティ・基本設定') }}</a> {{ __('で変更できます。') }}
+                </div>
             </div>
         </div>
 
@@ -529,9 +635,9 @@ function renderWidgets() {
         const row = document.createElement('div');
         row.className = 'widget-row';
         row.innerHTML = `
-            <label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--a-text);">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--a-text);flex:1;min-width:0;">
                 <input type="checkbox" ${w.enabled ? 'checked' : ''} onchange="toggleWidget(${idx}, this.checked)">
-                <span>${w.label}</span>
+                <input type="text" class="input" style="padding:4px 7px;font-size:0.8rem;flex:1;min-width:0;" value="${String(w.label || '').replace(/"/g,'&quot;')}" oninput="renameWidget(${idx}, this.value)">
             </label>
             <div style="display:flex;gap:4px;">
                 <button type="button" class="btn btn-ghost btn-sm" onclick="moveWidget(${idx},-1)">↑</button>
@@ -543,6 +649,10 @@ function renderWidgets() {
 }
 function toggleWidget(idx, checked) {
     themeConfig.sidebar_widgets[idx].enabled = checked;
+    schedulePreview();
+}
+function renameWidget(idx, val) {
+    themeConfig.sidebar_widgets[idx].label = val;
     schedulePreview();
 }
 function moveWidget(idx, delta) {
@@ -639,6 +749,60 @@ function setMaxWidthPreset(px, mode) {
     themeConfig.layout.width_mode = mode || 'fixed';
     syncControlsFromConfig();
     schedulePreview();
+}
+
+const STUDIO_UPLOAD_ASSET_URL = '{{ route("admin.studio.upload_asset") }}';
+
+function updateProfileTags(raw) {
+    themeConfig.profile = themeConfig.profile || {};
+    themeConfig.profile.tags = String(raw || '')
+        .split(/[,、]+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 12);
+    schedulePreview();
+}
+
+function clearStudioAsset(path, previewImgId) {
+    setByPath(themeConfig, path, '');
+    document.querySelectorAll('[data-path="' + path + '"]').forEach(el => { el.value = ''; });
+    const img = document.getElementById(previewImgId);
+    if (img) { img.src = ''; img.style.display = 'none'; }
+    schedulePreview();
+}
+
+async function uploadStudioAsset(inputEl, kind, path, previewImgId) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('upload-status-' + kind);
+    if (statusEl) statusEl.textContent = @json(__('アップロード中...'));
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('kind', kind);
+    try {
+        const res = await fetch(STUDIO_UPLOAD_ASSET_URL, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': STUDIO_CSRF,
+                'Accept': 'application/json'
+            },
+            body: fd
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.url) {
+            throw new Error(data.message || 'Upload failed');
+        }
+        setByPath(themeConfig, path, data.url);
+        document.querySelectorAll('[data-path="' + path + '"]').forEach(el => { el.value = data.url; });
+        const img = document.getElementById(previewImgId);
+        if (img) { img.src = data.url; img.style.display = 'block'; }
+        if (statusEl) statusEl.textContent = @json(__('アップロード完了！公開ボタンを押すと反映されます。'));
+        schedulePreview();
+    } catch (e) {
+        if (statusEl) statusEl.textContent = @json(__('アップロードに失敗しました（4MB以下の画像を選択してください）。'));
+    } finally {
+        inputEl.value = '';
+    }
 }
 
 function syncControlsFromConfig() {

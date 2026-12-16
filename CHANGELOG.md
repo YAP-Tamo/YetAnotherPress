@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.9.11-beta (2026-12-16) — Full Sidebar Profile Editor, Logo/Banner Upload, Hero CTA & Editable Widget Labels
+
+### Highlights
+- **New "Profile" Tab in Visual Theme Studio (`/admin/studio`)**:
+  - Edit every sidebar profile field directly from the Admin Console with instant live preview:
+    - **Profile Avatar** (one-click image upload via `/admin/studio/upload-asset`, URL input, or clear)
+    - **Display Name, Role/Subtitle, Bio, Profile Tags (comma-separated, up to 12), Detail Button Label & Link URL, and "Send a Message" Button toggle**.
+  - **Site Logo & Header Banner Upload**: Upload or clear `logo_url` and `header_banner_url` directly in Studio without touching files or code.
+- **Completed Missing Visual Theme Studio Controls**:
+  - Added **Hero CTA Button Label & Link URL** (`hero.cta_label`, `hero.cta_url`) to the Structure tab.
+  - Made **Sidebar Widget Titles** (`sidebar_widgets[].label`) inline-editable directly in the widget list.
+  - Added the **11-language switcher** and localized menu URLs to the banner-less header navigation as well.
+  - Removed legacy hardcoded fallback strings from the sidebar profile card so new installations start completely clean.
+- **Full 11-Language Admin UI**: All new Profile & Branding controls translated across all 11 languages (`1,232` keys × 10 non-JA dictionaries).
+
 ## v0.9.10-beta (2026-12-16) — Thumbnail Fit Mode (`cover` / `contain`) for Uncropped Screenshots & Diagrams
 
 ### Highlights

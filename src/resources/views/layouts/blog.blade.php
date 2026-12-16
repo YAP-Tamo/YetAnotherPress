@@ -1022,11 +1022,33 @@
             </a>
             <nav class="site-nav">
                 @foreach($theme['menu'] ?? [] as $item)
-                    <a href="{{ $item['url'] }}">{{ $item['label'] }}</a>
+                    @php
+                        $rawUrl = $item['url'] ?? '/';
+                        $localizedUrl = str_starts_with($rawUrl, '/') && !str_starts_with($rawUrl, '/feed')
+                            ? (($langPrefix ?? '') . ($rawUrl === '/' ? '' : $rawUrl) ?: '/')
+                            : $rawUrl;
+                        $itemPath = trim(parse_url($localizedUrl, PHP_URL_PATH) ?: '/', '/');
+                        $currentPath = trim(request()->path(), '/');
+                        $isActive = ($itemPath === '' && $currentPath === '') || ($itemPath !== '' && $currentPath === $itemPath);
+                    @endphp
+                    <a href="{{ $localizedUrl }}" class="{{ $isActive ? 'is-active' : '' }}">{{ $item['label'] }}</a>
                 @endforeach
                 @auth
                     <a href="{{ route('admin.dashboard') }}" class="nav-admin-link">{{ $currentLang === "ja" ? "管理画面" : "Admin" }}</a>
                 @endauth
+                @if(!empty($languages))
+                    <label class="lang-switcher" title="Language / 言語切替">
+                        <span>🌐</span>
+                        <select aria-label="Language" onchange="if(this.value) window.location.href=this.value;">
+                            @foreach($languages as $lc => $linfo)
+                                @php $targetUrl = $lc === 'ja' ? ($pathWithoutLang ?? '/') : '/' . $lc . (($pathWithoutLang ?? '/') === '/' ? '' : $pathWithoutLang); @endphp
+                                <option value="{{ $targetUrl }}" @selected(($currentLang ?? 'ja') === $lc)>
+                                    {{ $linfo['flag'] }} {{ $linfo['native'] }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </label>
+                @endif
             </nav>
         </div>
     @endif

@@ -4,13 +4,14 @@
             @if($w['id'] === 'about')
                 @php
                     $profile = $theme['profile'] ?? [];
-                    $profileAvatar = $profile['avatar_url'] ?? ($theme['logo_url'] ?? null);
-                    $profileName = $profile['name'] ?? 'TAMO-3';
-                    $profileRole = $profile['role'] ?? 'サイト運営者';
-                    $profileBio = $profile['bio'] ?? ($siteTagline ?: $siteTitle);
-                    $profileTags = $profile['tags'] ?? ['PC-6001', 'PC-8000', 'エミュレーター'];
-                    $profileLink = $profile['link_url'] ?? '/page/about';
-                    $profileLinkLabel = $profile['link_label'] ?? '詳しい自己紹介を見る →';
+                    $profileAvatar = !empty($profile['avatar_url']) ? $profile['avatar_url'] : (!empty($theme['logo_url']) ? $theme['logo_url'] : null);
+                    $profileName = isset($profile['name']) && trim((string) $profile['name']) !== '' ? $profile['name'] : $siteTitle;
+                    $profileRole = $profile['role'] ?? '';
+                    $profileBio = isset($profile['bio']) && trim((string) $profile['bio']) !== '' ? $profile['bio'] : ($siteTagline ?: '');
+                    $profileTags = is_array($profile['tags'] ?? null) ? $profile['tags'] : [];
+                    $profileLink = array_key_exists('link_url', $profile) ? (string) $profile['link_url'] : '/page/about';
+                    $profileLinkLabel = !empty($profile['link_label']) ? $profile['link_label'] : ($ui['about_lab'] ?? '詳しく見る →');
+                    $showMessageBtn = array_key_exists('show_message_btn', $profile) ? (bool) $profile['show_message_btn'] : true;
                 @endphp
                 <div class="widget widget-profile">
                     <div class="profile-cover"></div>
@@ -22,7 +23,9 @@
                         @if($profileRole)
                             <div class="profile-role">{{ $profileRole }}</div>
                         @endif
-                        <p class="profile-bio">{{ $profileBio }}</p>
+                        @if($profileBio)
+                            <p class="profile-bio">{{ $profileBio }}</p>
+                        @endif
                         @if(!empty($profileTags))
                             <div class="profile-tags">
                                 @foreach($profileTags as $ptag)
@@ -30,11 +33,15 @@
                                 @endforeach
                             </div>
                         @endif
-                        @if($profileLink)
-                            @php $locProfileLink = str_starts_with($profileLink, '/') ? (($langPrefix ?? '') . $profileLink) : $profileLink; @endphp
+                        @if($profileLink || $showMessageBtn)
+                            @php $locProfileLink = $profileLink && str_starts_with($profileLink, '/') ? (($langPrefix ?? '') . $profileLink) : $profileLink; @endphp
                             <div style="display:grid;gap:8px;">
-                                <a href="{{ $locProfileLink }}" class="profile-btn">{{ ($currentLang ?? 'ja') === 'ja' ? $profileLinkLabel : ($ui['about_lab'] ?? $profileLinkLabel) }}</a>
-                                <a href="{{ $locProfileLink }}#comments" class="profile-btn" style="background:var(--t-primary);border-color:var(--t-primary);color:#ffffff;">{{ $ui['send_message'] ?? '💬 メッセージを送る' }}</a>
+                                @if($profileLink)
+                                    <a href="{{ $locProfileLink }}" class="profile-btn">{{ ($currentLang ?? 'ja') === 'ja' ? $profileLinkLabel : ($ui['about_lab'] ?? $profileLinkLabel) }}</a>
+                                @endif
+                                @if($showMessageBtn)
+                                    <a href="{{ ($locProfileLink ?: (($langPrefix ?? '') . '/contact')) }}{{ $locProfileLink ? '#comments' : '' }}" class="profile-btn" style="background:var(--t-primary);border-color:var(--t-primary);color:#ffffff;">{{ $ui['send_message'] ?? '💬 メッセージを送る' }}</a>
+                                @endif
                             </div>
                         @endif
                     </div>

@@ -152,6 +152,28 @@ class ThemeStudioController extends Controller
         return redirect()->route('admin.studio.index')->with('status', __('「:name」へロールバックしました。', ['name' => $themeConfig->name]));
     }
 
+    public function uploadAsset(Request $request)
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'max:4096', 'mimes:png,jpg,jpeg,webp,gif,svg'],
+            'kind' => ['nullable', 'string', 'in:avatar,logo,banner'],
+        ]);
+
+        $file = $request->file('file');
+        $kind = (string) $request->input('kind', 'asset');
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+        $filename = $kind . '_' . now()->format('Ymd_His') . '_' . \Illuminate\Support\Str::random(6) . '.' . $ext;
+        $stored = $file->storeAs('uploads/studio', $filename, 'public');
+        $url = '/storage/' . ltrim($stored, '/');
+
+        SecurityLog::record('theme_asset_upload', 'info', ['kind' => $kind, 'url' => $url]);
+
+        return response()->json([
+            'ok' => true,
+            'url' => $url,
+        ]);
+    }
+
     private function sanitizeIncomingConfig(array $in): array
     {
         $def = ThemeConfig::defaultConfig();
@@ -230,28 +252,32 @@ class ThemeStudioController extends Controller
         }
 
         $logoUrl = trim((string) ($in['logo_url'] ?? ''));
-        if ($logoUrl !== '' && !str_starts_with($logoUrl, '/')) {
+        if ($logoUrl !== '' && !str_starts_with($logoUrl, '/') && !str_starts_with($logoUrl, 'https://')) {
             $logoUrl = '';
         }
 
         $headerBannerUrl = trim((string) ($in['header_banner_url'] ?? ''));
-        if ($headerBannerUrl !== '' && !str_starts_with($headerBannerUrl, '/')) {
+        if ($headerBannerUrl !== '' && !str_starts_with($headerBannerUrl, '/') && !str_starts_with($headerBannerUrl, 'https://')) {
             $headerBannerUrl = '';
         }
 
         $profile = null;
-        if (!empty($in['profile']) && is_array($in['profile'])) {
+        if (isset($in['profile']) && is_array($in['profile'])) {
             $pAvatar = trim((string) ($in['profile']['avatar_url'] ?? ''));
-            if ($pAvatar !== '' && !str_starts_with($pAvatar, '/')) {
+            if ($pAvatar !== '' && !str_starts_with($pAvatar, '/') && !str_starts_with($pAvatar, 'https://')) {
                 $pAvatar = '';
             }
-            $pLink = trim((string) ($in['profile']['link_url'] ?? '/page/about'));
-            if ($pLink !== '' && !str_starts_with($pLink, '/')) {
+            $pLink = trim((string) ($in['profile']['link_url'] ?? ''));
+            if ($pLink !== '' && !str_starts_with($pLink, '/') && !str_starts_with($pLink, 'https://') && !str_starts_with($pLink, 'http://') && !str_starts_with($pLink, '#')) {
                 $pLink = '/page/about';
             }
             $pTags = [];
-            if (!empty($in['profile']['tags']) && is_array($in['profile']['tags'])) {
-                foreach (array_slice($in['profile']['tags'], 0, 8) as $pt) {
+            $rawTags = $in['profile']['tags'] ?? [];
+            if (is_string($rawTags)) {
+                $rawTags = preg_split('/[,、]+/u', $rawTags) ?: [];
+            }
+            if (is_array($rawTags)) {
+                foreach (array_slice($rawTags, 0, 12) as $pt) {
                     $pt = trim((string) $pt);
                     if ($pt !== '') {
                         $pTags[] = mb_substr($pt, 0, 30);
@@ -260,12 +286,13 @@ class ThemeStudioController extends Controller
             }
             $profile = [
                 'avatar_url' => $pAvatar,
-                'name' => mb_substr((string) ($in['profile']['name'] ?? 'TAMO-3'), 0, 80),
+                'name' => mb_substr((string) ($in['profile']['name'] ?? ''), 0, 80),
                 'role' => mb_substr((string) ($in['profile']['role'] ?? ''), 0, 100),
-                'bio' => mb_substr((string) ($in['profile']['bio'] ?? ''), 0, 400),
+                'bio' => mb_substr((string) ($in['profile']['bio'] ?? ''), 0, 500),
                 'tags' => $pTags,
                 'link_url' => mb_substr($pLink, 0, 200),
-                'link_label' => mb_substr((string) ($in['profile']['link_label'] ?? __('この研究所について →')), 0, 60),
+                'link_label' => mb_substr((string) ($in['profile']['link_label'] ?? ''), 0, 60),
+                'show_message_btn' => array_key_exists('show_message_btn', $in['profile']) ? (bool) $in['profile']['show_message_btn'] : true,
             ];
         }
 

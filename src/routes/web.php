@@ -195,6 +195,7 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
             ->name('studio.ai_suggest');
         Route::post('/studio/publish', [ThemeStudioController::class, 'publish'])->name('studio.publish');
         Route::post('/studio/favicon', [ThemeStudioController::class, 'updateFavicon'])->name('studio.favicon');
+        Route::post('/studio/upload-asset', [ThemeStudioController::class, 'uploadAsset'])->name('studio.upload_asset');
         Route::post('/studio/{themeConfig}/rollback', [ThemeStudioController::class, 'rollback'])->name('studio.rollback');
     });
 

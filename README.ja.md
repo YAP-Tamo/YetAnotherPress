@@ -6,7 +6,7 @@
 
 **WordPressのプラグイン地獄を終わらせる、AIネイティブ・オールインワン次世代CMS（Laravel 13 / Docker / MITライセンス）**
 
-[![Version](https://img.shields.io/badge/release-v0.9.10--beta-0f766e?style=for-the-badge)](https://github.com/YAP-Tamo/YetAnotherPress/releases)
+[![Version](https://img.shields.io/badge/release-v0.9.11--beta-0f766e?style=for-the-badge)](https://github.com/YAP-Tamo/YetAnotherPress/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 [![11 Languages](https://img.shields.io/badge/Languages-11か国語標準対応-10b981?style=for-the-badge)](https://yetanotherpress.net/)
 

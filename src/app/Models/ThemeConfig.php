@@ -84,7 +84,19 @@ class ThemeConfig extends Model
                 ['label' => 'このサイトについて', 'url' => '/page/about'],
                 ['label' => 'RSS', 'url' => '/feed.xml'],
             ],
-            'footer_text' => '© 2026 RetroPC Lab — Powered by YetAnotherPress',
+            'logo_url' => '',
+            'header_banner_url' => '',
+            'profile' => [
+                'avatar_url' => '',
+                'name' => 'Site Admin',
+                'role' => 'サイト運営者',
+                'bio' => '',
+                'tags' => [],
+                'link_url' => '/page/about',
+                'link_label' => '詳しく見る →',
+                'show_message_btn' => true,
+            ],
+            'footer_text' => '© ' . date('Y') . ' — Powered by YetAnotherPress',
         ];
     }
 
