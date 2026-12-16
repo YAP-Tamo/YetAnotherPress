@@ -98,6 +98,26 @@
         @elseif(($auditResult['advisory_count'] ?? 0) === 0)
             <div class="alert alert-ok" style="margin-bottom:0;">{{ __('既知の脆弱性アドバイザリは検出されていません（0 件）。') }}</div>
         @else
+            @php
+                $advPkgs = implode(', ', array_keys($auditResult['advisories'] ?? []));
+                $reportCopyText = "[" . ($settings['site_title'] ?? config('app.name')) . " / " . request()->getHost() . "]\n"
+                    . __('YetAnotherPress セキュリティセンターの脆弱性スキャンで :count 件の既知脆弱性が検出されました。', ['count' => $auditResult['advisory_count'] ?? 0]) . "\n"
+                    . __('対象パッケージ:') . " {$advPkgs}\n"
+                    . __('サーバー上で composer update（および php artisan optimize:clear）の実施をお願いします。');
+            @endphp
+            <div style="padding:12px 14px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);margin-bottom:14px;font-size:0.84rem;line-height:1.6;">
+                <div style="font-weight:700;margin-bottom:6px;">🛡️ {{ __('対処方法（セキュリティ保護のため管理画面からの自動更新は無効化しています）') }}</div>
+                <ul style="margin:0 0 10px 18px;padding:0;">
+                    <li><strong>{{ __('サーバーを管理していない場合（ブロガー・運用担当者様）：') }}</strong> {{ __('サーバー管理者または制作・保守担当者へ以下の報告文を共有し、更新をご依頼ください。') }}</li>
+                    <li><strong>{{ __('ご自身でサーバーを操作できる場合（Docker 環境の例）：') }}</strong>
+                        <code style="display:block;margin-top:4px;padding:6px 8px;border-radius:6px;background:var(--a-bg);border:1px solid var(--a-border);font-size:0.78rem;word-break:break-all;">docker exec &lt;PHPコンテナ名&gt; composer update --no-dev --no-interaction &amp;&amp; docker exec &lt;PHPコンテナ名&gt; php artisan optimize:clear</code>
+                    </li>
+                </ul>
+                <button type="button" class="btn btn-warn btn-sm"
+                        onclick="navigator.clipboard.writeText({{ json_encode($reportCopyText) }});this.textContent={{ json_encode('✅ ' . __('サーバー管理者への連絡文をコピーしました')) }};">
+                    📋 {{ __('サーバー管理者への連絡文をコピー') }}
+                </button>
+            </div>
             <table>
                 <thead><tr><th>{{ __('パッケージ') }}</th><th>{{ __('アドバイザリ / CVE') }}</th><th>{{ __('影響バージョン') }}</th></tr></thead>
                 <tbody>

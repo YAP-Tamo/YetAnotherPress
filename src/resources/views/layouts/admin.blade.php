@@ -293,7 +293,7 @@
         </form>
         @php $yapUpdateInfo = \App\Services\UpdateCheckService::check(); @endphp
         <div style="font-size:0.68rem;color:var(--a-muted);padding:4px 4px 0;line-height:1.4;">
-            &copy; 2026 YetAnotherPress<br>v0.9.17-beta (MIT License)
+            &copy; 2026 YetAnotherPress<br>v0.9.18-beta (MIT License)
         </div>
         @if(!$yapUpdateInfo['is_official'])
             <form action="{{ route('admin.check_update') }}" method="post" style="margin:0;">

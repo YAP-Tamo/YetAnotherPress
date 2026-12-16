@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.18-beta (2026-12-16) — Security Dependency Update (`Symfony 8.2.2` / `Laravel 13.47.0`) & Dual-Role Vulnerability Guidance
+
+### Security & UX Improvements
+- **Updated Dependencies (`composer.lock`)**: Upgraded `symfony/*` (`v8.2.1 → v8.2.2`) and `laravel/framework` (`v13.46.0 → v13.47.0`), resolving all 27 Symfony security advisories (`composer audit` = 0 advisories).
+- **Improved Security Center Remediation Guidance (`/admin/security`)**:
+  - Updated vulnerability scan notifications and inline guidance to support both **non-technical site editors** (advising to contact their server administrator with a one-click **"Copy message for server administrator"** button) and **self-hosting operators** (providing a copy-paste Docker `composer update` command).
+
 ## v0.9.17-beta (2026-12-16) — Automatic Update Checker for Self-Hosted Sites, 11-Language Article Comments & Universal Analytics Report Wording
 
 ### Highlights & Bug Fixes

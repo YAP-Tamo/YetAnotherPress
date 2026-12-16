@@ -116,7 +116,7 @@ class SecurityCenterController extends Controller
             return back()->with(
                 $advisoryCount > 0 ? 'error' : 'status',
                 $advisoryCount > 0
-                    ? __('脆弱性スキャン完了: :count 件の既知脆弱性が検出されました。詳細を確認し composer update を実施してください。', ['count' => $advisoryCount])
+                    ? __('脆弱性スキャン完了: :count 件の既知脆弱性が検出されました。サーバー上で composer update を実施するか、サーバー管理者（保守担当者）へご連絡ください。', ['count' => $advisoryCount])
                     : __('脆弱性スキャン完了: 依存パッケージに既知の脆弱性は検出されませんでした（0件）。')
             );
         } catch (\Throwable $e) {
