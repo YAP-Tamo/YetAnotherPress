@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.17-beta (2026-12-16) — Automatic Update Checker for Self-Hosted Sites, 11-Language Article Comments & Universal Analytics Report Wording
+
+### Highlights & Bug Fixes
+- **Automatic Official Version Update Checker (`UpdateCheckService` & `/api/v1/version`)**:
+  - Self-hosted (non-official) YetAnotherPress sites automatically check `https://yetanotherpress.net/api/v1/version` (12-hour cache, silent 3s timeout) and display a top-bar notification badge whenever a newer release is available, plus a manual **"Check for Updates"** button in the Admin sidebar.
+- **Fixed Untranslated Japanese Comment Form & Metadata on Article Detail Pages (`blog/post.blade.php`)**:
+  - Replaced the legacy hardcoded Japanese comment block in `post.blade.php` with the shared 11-language `blog.partials.comments` partial and localized `Published / Author / Views / Related Articles / Copy URL` across all 11 languages.
+  - Also localized remaining empty-state and pagination labels across `index.blade.php`, `archive.blade.php`, `news.blade.php`, `corporate-home.blade.php`, and `downloads.blade.php`.
+- **Universal Analytics Report Wording**:
+  - Removed restrictive *"Executive / Internal"* (`幹部向け` / `経営・社内共有`) labels from the Analytics screen and printable PDF report so reports can be freely submitted to clients, partners, or stakeholders.
+
 ## v0.9.16-beta (2026-12-16) — Full 11-Language Tag Localization on Post Cards, Detail Pages & Archives
 
 ### Bug Fixes & Improvements

@@ -45,11 +45,27 @@
             @if($post->category)
                 <a href="{{ ($langPrefix ?? '') . '/category/' . $post->category->slug }}" class="badge-cat">{{ $post->category->name }}</a>
             @endif
-            <span>公開: {{ ($post->published_at ?? $post->created_at)->format('Y-m-d H:i') }}</span>
+@php
+    $postUiAll = [
+        'ja' => ['pub' => '公開:', 'author' => '著者:', 'views' => '閲覧:', 'related' => '関連記事', 'copy_url' => '🔗 URLコピー', 'copied' => '✅ コピーしました'],
+        'en' => ['pub' => 'Published:', 'author' => 'Author:', 'views' => 'Views:', 'related' => 'Related Articles', 'copy_url' => '🔗 Copy URL', 'copied' => '✅ Copied!'],
+        'zh' => ['pub' => '发布:', 'author' => '作者:', 'views' => '浏览:', 'related' => '相关文章', 'copy_url' => '🔗 复制链接', 'copied' => '✅ 已复制'],
+        'zh-tw' => ['pub' => '發布:', 'author' => '作者:', 'views' => '瀏覽:', 'related' => '相關文章', 'copy_url' => '🔗 複製連結', 'copied' => '✅ 已複製'],
+        'ko' => ['pub' => '게시:', 'author' => '작성자:', 'views' => '조회:', 'related' => '관련 글', 'copy_url' => '🔗 URL 복사', 'copied' => '✅ 복사됨'],
+        'es' => ['pub' => 'Publicado:', 'author' => 'Autor:', 'views' => 'Vistas:', 'related' => 'Artículos relacionados', 'copy_url' => '🔗 Copiar URL', 'copied' => '✅ ¡Copiado!'],
+        'fr' => ['pub' => 'Publié :', 'author' => 'Auteur :', 'views' => 'Vues :', 'related' => 'Articles similaires', 'copy_url' => '🔗 Copier l\'URL', 'copied' => '✅ Copié !'],
+        'de' => ['pub' => 'Veröffentlicht:', 'author' => 'Autor:', 'views' => 'Aufrufe:', 'related' => 'Ähnliche Beiträge', 'copy_url' => '🔗 URL kopieren', 'copied' => '✅ Kopiert!'],
+        'pt' => ['pub' => 'Publicado:', 'author' => 'Autor:', 'views' => 'Visualizações:', 'related' => 'Artigos relacionados', 'copy_url' => '🔗 Copiar URL', 'copied' => '✅ Copiado!'],
+        'it' => ['pub' => 'Pubblicato:', 'author' => 'Autore:', 'views' => 'Visite:', 'related' => 'Articoli correlati', 'copy_url' => '🔗 Copia URL', 'copied' => '✅ Copiato!'],
+        'ru' => ['pub' => 'Опубликовано:', 'author' => 'Автор:', 'views' => 'Просмотры:', 'related' => 'Похожие статьи', 'copy_url' => '🔗 Копировать URL', 'copied' => '✅ Скопировано!'],
+    ];
+    $pui = $postUiAll[$currentLang ?? 'ja'] ?? $postUiAll['en'];
+@endphp
+            <span>{{ $pui['pub'] }} {{ ($post->published_at ?? $post->created_at)->format('Y-m-d H:i') }}</span>
             @if($theme['sections']['show_author'] ?? true)
-                <span>著者: {{ $post->user->name }}</span>
+                <span>{{ $pui['author'] }} {{ $post->user->name }}</span>
             @endif
-            <span>閲覧: {{ number_format($post->view_count) }}</span>
+            <span>{{ $pui['views'] }} {{ number_format($post->view_count) }}</span>
         </div>
 
         <h1 style="font-size:calc(1.75rem * var(--t-heading-scale));margin-bottom:18px;">{{ $post->title }}</h1>
@@ -87,20 +103,22 @@
             <a class="share-btn" target="_blank" rel="noopener noreferrer" href="https://x.com/intent/tweet?url={{ $shareUrl }}&text={{ $shareText }}">𝕏 X</a>
             <a class="share-btn" target="_blank" rel="noopener noreferrer" href="https://bsky.app/intent/compose?text={{ $shareText }}%20{{ $shareUrl }}">🦋 Bluesky</a>
             <a class="share-btn" target="_blank" rel="noopener noreferrer" href="https://www.reddit.com/submit?url={{ $shareUrl }}&title={{ urlencode($post->title) }}">🤖 Reddit</a>
-            <a class="share-btn" target="_blank" rel="noopener noreferrer" href="https://b.hatena.ne.jp/entry/panel/?url={{ $shareUrl }}&btitle={{ urlencode($post->title) }}">B! はてブ</a>
-            <button type="button" class="share-btn" onclick="navigator.clipboard.writeText(window.location.href);this.textContent='✅ Copied!';setTimeout(()=>this.textContent='🔗 URLコピー',1800);">🔗 URLコピー</button>
+            @if(($currentLang ?? 'ja') === 'ja')
+                <a class="share-btn" target="_blank" rel="noopener noreferrer" href="https://b.hatena.ne.jp/entry/panel/?url={{ $shareUrl }}&btitle={{ urlencode($post->title) }}">B! はてブ</a>
+            @endif
+            <button type="button" class="share-btn" onclick="navigator.clipboard.writeText(window.location.href);this.textContent={{ json_encode($pui['copied']) }};setTimeout(()=>this.textContent={{ json_encode($pui['copy_url']) }},1800);">{{ $pui['copy_url'] }}</button>
         </div>
     </article>
 
     @if($relatedPosts->isNotEmpty())
         <section style="margin-top:32px;">
-            <h3 style="margin-bottom:14px;">関連記事</h3>
+            <h3 style="margin-bottom:14px;">{{ $pui['related'] }}</h3>
             <div class="posts-grid-3">
                 @foreach($relatedPosts as $rp)
                     <article class="card">
                         <div class="card-body">
                             <div class="card-meta">{{ ($rp->published_at ?? $rp->created_at)->format('Y-m-d') }}</div>
-                            <h4 class="card-title" style="font-size:1rem;"><a href="{{ route('blog.post', $rp->slug) }}">{{ $rp->title }}</a></h4>
+                            <h4 class="card-title" style="font-size:1rem;"><a href="{{ ($langPrefix ?? '') . '/post/' . $rp->slug }}">{{ $rp->title }}</a></h4>
                         </div>
                     </article>
                 @endforeach
@@ -109,42 +127,6 @@
     @endif
 
     @if($commentsEnabled && $post->allow_comments)
-        <section class="prose-card" style="margin-top:32px;" id="comments">
-            <h3 style="margin-bottom:16px;">コメント ({{ $post->approvedComments->count() }})</h3>
-
-            @forelse($post->approvedComments as $c)
-                <div style="border-bottom:1px solid var(--t-border);padding:14px 0;">
-                    <div style="font-size:0.84rem;color:var(--t-muted);margin-bottom:6px;">
-                        <strong style="color:var(--t-text);">{{ $c->author_name }}</strong>
-                        ・ {{ $c->created_at->format('Y-m-d H:i') }}
-                    </div>
-                    <p style="white-space:pre-wrap;">{{ $c->body }}</p>
-                </div>
-            @empty
-                <p style="color:var(--t-muted);font-size:0.9rem;margin-bottom:18px;">まだコメントはありません。</p>
-            @endforelse
-
-            @if($securityMode === 'normal')
-                <form action="{{ route('blog.comment.store', $post->slug) }}" method="post" style="margin-top:20px;display:grid;gap:12px;">
-                    @csrf
-                    <div style="display:none;" aria-hidden="true">
-                        <input type="text" name="website_url" tabindex="-1" autocomplete="off">
-                    </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                        <input type="text" name="author_name" required maxlength="80" placeholder="お名前 *" value="{{ old('author_name') }}"
-                               style="padding:10px 12px;border-radius:8px;border:1px solid var(--t-border);background:var(--t-bg);color:var(--t-text);">
-                        <input type="email" name="author_email" maxlength="160" placeholder="メールアドレス（任意・非公開）" value="{{ old('author_email') }}"
-                               style="padding:10px 12px;border-radius:8px;border:1px solid var(--t-border);background:var(--t-bg);color:var(--t-text);">
-                    </div>
-                    <textarea name="body" required rows="4" maxlength="2000" placeholder="コメントを入力...">{{ old('body') }}</textarea>
-                    <style>
-                        textarea { padding:10px 12px;border-radius:8px;border:1px solid var(--t-border);background:var(--t-bg);color:var(--t-text);font-family:inherit; }
-                    </style>
-                    <div>
-                        <button type="submit" class="btn-cta" style="border:none;cursor:pointer;">コメントを送信</button>
-                    </div>
-                </form>
-            @endif
-        </section>
+        @include('blog.partials.comments', ['target' => $post, 'actionUrl' => route('blog.comment.store', $post->slug)])
     @endif
 @endsection

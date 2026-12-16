@@ -291,9 +291,18 @@
             @csrf
             <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;">{{ \App\Services\AdminLocale::t('logout') }}</button>
         </form>
+        @php $yapUpdateInfo = \App\Services\UpdateCheckService::check(); @endphp
         <div style="font-size:0.68rem;color:var(--a-muted);padding:4px 4px 0;line-height:1.4;">
-            &copy; 2026 YetAnotherPress<br>v0.9.16-beta (MIT License)
+            &copy; 2026 YetAnotherPress<br>v0.9.17-beta (MIT License)
         </div>
+        @if(!$yapUpdateInfo['is_official'])
+            <form action="{{ route('admin.check_update') }}" method="post" style="margin:0;">
+                @csrf
+                <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;font-size:0.74rem;padding:5px 8px;">
+                    🔄 {{ __('最新バージョンを確認') }}
+                </button>
+            </form>
+        @endif
     </div>
 </aside>
 
@@ -305,7 +314,15 @@
             <span style="color:var(--a-muted);">{{ __('の管理画面') }}</span>
             <code style="font-size:0.76rem;padding:1px 6px;border-radius:4px;background:var(--a-bg);border:1px solid var(--a-border);color:var(--a-muted);">{{ $adminHost }}</code>
         </div>
-        <a href="{{ route('admin.studio.index') }}#favicon-box" style="font-size:0.76rem;color:var(--a-blue);">{{ __('🔖 ファビコン変更') }}</a>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            @if(!empty($yapUpdateInfo['has_update']))
+                <a href="{{ $yapUpdateInfo['downloads_url'] }}" target="_blank" rel="noopener"
+                   style="font-size:0.76rem;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.5);color:#fbbf24;text-decoration:none;">
+                    🆕 {{ __('新バージョン v:ver が公開されています ↗', ['ver' => $yapUpdateInfo['latest']]) }}
+                </a>
+            @endif
+            <a href="{{ route('admin.studio.index') }}#favicon-box" style="font-size:0.76rem;color:var(--a-blue);">{{ __('🔖 ファビコン変更') }}</a>
+        </div>
     </div>
     <div class="topbar">
         <h1>@yield('heading', __('管理画面'))</h1>

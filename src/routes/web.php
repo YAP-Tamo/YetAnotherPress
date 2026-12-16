@@ -320,6 +320,18 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::post('/showcase/reviews/{submission}/approve', [ShowcaseController::class, 'approve'])->name('showcase.approve');
         Route::post('/showcase/reviews/{submission}/reject', [ShowcaseController::class, 'reject'])->name('showcase.reject');
         Route::delete('/showcase/reviews/{submission}', [ShowcaseController::class, 'destroy'])->name('showcase.destroy');
+
+        // Manual version update check for self-hosted sites
+        Route::post('/check-update', function () {
+            $info = \App\Services\UpdateCheckService::check(true);
+            if (!$info['ok']) {
+                return back()->with('error', __('公式サイトからの最新バージョン確認に失敗しました。しばらくしてから再度お試しください。'));
+            }
+            if ($info['has_update']) {
+                return back()->with('status', __('新バージョン v:latest が公開されています！（現在: v:current）公式サイトのダウンロードページまたは GitHub から更新してください。', ['latest' => $info['latest'], 'current' => $info['current']]));
+            }
+            return back()->with('status', __('最新バージョン（v:current）をご利用中です。', ['current' => $info['current']]));
+        })->name('check_update');
     });
 });
 

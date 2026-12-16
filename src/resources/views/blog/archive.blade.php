@@ -12,7 +12,7 @@
 
     @if($posts->isEmpty())
         <div class="prose-card">
-            <p>該当する記事が見つかりませんでした。</p>
+            <p>{{ ($currentLang ?? 'ja') === 'ja' ? '該当する記事が見つかりませんでした。' : 'No matching articles found.' }}</p>
         </div>
     @else
         <div class="posts-{{ $theme['layout']['post_layout'] ?? 'grid-2' }}">

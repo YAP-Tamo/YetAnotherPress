@@ -16,6 +16,18 @@ Route::prefix('v1')->middleware(['throttle:60,1'])->group(function () {
     // Public OpenAPI 3.1 schema for AI agents, n8n, Dify, MCP bridges
     Route::get('/openapi.json', [OpenApiController::class, 'schema']);
 
+    // Public latest version endpoint for self-hosted YetAnotherPress update checks
+    Route::get('/version', function () {
+        $ver = \App\Services\UpdateCheckService::currentVersion();
+        return response()->json([
+            'ok' => true,
+            'version' => $ver,
+            'tag' => 'v' . $ver,
+            'downloads_url' => 'https://yetanotherpress.net/downloads',
+            'releases_url' => 'https://github.com/YAP-Tamo/YetAnotherPress/releases',
+        ]);
+    });
+
     // Stripe Webhook (HMAC-SHA256 signature verified inside ShopController)
     Route::post('/stripe/webhook', [ShopController::class, 'stripeWebhook']);
 

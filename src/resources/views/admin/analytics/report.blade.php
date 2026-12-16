@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ __('アクセス解析 経営・社内共有レポート') }} — {{ $siteName }}</title>
+    <title>{{ __('アクセス解析レポート') }} — {{ $siteName }}</title>
     <style>
         @page { size: A4 portrait; margin: 12mm; }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -63,8 +63,8 @@
 <div class="sheet">
     <div class="rep-head">
         <div>
-            <div style="font-size:0.75rem;font-weight:800;color:#0f766e;letter-spacing:0.06em;">EXECUTIVE ANALYTICS REPORT</div>
-            <h1>{{ $siteName }} — {{ __('アクセス解析 経営・社内共有レポート') }}</h1>
+            <div style="font-size:0.75rem;font-weight:800;color:#0f766e;letter-spacing:0.06em;">ANALYTICS REPORT</div>
+            <h1>{{ $siteName }} — {{ __('アクセス解析レポート') }}</h1>
         </div>
         <div class="rep-meta">
             <div><strong>{{ __('対象期間:') }}</strong> {{ $range === 'all' ? __('全期間') : ($range . __('日間')) }} ({{ $includeBots ? __('Bot含む') : __('Bot除外') }})</div>
@@ -97,7 +97,7 @@
 
     @if($aiSummary)
         <div class="sec">
-            <h2>✨ {{ __('Gemini AI エグゼクティブ総評・改善提案') }}</h2>
+            <h2>✨ {{ __('Gemini AI 分析総評・改善提案') }}</h2>
             <div class="ai-box">{{ $aiSummary }}</div>
         </div>
     @endif

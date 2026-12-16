@@ -182,7 +182,7 @@ $t = $cl[$currentLang ?? 'ja'] ?? $cl['en'];
                     <a href="{{ ($langPrefix ?? '') . '/post/' . $p->slug }}" style="font-weight:700;color:var(--t-text);flex:1;min-width:200px;">{{ $p->title }}</a>
                 </div>
             @empty
-                <p style="color:var(--t-muted);padding:10px 0;">現在公開中のお知らせはありません。</p>
+                <p style="color:var(--t-muted);padding:10px 0;">{{ ($currentLang ?? 'ja') === 'ja' ? '現在公開中のお知らせはありません。' : 'No published announcements yet.' }}</p>
             @endforelse
         </div>
     </section>

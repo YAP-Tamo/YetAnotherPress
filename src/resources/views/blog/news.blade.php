@@ -1,10 +1,10 @@
 @extends('layouts.blog')
 
-@section('title', 'お知らせ・記事一覧 — ' . $siteTitle)
+@section('title', (($currentLang ?? 'ja') === 'ja' ? 'お知らせ・記事一覧' : 'News & Articles') . ' — ' . $siteTitle)
 
 @section('content')
     <div class="section-heading">
-        <h2>お知らせ・記事一覧 (News)</h2>
+        <h2>{{ ($currentLang ?? 'ja') === 'ja' ? 'お知らせ・記事一覧 (News)' : 'News & Articles' }}</h2>
         <span>{{ $posts->total() }} {{ $ui['total_posts'] ?? '件' }}</span>
     </div>
 
@@ -18,7 +18,7 @@
                 <a href="{{ ($langPrefix ?? '') . '/post/' . $p->slug }}" style="font-weight:700;color:var(--t-text);flex:1;min-width:220px;">{{ $p->title }}</a>
             </div>
         @empty
-            <p style="color:var(--t-muted);padding:12px 0;">公開されている記事はありません。</p>
+            <p style="color:var(--t-muted);padding:12px 0;">{{ ($currentLang ?? 'ja') === 'ja' ? '公開されている記事はありません。' : 'No published articles yet.' }}</p>
         @endforelse
     </div>
 

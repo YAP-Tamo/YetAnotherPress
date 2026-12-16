@@ -32,7 +32,7 @@
 
         @if($posts->isEmpty())
             <div class="prose-card">
-                <p>まだ公開されている記事がありません。管理画面から最初の記事を投稿してください。</p>
+                <p>{{ ($currentLang ?? 'ja') === 'ja' ? 'まだ公開されている記事がありません。管理画面から最初の記事を投稿してください。' : 'No published articles yet.' }}</p>
             </div>
         @else
             <div class="posts-{{ $theme['layout']['post_layout'] ?? 'grid-2' }}">
@@ -42,17 +42,21 @@
             </div>
 
             @if($posts->hasPages())
+                @php
+                    $prevLbl = ($currentLang ?? 'ja') === 'ja' ? '前へ' : 'Prev';
+                    $nextLbl = ($currentLang ?? 'ja') === 'ja' ? '次へ' : 'Next';
+                @endphp
                 <div class="pager">
                     @if($posts->onFirstPage())
-                        <span style="opacity:0.5;">前へ</span>
+                        <span style="opacity:0.5;">{{ $prevLbl }}</span>
                     @else
-                        <a href="{{ $posts->previousPageUrl() }}">前へ</a>
+                        <a href="{{ $posts->previousPageUrl() }}">{{ $prevLbl }}</a>
                     @endif
                     <span>{{ $posts->currentPage() }} / {{ $posts->lastPage() }}</span>
                     @if($posts->hasMorePages())
-                        <a href="{{ $posts->nextPageUrl() }}">次へ</a>
+                        <a href="{{ $posts->nextPageUrl() }}">{{ $nextLbl }}</a>
                     @else
-                        <span style="opacity:0.5;">次へ</span>
+                        <span style="opacity:0.5;">{{ $nextLbl }}</span>
                     @endif
                 </div>
             @endif
