@@ -451,6 +451,31 @@
             min-width: 0;
             justify-content: center;
         }
+        /* Thumbnail fit: contain mode (prevent cropping for diagrams / retro PC / screenshots) */
+        .thumb-fit-contain .card-thumb {
+            object-fit: contain;
+            background: var(--t-surface-alt);
+            padding: 6px;
+        }
+        .thumb-fit-contain .posts-horizontal .card > a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--t-surface-alt);
+            border-right: 1px solid var(--t-border);
+            padding: 8px;
+        }
+        .thumb-fit-contain .posts-horizontal .card-thumb {
+            width: 100%;
+            height: auto;
+            max-height: 220px;
+            min-height: 0;
+            aspect-ratio: auto;
+            object-fit: contain;
+            border-right: none;
+            background: transparent;
+            padding: 0;
+        }
 
         .card {
             background: var(--t-surface);
@@ -951,10 +976,18 @@
                 height: 4px;
                 background: linear-gradient(90deg, var(--t-primary), #4ade80);
             }
+            .thumb-fit-contain .posts-horizontal .card > a {
+                border-right: none;
+                border-bottom: 1px solid var(--t-border);
+            }
+            .thumb-fit-contain .posts-horizontal .card-thumb {
+                max-height: 260px;
+                border-bottom: none;
+            }
         }
     </style>
 </head>
-<body>
+<body class="thumb-fit-{{ $theme['layout']['thumb_fit'] ?? 'cover' }}">
 @if($isStudioPreview)
     <div class="preview-banner">Visual Theme Studio ライブプレビュー表示中（まだ公開されていません）</div>
 @endif

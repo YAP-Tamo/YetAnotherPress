@@ -50,6 +50,7 @@ class ThemeConfig extends Model
                 'width_mode' => 'fixed', // fixed | fluid
                 'header_style' => 'split', // split | centered | left
                 'post_layout' => 'grid-2', // grid-2 | grid-3 | horizontal | classic | magazine
+                'thumb_fit' => 'cover', // cover | contain
                 'sidebar_position' => 'right', // right | left | none
                 'card_radius' => 14,
                 'card_shadow' => 'soft', // none | soft | elevated

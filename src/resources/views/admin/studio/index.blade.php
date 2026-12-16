@@ -276,6 +276,13 @@
                 </select>
             </div>
             <div class="field">
+                <label>{{ __('サムネイル画像の表示方法') }}</label>
+                <select data-path="layout.thumb_fit">
+                    <option value="cover" @selected(($activeConfig['layout']['thumb_fit'] ?? 'cover') === 'cover')>{{ __('枠いっぱいに切り抜き（写真・風景向け）') }}</option>
+                    <option value="contain" @selected(($activeConfig['layout']['thumb_fit'] ?? 'cover') === 'contain')>{{ __('全体を表示・切らない（図解・画面キャプチャ向け）') }}</option>
+                </select>
+            </div>
+            <div class="field">
                 <label>{{ __('サイドバー位置') }}</label>
                 <select data-path="layout.sidebar_position">
                     <option value="right" @selected(($activeConfig['layout']['sidebar_position'] ?? '') === 'right')>{{ __('右サイドバー') }}</option>

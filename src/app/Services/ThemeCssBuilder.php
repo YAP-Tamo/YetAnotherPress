@@ -39,6 +39,7 @@ class ThemeCssBuilder
         $cssMaxWidth = $widthMode === 'fluid'
             ? ('min(94vw, ' . max(1400, $maxWidth) . 'px)')
             : ($maxWidth . 'px');
+        $thumbFit = in_array($layout['thumb_fit'] ?? 'cover', ['cover', 'contain'], true) ? $layout['thumb_fit'] : 'cover';
         $cardRadius = max(0, min(28, (int) ($layout['card_radius'] ?? 14)));
         $contentPadding = max(14, min(42, (int) ($layout['content_padding'] ?? 26)));
 
@@ -65,6 +66,7 @@ class ThemeCssBuilder
             '--t-line-height' => (string) $lineHeight,
             '--t-heading-scale' => (string) $headingScale,
             '--t-max-width' => $cssMaxWidth,
+            '--t-thumb-fit' => $thumbFit,
             '--t-radius' => $cardRadius . 'px',
             '--t-shadow' => $shadowStyle,
             '--t-pad' => $contentPadding . 'px',

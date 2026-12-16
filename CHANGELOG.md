@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.10-beta (2026-12-16) — Thumbnail Fit Mode (`cover` / `contain`) for Uncropped Screenshots & Diagrams
+
+### Highlights
+- **Thumbnail Display Mode (`layout.thumb_fit`: `cover` | `contain`)**:
+  - Added a one-click selector in Visual Theme Studio (`Layout` tab) and AI Theme Designer to switch card thumbnails between:
+    - `cover` — Fill frame by cropping (ideal for photography & scenery blogs).
+    - `contain` — Preserve aspect ratio without cropping (ideal for retro PC screens, game captures, and technical diagrams).
+  - Works seamlessly across **all post layouts** (`horizontal`, `grid-2`, `grid-3`, `magazine`, `classic`): in `horizontal` + `contain` mode, the thumbnail container centers the image cleanly on `var(--t-surface-alt)` with zero edge clipping on both desktop and mobile (`<= 640px`).
+- **Full 11-Language Admin UI**: All new thumbnail fit controls translated across all 11 languages (`1,202` keys × 10 non-JA dictionaries).
+
 ## v0.9.9-beta (2026-12-16) — Horizontal Post List Layout & 4K / Ultra-Wide Screen Width Support
 
 ### Highlights

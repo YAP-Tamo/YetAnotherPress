@@ -175,6 +175,7 @@ class ThemeStudioController extends Controller
             'width_mode' => in_array($in['layout']['width_mode'] ?? '', ['fixed', 'fluid'], true) ? $in['layout']['width_mode'] : 'fixed',
             'header_style' => in_array($in['layout']['header_style'] ?? '', ['split', 'centered', 'left'], true) ? $in['layout']['header_style'] : 'split',
             'post_layout' => in_array($in['layout']['post_layout'] ?? '', ['grid-2', 'grid-3', 'horizontal', 'classic', 'magazine'], true) ? $in['layout']['post_layout'] : 'grid-2',
+            'thumb_fit' => in_array($in['layout']['thumb_fit'] ?? '', ['cover', 'contain'], true) ? $in['layout']['thumb_fit'] : 'cover',
             'sidebar_position' => in_array($in['layout']['sidebar_position'] ?? '', ['right', 'left', 'none'], true) ? $in['layout']['sidebar_position'] : 'right',
             'card_radius' => max(0, min(28, (int) ($in['layout']['card_radius'] ?? $def['layout']['card_radius']))),
             'card_shadow' => in_array($in['layout']['card_shadow'] ?? '', ['none', 'soft', 'elevated'], true) ? $in['layout']['card_shadow'] : 'soft',
