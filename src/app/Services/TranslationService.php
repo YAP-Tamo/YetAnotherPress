@@ -270,6 +270,13 @@ PROMPT;
             ];
         }
 
+        $tags = [];
+        if (\Illuminate\Support\Facades\Schema::hasTable('tags')) {
+            foreach (\App\Models\Tag::orderBy('id')->get() as $tg) {
+                $tags[$tg->slug] = $tg->name;
+            }
+        }
+
         $menuLabels = [];
         foreach ($theme['menu'] ?? [] as $item) {
             $u = (string) ($item['url'] ?? '/');
@@ -296,6 +303,7 @@ PROMPT;
             ],
             'menu' => $menuLabels,
             'categories' => $categories,
+            'tags' => $tags,
             'downloads' => $downloads,
             'corporate' => [
                 'hero_title' => (string) (CorporateService::settings()['hero_title'] ?? ''),

@@ -292,7 +292,7 @@
             <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;">{{ \App\Services\AdminLocale::t('logout') }}</button>
         </form>
         <div style="font-size:0.68rem;color:var(--a-muted);padding:4px 4px 0;line-height:1.4;">
-            &copy; 2026 YetAnotherPress<br>v0.9.15-beta (MIT License)
+            &copy; 2026 YetAnotherPress<br>v0.9.16-beta (MIT License)
         </div>
     </div>
 </aside>

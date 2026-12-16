@@ -177,6 +177,28 @@ class BlogController extends Controller
         ];
     }
 
+    protected function localizePostWithTaxonomies(Post $p, string $lang): void
+    {
+        $p->localizeFor($lang);
+        if ($lang === 'ja') {
+            return;
+        }
+        $siteTr = SiteTranslation::forLang($lang);
+        if (!is_array($siteTr)) {
+            return;
+        }
+        if ($p->category && !empty($siteTr['categories'][$p->category->slug]['name'])) {
+            $p->category->name = $siteTr['categories'][$p->category->slug]['name'];
+        }
+        if ($p->relationLoaded('tags') && !empty($siteTr['tags'])) {
+            foreach ($p->tags as $tg) {
+                if (!empty($siteTr['tags'][$tg->slug])) {
+                    $tg->name = $siteTr['tags'][$tg->slug];
+                }
+            }
+        }
+    }
+
     public function index(Request $request)
     {
         $lang = $this->resolveLang($request);
@@ -187,24 +209,16 @@ class BlogController extends Controller
             ->orderByDesc('published_at')
             ->paginate(9);
 
-        $posts->getCollection()->each(function (Post $p) use ($lang) {
-            $p->localizeFor($lang);
-            if ($p->category) {
-                $siteTr = SiteTranslation::forLang($lang);
-                if (!empty($siteTr['categories'][$p->category->slug]['name'])) {
-                    $p->category->name = $siteTr['categories'][$p->category->slug]['name'];
-                }
-            }
-        });
+        $posts->getCollection()->each(fn (Post $p) => $this->localizePostWithTaxonomies($p, $lang));
 
         $featured = Post::articles()
             ->published()
             ->where('is_pinned', true)
-            ->with('translations')
+            ->with(['category', 'tags', 'translations'])
             ->latest('published_at')
             ->take(3)
             ->get()
-            ->each(fn (Post $p) => $p->localizeFor($lang));
+            ->each(fn (Post $p) => $this->localizePostWithTaxonomies($p, $lang));
 
         $shared = $this->sharedViewData($request);
         $viewName = ($shared['corp']['site_mode'] ?? 'blog') === 'corporate'
@@ -227,7 +241,7 @@ class BlogController extends Controller
             ->orderByDesc('published_at')
             ->paginate(15);
 
-        $posts->getCollection()->each(fn (Post $p) => $p->localizeFor($lang));
+        $posts->getCollection()->each(fn (Post $p) => $this->localizePostWithTaxonomies($p, $lang));
 
         return view('blog.news', array_merge($this->sharedViewData($request), [
             'posts' => $posts,
@@ -326,7 +340,7 @@ class BlogController extends Controller
             $post->increment('view_count');
         }
 
-        $post->localizeFor($lang);
+        $this->localizePostWithTaxonomies($post, $lang);
         $catSlug = $post->category?->slug;
         $post->content_html = AdManager::processArticleHtml($post->content_html, $lang, $catSlug, (bool) $post->disable_ads);
         $post->content_html = \App\Models\Poll::expandShortcodes($post->content_html, $lang);
@@ -381,15 +395,7 @@ class BlogController extends Controller
             ->orderByDesc('published_at')
             ->paginate(9);
 
-        $posts->getCollection()->each(function (Post $p) use ($lang) {
-            $p->localizeFor($lang);
-            if ($p->category) {
-                $siteTr = SiteTranslation::forLang($lang);
-                if (!empty($siteTr['categories'][$p->category->slug]['name'])) {
-                    $p->category->name = $siteTr['categories'][$p->category->slug]['name'];
-                }
-            }
-        });
+        $posts->getCollection()->each(fn (Post $p) => $this->localizePostWithTaxonomies($p, $lang));
 
         /* localized-archive-cat */
         $siteTrArc = SiteTranslation::forLang($lang);
@@ -419,15 +425,7 @@ class BlogController extends Controller
             ->orderByDesc('published_at')
             ->paginate(9);
 
-        $posts->getCollection()->each(function (Post $p) use ($lang) {
-            $p->localizeFor($lang);
-            if ($p->category) {
-                $siteTr = SiteTranslation::forLang($lang);
-                if (!empty($siteTr['categories'][$p->category->slug]['name'])) {
-                    $p->category->name = $siteTr['categories'][$p->category->slug]['name'];
-                }
-            }
-        });
+        $posts->getCollection()->each(fn (Post $p) => $this->localizePostWithTaxonomies($p, $lang));
 
         return view('blog.archive', array_merge($this->sharedViewData($request), [
             'archiveTitle' => '#' . (/* localized-archive-tag */ (SiteTranslation::forLang($lang)['tags'][$tag->slug] ?? $tag->name)),
@@ -458,15 +456,7 @@ class BlogController extends Controller
             ->paginate(9)
             ->withQueryString();
 
-        $posts->getCollection()->each(function (Post $p) use ($lang) {
-            $p->localizeFor($lang);
-            if ($p->category) {
-                $siteTr = SiteTranslation::forLang($lang);
-                if (!empty($siteTr['categories'][$p->category->slug]['name'])) {
-                    $p->category->name = $siteTr['categories'][$p->category->slug]['name'];
-                }
-            }
-        });
+        $posts->getCollection()->each(fn (Post $p) => $this->localizePostWithTaxonomies($p, $lang));
 
         return view('blog.archive', array_merge($this->sharedViewData($request), [
             'archiveTitle' => $q !== '' ? "Search: {$q}" : 'Search',

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.16-beta (2026-12-16) — Full 11-Language Tag Localization on Post Cards, Detail Pages & Archives
+
+### Bug Fixes & Improvements
+- **Auto-Translate All Site Tags (`TranslationService::collectSitePayload`)**:
+  - Included all tags (`tags` slug → name map) inside the site-wide translation payload so every existing and newly created tag is automatically translated into all 10 non-default languages when syncing site translations.
+- **Localized Tags & Categories Everywhere (`BlogController::localizePostWithTaxonomies`)**:
+  - Applied localized tag and category names consistently across Home (`index`), News (`news`), Post Detail (`showPost`), Category Archive (`category`), Tag Archive (`tag`), and Search Results (`search`)—eliminating untranslated Japanese tag chips on English and other language pages.
+
 ## v0.9.15-beta (2026-12-16) — Autonomous Official Showcase Network (Self-Registration, Gemini Drafting & 11-Language Moderation Queue)
 
 ### Highlights
