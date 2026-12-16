@@ -614,7 +614,8 @@ PROMPT;
                 ],
             ],
             'generationConfig' => [
-                'temperature' => $expectJson ? 0.4 : 0.7,
+                'temperature' => $expectJson ? 0.3 : 0.6,
+                'maxOutputTokens' => 16384,
             ],
         ];
         if ($expectJson) {
@@ -622,7 +623,7 @@ PROMPT;
         }
 
         try {
-            $response = Http::timeout(45)
+            $response = Http::timeout(90)
                 ->withHeaders(['x-goog-api-key' => $apiKey])
                 ->acceptJson()
                 ->post($url, $body);

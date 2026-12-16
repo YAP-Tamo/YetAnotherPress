@@ -158,15 +158,18 @@ CRITICAL RULES:
 - Preserve ALL Markdown formatting (headings, lists, tables, links, bold, blockquotes).
 - Preserve ALL code blocks (```...```) and inline code (`...`) accurately; only translate comments inside code if appropriate.
 - NEVER alter URLs in image tags `![...](/storage/...)` or download links `(/downloads/...)`.
-- Keep brand/hardware model names accurate (e.g., NEC PC-6001 "Papicom", PC-8001, Z80, YetAnotherPress, TAMO-3).
+- Keep brand and product names accurate (e.g., YetAnotherPress, YAP, Laravel, Docker, Gemini, Nano Banana, Stripe, Cloudflare, Nginx, Caddy, MariaDB, WordPress, MovableType, GitHub, Discord).
 
-Return ONLY strict JSON in this exact format (no markdown code fences):
-{
-  "title": "Translated article title",
-  "excerpt": "Translated short excerpt (around 100-140 chars)",
-  "content_md": "Full translated Markdown body",
-  "meta_description": "Translated SEO meta description"
-}
+Output ONLY in this exact delimiter format (no extra commentary before or after):
+<<<TITLE>>>
+Translated article title on a single line
+<<<EXCERPT>>>
+Translated short excerpt (around 100-140 chars)
+<<<META_DESCRIPTION>>>
+Translated SEO meta description
+<<<CONTENT_MD>>>
+Full translated Markdown body (preserving all code fences, tables, links, and headings verbatim)
+<<<END>>>
 
 ---
 [TITLE]
@@ -179,34 +182,55 @@ Return ONLY strict JSON in this exact format (no markdown code fences):
 {$post->content_md}
 PROMPT;
 
-        $res = GeminiService::generateText($prompt, true, 'translate_' . $targetLang);
+        $res = GeminiService::generateText($prompt, false, 'translate_' . $targetLang);
         if (!$res['ok']) {
             return $res;
         }
 
-        $cleaned = preg_replace('/^```(?:json)?\s*|\s*```$/m', '', trim($res['text']));
-        $decoded = json_decode(trim($cleaned), true);
-        if (!is_array($decoded) || empty($decoded['title']) || empty($decoded['content_md'])) {
+        $raw = trim((string) $res['text']);
+        $title = '';
+        $excerpt = null;
+        $metaDesc = null;
+        $trMd = '';
+
+        if (preg_match('/<<<TITLE>>>\s*(.*?)\s*<<<EXCERPT>>>\s*(.*?)\s*<<<META_DESCRIPTION>>>\s*(.*?)\s*<<<CONTENT_MD>>>\s*(.*?)(?:\s*<<<END>>>|$)/s', $raw, $m)) {
+            $title = trim($m[1]);
+            $excerpt = trim($m[2]);
+            $metaDesc = trim($m[3]);
+            $trMd = trim($m[4]);
+        } else {
+            // Fallback: try JSON if model returned JSON anyway
+            $cleaned = preg_replace('/^\s*```(?:json)?\s*\n?/i', '', $raw);
+            $cleaned = preg_replace('/\n?```\s*$/', '', $cleaned);
+            $decoded = json_decode(trim($cleaned), true);
+            if (is_array($decoded) && !empty($decoded['title']) && !empty($decoded['content_md'])) {
+                $title = trim((string) $decoded['title']);
+                $excerpt = isset($decoded['excerpt']) ? trim((string) $decoded['excerpt']) : null;
+                $metaDesc = isset($decoded['meta_description']) ? trim((string) $decoded['meta_description']) : null;
+                $trMd = trim((string) $decoded['content_md']);
+            }
+        }
+
+        if ($title === '' || $trMd === '') {
             return [
                 'ok' => false,
                 'lang' => $targetLang,
-                'message' => "{$dstInfo['native']} への翻訳 JSON 解析に失敗しました。",
+                'message' => "{$dstInfo['native']} への翻訳解析に失敗しました。",
             ];
         }
 
-        $trMd = (string) $decoded['content_md'];
         $trHtml = SafeMarkdown::toHtml($trMd);
         $sourceHash = hash('sha256', $post->title . "\n" . $post->content_md);
 
         $translation = PostTranslation::updateOrCreate(
             ['post_id' => $post->id, 'lang' => $targetLang],
             [
-                'title' => Str::limit(trim((string) $decoded['title']), 250, ''),
-                'excerpt' => isset($decoded['excerpt']) ? Str::limit(trim((string) $decoded['excerpt']), 480, '') : null,
+                'title' => Str::limit($title, 250, ''),
+                'excerpt' => $excerpt !== null && $excerpt !== '' ? Str::limit($excerpt, 480, '') : null,
                 'content_md' => $trMd,
                 'content_html' => $trHtml,
-                'meta_title' => Str::limit(trim((string) $decoded['title']), 250, ''),
-                'meta_description' => isset($decoded['meta_description']) ? Str::limit(trim((string) $decoded['meta_description']), 480, '') : null,
+                'meta_title' => Str::limit($title, 250, ''),
+                'meta_description' => $metaDesc !== null && $metaDesc !== '' ? Str::limit($metaDesc, 480, '') : null,
                 'translated_by' => 'gemini',
                 'source_hash' => $sourceHash,
             ]
