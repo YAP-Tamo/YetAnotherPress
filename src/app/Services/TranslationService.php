@@ -151,7 +151,7 @@ class TranslationService
         $dstInfo = self::langInfo($targetLang);
 
         $prompt = <<<PROMPT
-You are a professional technical translator specializing in retro computers (NEC PC-6001, PC-8001, PC-98, Z80, BASIC, emulators, and software development).
+You are a professional multilingual editor and technical translator for modern websites, blogs, and CMS platforms.
 Translate the following blog article from {$srcInfo['english']} ({$sourceLang}) into natural, fluent, engaging {$dstInfo['english']} ({$dstInfo['native']}).
 
 CRITICAL RULES:

@@ -142,13 +142,13 @@ class GeminiService
         ];
     }
 
-    public static function buildArticlePrompt(string $action, string $title, string $markdown, string $tone = 'retro-story'): string
+    public static function buildArticlePrompt(string $action, string $title, string $markdown, string $tone = 'editorial'): string
     {
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
         $toneDesc = match ($tone) {
-            'tech-deep' => '技術解説・ハードウェア/ソフト解析重視の丁寧で専門的なトーン（PC-6001/PC-8000/Z80/BASIC/エミュレーターの専門用語を的確に使う）',
-            'friendly' => '親しみやすく軽快な個人ブログ調（アラ還世代のベテランが楽しく語りかける温かい文体）',
-            default => '80年代ホビーパソコン雑誌のコラムのようなワクワク感と温かみのある読み物調（『令和の時代に最新の生成AIでRetroPCを！』の精神を活かした文体）',
+            'tech-deep' => '技術解説・実務ノウハウ重視の丁寧で専門的かつ論理的なトーン（正確な技術用語を使い、読者が実践しやすい構成にする）',
+            'friendly' => '親しみやすく軽快でわかりやすいブログ調（読者にやさしく語りかける温かみのある文体）',
+            default => '読みやすく洗練されたWebメディア・技術コラム調（初めて読む読者にも価値や仕組みが明快に伝わる文体）',
         };
 
         $safeTitle = trim($title) !== '' ? trim($title) : '（未設定）';
@@ -156,12 +156,12 @@ class GeminiService
 
         if ($action === 'review') {
             return <<<PROMPT
-あなたは「{$siteTitle}」の敏腕編集者兼レトロPC技術校閲者です。
+あなたは「{$siteTitle}」の敏腕編集者兼テクニカルライターです。
 以下のブログ記事下書きをチェックし、次の2部構成で日本語で回答してください。
 
 ### 1. チェック結果・改善アドバイス（箇条書き）
 - 誤字脱字、文法、読みにくい箇所の指摘
-- レトロPC関連用語（PC-6001/パピコン、PC-8000シリーズ、Z80、エミュレーター等）の表記ゆれや補足すると親切なポイント
+- 専門用語の表記ゆれや、読者にとって補足すると親切なポイント
 - 構成や導入・まとめの改善提案
 
 ### 2. ブラッシュアップした修正案（Markdown）
