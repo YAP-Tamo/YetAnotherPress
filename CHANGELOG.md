@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.14-beta (2026-12-16) — Optional 11-Language Official YetAnotherPress Supporter Banners
+
+### Highlights
+- **Optional Official YetAnotherPress Supporter Banner (`/admin/ads`)**:
+  - Site owners who wish to help spread YetAnotherPress can now opt in to display a lightweight, zero-tracking, zero-affiliate official banner in any standard ad slot (`sidebar_top`, `sidebar_bottom`, `header_below`, `post_top`, `post_mid`, `post_bottom`)—even on ad-free blogs where paid ads (`ads_enabled`) are turned OFF.
+  - **Automatic 11-Language Localization**: Automatically displays *"This site is powered by YetAnotherPress."* and links to the matching language page on `yetanotherpress.net` across all 11 supported languages (`ja, en, zh, zh-tw, ko, es, fr, de, pt, it, ru`).
+  - **4 Built-In Styles & Optional Feature Badges**: Choose from `Emerald Dark`, `Clean Light`, `Retro CRT Cyber`, or `Minimal (Theme-Synced)` with inline SVG branding and optional badges for *"Autonomous AI Publishing"*, *"Co-created with Gemini"*, and *"Free & Open Source (MIT)"*, complete with live wide & sidebar previews inside `/admin/ads`.
+- **Full 11-Language Admin UI**: All new supporter banner settings translated across all 10 non-JA admin dictionaries (`TOTAL_BAD=0`).
+
 ## v0.9.13-beta (2026-12-16) — Laravel 13 Cache Serialization Fix (AdManager & SecurityRule) + 65KB `ads.txt` Support
 
 ### Bug Fixes & Improvements

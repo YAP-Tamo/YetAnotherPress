@@ -15,8 +15,15 @@ class AdController extends Controller
 {
     public function index()
     {
+        $yapPromo = AdManager::yapPromoSettings();
+        $previewCfg = array_merge($yapPromo, ['enabled' => true]);
+        $adminLang = \App\Services\AdminLocale::current();
+
         return view('admin.ads.index', [
             'adSettings' => AdManager::settings(),
+            'yapPromo' => $yapPromo,
+            'yapPromoPreviewWide' => AdManager::renderYapPromoBanner('post_bottom', $adminLang, $previewCfg),
+            'yapPromoPreviewSide' => AdManager::renderYapPromoBanner('sidebar_bottom', $adminLang, $previewCfg),
             'units' => AdUnit::latest('id')->get(),
             'providers' => AdUnit::PROVIDERS,
             'placements' => AdUnit::PLACEMENTS,
@@ -52,6 +59,35 @@ class AdController extends Controller
         ]);
 
         return back()->with('status', __('広告全体設定（AdSense / ads.txt / CSP 連動）を保存しました。'));
+    }
+
+    public function updatePromo(Request $request)
+    {
+        $allowedPlacements = ['header_below', 'sidebar_top', 'sidebar_bottom', 'post_top', 'post_mid', 'post_bottom'];
+        $data = $request->validate([
+            'yap_promo_placements' => ['nullable', 'array'],
+            'yap_promo_placements.*' => ['string', 'in:' . implode(',', $allowedPlacements)],
+            'yap_promo_style' => ['required', 'in:emerald,light,cyber,minimal'],
+        ]);
+
+        $placements = array_values(array_unique($data['yap_promo_placements'] ?? []));
+
+        SiteSetting::setValue('yap_promo_enabled', $request->boolean('yap_promo_enabled') ? '1' : '0');
+        SiteSetting::setValue('yap_promo_placements', implode(',', $placements));
+        SiteSetting::setValue('yap_promo_style', $data['yap_promo_style']);
+        SiteSetting::setValue('yap_promo_badge_auto', $request->boolean('yap_promo_badge_auto') ? '1' : '0');
+        SiteSetting::setValue('yap_promo_badge_gemini', $request->boolean('yap_promo_badge_gemini') ? '1' : '0');
+        SiteSetting::setValue('yap_promo_badge_oss', $request->boolean('yap_promo_badge_oss') ? '1' : '0');
+
+        AdManager::clearCache();
+        SecurityLog::record('admin_action', 'info', [
+            'action' => 'yap_promo_updated',
+            'enabled' => $request->boolean('yap_promo_enabled'),
+            'placements' => $placements,
+            'style' => $data['yap_promo_style'],
+        ]);
+
+        return back()->with('status', __('YetAnotherPress 公式サポーターバナー設定を保存しました。普及へのご協力ありがとうございます！'));
     }
 
     public function store(Request $request)

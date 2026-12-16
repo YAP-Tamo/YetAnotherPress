@@ -252,6 +252,7 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
 
         Route::get('/ads', [AdController::class, 'index'])->name('ads.index');
         Route::post('/ads/settings', [AdController::class, 'updateSettings'])->name('ads.settings');
+        Route::post('/ads/promo', [AdController::class, 'updatePromo'])->name('ads.promo');
         Route::post('/ads', [AdController::class, 'store'])->name('ads.store');
         Route::post('/ads/{adUnit}/toggle', [AdController::class, 'toggle'])->name('ads.toggle');
         Route::delete('/ads/{adUnit}', [AdController::class, 'destroy'])->name('ads.destroy');

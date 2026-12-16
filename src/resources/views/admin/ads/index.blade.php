@@ -47,6 +47,92 @@
     </form>
 </div>
 
+<div class="card" style="border-color:rgba(46,229,168,0.45);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <h2 style="margin:0;">🌱 {{ __('YetAnotherPress 公式サポーターバナー（任意・普及協力）') }}</h2>
+        <span class="badge {{ !empty($yapPromo['enabled']) ? 'badge-ok' : 'badge-muted' }}">
+            {{ !empty($yapPromo['enabled']) ? __('表示中') : __('OFF（任意）') }}
+        </span>
+    </div>
+    <p style="font-size:0.84rem;color:var(--a-muted);margin-bottom:14px;">
+        {{ __('YetAnotherPress の普及にご協力いただける場合のみ、お好きな広告枠に公式バナーを配置できます。アフィリエイトや外部トラッキングは一切含まず、訪問者の表示言語（全11か国語）に自動で切り替わります。通常広告が OFF のブログでも単独で表示できます。') }}
+    </p>
+
+    <form action="{{ route('admin.ads.promo') }}" method="post">
+        @csrf
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;padding:12px 14px;border-radius:8px;background:var(--a-bg);border:1px solid var(--a-border);">
+            <label style="display:inline-flex;align-items:center;gap:8px;margin:0;color:var(--a-text);font-weight:700;cursor:pointer;">
+                <input type="checkbox" name="yap_promo_enabled" value="1" @checked(!empty($yapPromo['enabled']))>
+                {{ __('YetAnotherPress 公式バナーを表示する（任意）') }}
+            </label>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+            <div class="field" style="margin:0;">
+                <label>{{ __('表示する枠（複数選択可）') }}</label>
+                @php
+                    $promoSlots = [
+                        'sidebar_top' => __('サイドバー上部（縦型）'),
+                        'sidebar_bottom' => __('サイドバー下部（縦型）'),
+                        'header_below' => __('ヘッダー直下（横長ワイド）'),
+                        'post_top' => __('記事タイトル直下（横長）'),
+                        'post_mid' => __('記事本文の途中（最初の見出し前・横長）'),
+                        'post_bottom' => __('記事本文末尾（横長）'),
+                    ];
+                @endphp
+                <div style="display:grid;gap:6px;padding:10px;background:var(--a-bg);border:1px solid var(--a-border);border-radius:8px;">
+                    @foreach($promoSlots as $sk => $sl)
+                        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:0.82rem;color:var(--a-text);cursor:pointer;">
+                            <input type="checkbox" name="yap_promo_placements[]" value="{{ $sk }}" @checked(in_array($sk, $yapPromo['placements'] ?? [], true))>
+                            <span>{{ $sl }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <div style="display:grid;gap:12px;align-content:start;">
+                <div class="field" style="margin:0;">
+                    <label>{{ __('バナーのデザインスタイル') }}</label>
+                    <select name="yap_promo_style" class="input">
+                        <option value="emerald" @selected(($yapPromo['style'] ?? 'emerald') === 'emerald')>{{ __('公式エメラルド（ダークグリーン）') }}</option>
+                        <option value="light" @selected(($yapPromo['style'] ?? '') === 'light')>{{ __('クリーンホワイト（ライト）') }}</option>
+                        <option value="cyber" @selected(($yapPromo['style'] ?? '') === 'cyber')>{{ __('レトロCRT（サイバーグリーン）') }}</option>
+                        <option value="minimal" @selected(($yapPromo['style'] ?? '') === 'minimal')>{{ __('ミニマル（サイトテーマ色に自動連動）') }}</option>
+                    </select>
+                </div>
+
+                <div class="field" style="margin:0;">
+                    <label>{{ __('追加で表示するアピールバッジ（利用中の機能だけ任意でON）') }}</label>
+                    <div style="display:grid;gap:6px;padding:10px;background:var(--a-bg);border:1px solid var(--a-border);border-radius:8px;">
+                        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:0.82rem;color:var(--a-text);cursor:pointer;">
+                            <input type="checkbox" name="yap_promo_badge_auto" value="1" @checked(!empty($yapPromo['badge_auto']))>
+                            <span>🤖 {{ __('「自律投稿機能を使っています」を表示') }}</span>
+                        </label>
+                        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:0.82rem;color:var(--a-text);cursor:pointer;">
+                            <input type="checkbox" name="yap_promo_badge_gemini" value="1" @checked(!empty($yapPromo['badge_gemini']))>
+                            <span>✨ {{ __('「Gemini と協力しています」を表示') }}</span>
+                        </label>
+                        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:0.82rem;color:var(--a-text);cursor:pointer;">
+                            <input type="checkbox" name="yap_promo_badge_oss" value="1" @checked(!empty($yapPromo['badge_oss']))>
+                            <span>🔓 {{ __('「無料・オープンソース（MIT）」を表示') }}</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+            <div style="font-size:0.78rem;color:var(--a-muted);margin-bottom:6px;">{{ __('現在の保存設定でのプレビュー（横長枠 / サイドバー枠）') }}</div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start;">
+                <div>{!! $yapPromoPreviewWide !!}</div>
+                <div>{!! $yapPromoPreviewSide !!}</div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">{{ __('サポーターバナー設定を保存する') }}</button>
+    </form>
+</div>
+
 <div class="card">
     <h2>{{ __('新しい広告ユニットを追加') }}</h2>
     <form action="{{ route('admin.ads.store') }}" method="post">
