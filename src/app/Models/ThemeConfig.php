@@ -47,8 +47,9 @@ class ThemeConfig extends Model
             ],
             'layout' => [
                 'max_width' => 1120,
+                'width_mode' => 'fixed', // fixed | fluid
                 'header_style' => 'split', // split | centered | left
-                'post_layout' => 'grid-2', // grid-2 | grid-3 | classic | magazine
+                'post_layout' => 'grid-2', // grid-2 | grid-3 | horizontal | classic | magazine
                 'sidebar_position' => 'right', // right | left | none
                 'card_radius' => 14,
                 'card_shadow' => 'soft', // none | soft | elevated

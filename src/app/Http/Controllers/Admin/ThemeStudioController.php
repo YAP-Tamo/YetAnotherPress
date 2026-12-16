@@ -171,9 +171,10 @@ class ThemeStudioController extends Controller
         ];
 
         $layout = [
-            'max_width' => max(860, min(1400, (int) ($in['layout']['max_width'] ?? $def['layout']['max_width']))),
+            'max_width' => max(860, min(2400, (int) ($in['layout']['max_width'] ?? $def['layout']['max_width']))),
+            'width_mode' => in_array($in['layout']['width_mode'] ?? '', ['fixed', 'fluid'], true) ? $in['layout']['width_mode'] : 'fixed',
             'header_style' => in_array($in['layout']['header_style'] ?? '', ['split', 'centered', 'left'], true) ? $in['layout']['header_style'] : 'split',
-            'post_layout' => in_array($in['layout']['post_layout'] ?? '', ['grid-2', 'grid-3', 'classic', 'magazine'], true) ? $in['layout']['post_layout'] : 'grid-2',
+            'post_layout' => in_array($in['layout']['post_layout'] ?? '', ['grid-2', 'grid-3', 'horizontal', 'classic', 'magazine'], true) ? $in['layout']['post_layout'] : 'grid-2',
             'sidebar_position' => in_array($in['layout']['sidebar_position'] ?? '', ['right', 'left', 'none'], true) ? $in['layout']['sidebar_position'] : 'right',
             'card_radius' => max(0, min(28, (int) ($in['layout']['card_radius'] ?? $def['layout']['card_radius']))),
             'card_shadow' => in_array($in['layout']['card_shadow'] ?? '', ['none', 'soft', 'elevated'], true) ? $in['layout']['card_shadow'] : 'soft',

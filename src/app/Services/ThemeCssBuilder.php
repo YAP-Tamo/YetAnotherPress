@@ -34,7 +34,11 @@ class ThemeCssBuilder
         $baseSize = max(13, min(20, (int) ($typo['base_size'] ?? 16)));
         $lineHeight = max(1.3, min(2.2, (float) ($typo['line_height'] ?? 1.8)));
         $headingScale = max(0.9, min(1.5, (float) ($typo['heading_scale'] ?? 1.15)));
-        $maxWidth = max(860, min(1400, (int) ($layout['max_width'] ?? 1120)));
+        $maxWidth = max(860, min(2400, (int) ($layout['max_width'] ?? 1120)));
+        $widthMode = in_array($layout['width_mode'] ?? 'fixed', ['fixed', 'fluid'], true) ? $layout['width_mode'] : 'fixed';
+        $cssMaxWidth = $widthMode === 'fluid'
+            ? ('min(94vw, ' . max(1400, $maxWidth) . 'px)')
+            : ($maxWidth . 'px');
         $cardRadius = max(0, min(28, (int) ($layout['card_radius'] ?? 14)));
         $contentPadding = max(14, min(42, (int) ($layout['content_padding'] ?? 26)));
 
@@ -60,7 +64,7 @@ class ThemeCssBuilder
             '--t-font-size' => $baseSize . 'px',
             '--t-line-height' => (string) $lineHeight,
             '--t-heading-scale' => (string) $headingScale,
-            '--t-max-width' => $maxWidth . 'px',
+            '--t-max-width' => $cssMaxWidth,
             '--t-radius' => $cardRadius . 'px',
             '--t-shadow' => $shadowStyle,
             '--t-pad' => $contentPadding . 'px',

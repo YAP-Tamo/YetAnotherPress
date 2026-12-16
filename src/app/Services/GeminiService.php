@@ -378,10 +378,10 @@ PROMPT;
 【厳守ルール】
 - 色はすべて `#RRGGBB` の 6 桁 16 進カラーコードで指定し、背景色と文字色（text / muted）のコントラスト比を高く保って読みやすくすること
 - `typography.heading_font` と `typography.body_font` は `system-sans`, `editorial-serif`, `retro-mono`, `rounded-sans` のいずれか
-- `layout.post_layout` は `grid-2`, `grid-3`, `magazine`, `classic` のいずれか
+- `layout.post_layout` は `grid-2`, `grid-3`, `horizontal`, `magazine`, `classic` のいずれか
 - `layout.sidebar_position` は `right`, `left`, `none` のいずれか
 - `layout.card_shadow` は `none`, `soft`, `elevated` のいずれか
-- `layout.card_radius` は 0〜28 の整数、`layout.max_width` は 900〜1360 の整数、`layout.content_padding` は 16〜40 の整数
+- `layout.card_radius` は 0〜28 の整数、`layout.max_width` は 900〜2400 の整数、`layout.content_padding` は 16〜40 の整数
 
 必ず以下の厳密な JSON 形式のみで返答してください（前置き・コードフェンス不要）：
 {

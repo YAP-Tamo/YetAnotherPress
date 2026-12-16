@@ -270,6 +270,7 @@
                 <select data-path="layout.post_layout">
                     <option value="grid-2" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'grid-2')>{{ __('2カラム カードグリッド') }}</option>
                     <option value="grid-3" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'grid-3')>{{ __('3カラム カードグリッド') }}</option>
+                    <option value="horizontal" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'horizontal')>{{ __('横長リスト（左画像・右テキスト）') }}</option>
                     <option value="magazine" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'magazine')>{{ __('マガジン型（先頭記事ワイド）') }}</option>
                     <option value="classic" @selected(($activeConfig['layout']['post_layout'] ?? '') === 'classic')>{{ __('クラシック1カラム') }}</option>
                 </select>
@@ -284,7 +285,20 @@
             </div>
             <div class="field">
                 <label>{{ __('最大コンテンツ幅:') }} <span id="val-mw">{{ $activeConfig['layout']['max_width'] ?? 1120 }}</span>px</label>
-                <input type="range" min="900" max="1360" step="20" data-path="layout.max_width" data-out="val-mw" value="{{ $activeConfig['layout']['max_width'] ?? 1120 }}" style="width:100%;">
+                <input type="range" min="860" max="2400" step="20" data-path="layout.max_width" data-out="val-mw" value="{{ $activeConfig['layout']['max_width'] ?? 1120 }}" style="width:100%;">
+                <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
+                    <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:0.74rem;" onclick="setMaxWidthPreset(1120, 'fixed')">1120px ({{ __('標準') }})</button>
+                    <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:0.74rem;" onclick="setMaxWidthPreset(1440, 'fixed')">1440px ({{ __('ワイド') }})</button>
+                    <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:0.74rem;" onclick="setMaxWidthPreset(1800, 'fluid')">1800px (4K)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:0.74rem;" onclick="setMaxWidthPreset(2200, 'fluid')">2200px ({{ __('4Kワイド') }})</button>
+                </div>
+            </div>
+            <div class="field">
+                <label>{{ __('大画面（4K・ワイドモニタ）幅モード') }}</label>
+                <select data-path="layout.width_mode">
+                    <option value="fixed" @selected(($activeConfig['layout']['width_mode'] ?? 'fixed') === 'fixed')>{{ __('固定最大幅（スライダー値まで）') }}</option>
+                    <option value="fluid" @selected(($activeConfig['layout']['width_mode'] ?? 'fixed') === 'fluid')>{{ __('4K・ワイド画面自動拡張（画面幅の94%まで柔軟に拡大）') }}</option>
+                </select>
             </div>
             <div class="field">
                 <label>{{ __('カード角丸:') }} <span id="val-rad">{{ $activeConfig['layout']['card_radius'] ?? 14 }}</span>px</label>
@@ -610,6 +624,14 @@ let studioLastBannerUrl = '';
 
 function setStudioPrompt(text) {
     document.getElementById('studio-ai-instruction').value = text;
+}
+
+function setMaxWidthPreset(px, mode) {
+    themeConfig.layout = themeConfig.layout || {};
+    themeConfig.layout.max_width = px;
+    themeConfig.layout.width_mode = mode || 'fixed';
+    syncControlsFromConfig();
+    schedulePreview();
 }
 
 function syncControlsFromConfig() {

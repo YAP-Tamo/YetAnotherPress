@@ -422,6 +422,35 @@
         .posts-classic { display: grid; grid-template-columns: 1fr; gap: 18px; }
         .posts-magazine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
         .posts-magazine > article:first-child { grid-column: 1 / -1; }
+        .posts-horizontal { display: grid; grid-template-columns: 1fr; gap: 18px; }
+        .posts-horizontal .card { flex-direction: row; align-items: stretch; }
+        .posts-horizontal .card > a {
+            flex: 0 0 280px;
+            width: 280px;
+            display: block;
+            overflow: hidden;
+        }
+        .posts-horizontal .card-thumb {
+            width: 100%;
+            height: 100%;
+            min-height: 185px;
+            aspect-ratio: auto;
+            object-fit: cover;
+            display: block;
+            border-bottom: none;
+            border-right: 1px solid var(--t-border);
+        }
+        .posts-horizontal .card-accent-bar {
+            width: 6px;
+            height: auto;
+            flex-shrink: 0;
+            background: linear-gradient(180deg, var(--t-primary), #4ade80);
+        }
+        .posts-horizontal .card-body {
+            flex: 1;
+            min-width: 0;
+            justify-content: center;
+        }
 
         .card {
             background: var(--t-surface);
@@ -891,12 +920,37 @@
             text-decoration: none;
         }
 
+        @media (min-width: 1600px) {
+            .wrap { padding: 0 28px; }
+            .layout-sidebar-right { grid-template-columns: minmax(0, 1fr) 340px; gap: 34px; }
+            .layout-sidebar-left { grid-template-columns: 340px minmax(0, 1fr); gap: 34px; }
+            .posts-horizontal .card > a { flex: 0 0 320px; width: 320px; }
+        }
+
         @media (max-width: 900px) {
             .layout-sidebar-right, .layout-sidebar-left { grid-template-columns: 1fr; }
             .posts-grid-2, .posts-grid-3, .posts-magazine { grid-template-columns: 1fr; }
             .header-banner-area { padding: 12px 0 10px; }
             .global-nav-inner { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; }
             .site-nav { flex-wrap: nowrap; white-space: nowrap; }
+        }
+
+        @media (max-width: 640px) {
+            .posts-horizontal .card { flex-direction: column; }
+            .posts-horizontal .card > a { flex: none; width: 100%; }
+            .posts-horizontal .card-thumb {
+                width: 100%;
+                height: auto;
+                min-height: 0;
+                aspect-ratio: 16 / 9;
+                border-right: none;
+                border-bottom: 1px solid var(--t-border);
+            }
+            .posts-horizontal .card-accent-bar {
+                width: 100%;
+                height: 4px;
+                background: linear-gradient(90deg, var(--t-primary), #4ade80);
+            }
         }
     </style>
 </head>

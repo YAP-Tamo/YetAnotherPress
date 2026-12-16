@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.9-beta (2026-12-16) — Horizontal Post List Layout & 4K / Ultra-Wide Screen Width Support
+
+### Highlights
+- **New Horizontal Post List Layout (`horizontal`)**:
+  - Added `横長リスト（左画像・右テキスト）` (`Horizontal List — Left Image / Right Text`) to Visual Theme Studio (`layout.post_layout`) and the AI Theme Designer.
+  - Displays a crisp side-by-side card layout on desktop (fixed-width thumbnail on the left, metadata/title/excerpt on the right, or a vertical accent bar for text-only posts) and automatically stacks vertically on narrow mobile viewports (`<= 640px`).
+- **4K & Ultra-Wide Monitor Flexible Page Width (`max_width` up to `2400px` + Fluid `94vw` Mode)**:
+  - Expanded Visual Theme Studio's content width range from `1360px` to **`2400px`**, with one-click presets (`1120px Standard`, `1440px Wide`, `1800px 4K`, `2200px 4K Wide`).
+  - Added `layout.width_mode` (`fixed` vs `fluid` — `min(94vw, max_width)`), plus balanced `@media (min-width: 1600px)` spacing and sidebar/thumbnail scaling for crisp 4K readability.
+- **Full 11-Language Admin UI**: All new Theme Studio layout and 4K width controls translated across all 11 languages (`1,199` keys × 10 non-JA dictionaries).
+
 ## v0.9.8-beta (2026-12-16) — Per-Site Favicon Manager, Persistent Admin Site Banner & 6 Admin Color Themes
 
 ### Highlights
