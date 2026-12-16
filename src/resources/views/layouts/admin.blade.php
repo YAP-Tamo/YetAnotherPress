@@ -239,6 +239,10 @@
             <span>{{ \App\Services\AdminLocale::t('nav_shop') }}</span>
             <span class="badge badge-ok">EC</span>
         </a>
+        <a href="{{ route('admin.reservations.index') }}" class="nav-link {{ request()->routeIs('admin.reservations.*') ? 'active' : '' }}">
+            <span>📅 {{ __('予約管理') }}</span>
+            <span class="badge badge-ok">RES</span>
+        </a>
         <a href="{{ route('admin.security.index') }}" class="nav-link {{ request()->routeIs('admin.security.*') ? 'active' : '' }}">
             <span>{{ \App\Services\AdminLocale::t('nav_security') }}</span>
             <span class="badge badge-warn">SOC</span>
@@ -284,7 +288,7 @@
             <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;">{{ \App\Services\AdminLocale::t('logout') }}</button>
         </form>
         <div style="font-size:0.68rem;color:var(--a-muted);padding:4px 4px 0;line-height:1.4;">
-            &copy; 2026 YetAnotherPress<br>v0.9.11-beta (MIT License)
+            &copy; 2026 YetAnotherPress<br>v0.9.12-beta (MIT License)
         </div>
     </div>
 </aside>

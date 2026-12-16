@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.12-beta (2026-12-16) — Privacy-First Reservation System (AES-256 PII Encryption, Auto-Shredder & Anti-Intrusion Hardening)
+
+### Highlights
+- **Privacy-First & Zero-Retention Reservation Engine (`/reserve`, `/reserve/{slug}`, `/reserve/lookup`, `[[reserve:ID]]`)**:
+  - **AES-256 Encrypted PII at Rest**: Guest names, contact details, and notes are encrypted via Laravel `Crypt::encryptString()` before touching MariaDB—zero plaintext PII is ever stored.
+  - **Automatic Post-Visit PII Shredder (`php artisan yap:shred-reservations` & Admin One-Click Shred)**: Permanently overwrites encrypted PII columns with `NULL` after each service's configurable `retention_days` (default `7` days), or immediately upon guest self-cancellation, while keeping anonymous aggregate statistics.
+  - **Double-Booking Immunity**: `DB::transaction()` + `lockForUpdate()` prevents race conditions even under concurrent bookings.
+  - **Anti-Bot & Anti-IDOR Hardening**: Unpredictable random reservation codes (`YAP-XXXX-XXXX`), one-time SHA-256 hashed secret cancel tokens (`hash_equals`), honeypot + form dwell-time guard, strict rate limiting (`throttle:6,1`), daily-salted IP hashes, and Zero-PII Discord Webhook notifications.
+  - **Audited Admin Console (`/admin/reservations`)**: Guest details are masked by default; every decryption reveal is recorded in `SecurityLog`. Supports both standalone booking pages (`/reserve`) and blog/page inline embed cards via `[[reserve:ID]]`.
+- **Full 11-Language Admin UI**: All Reservation Console screens and controls translated across all 11 languages (`TOTAL_BAD=0`).
+
 ## v0.9.11-beta (2026-12-16) — Full Sidebar Profile Editor, Logo/Banner Upload, Hero CTA & Editable Widget Labels
 
 ### Highlights

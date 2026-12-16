@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PollController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\SecurityCenterController;
 use App\Http\Controllers\Admin\ShopController as AdminShopController;
 use App\Http\Controllers\Admin\TaxonomyController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WordPressImportController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\PollPublicController;
+use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -65,6 +67,21 @@ Route::post('/contact', [BlogController::class, 'storeContact'])
     ->middleware('throttle:6,1')
     ->name('blog.contact.store');
 
+// Privacy-First Online Reservations
+Route::get('/reserve', [ReservationController::class, 'index'])->name('reserve.index');
+Route::get('/reserve/lookup', [ReservationController::class, 'lookupForm'])->name('reserve.lookup');
+Route::post('/reserve/lookup', [ReservationController::class, 'lookup'])
+    ->middleware('throttle:10,1')
+    ->name('reserve.lookup.post');
+Route::post('/reserve/cancel', [ReservationController::class, 'cancel'])
+    ->middleware('throttle:10,1')
+    ->name('reserve.cancel');
+Route::get('/reserve/{slug}', [ReservationController::class, 'show'])->name('reserve.show');
+Route::get('/reserve/{slug}/slots', [ReservationController::class, 'slots'])->name('reserve.slots');
+Route::post('/reserve/{slug}', [ReservationController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('reserve.store');
+
 // Secure Shop (Zero-Card-Touch Stripe Checkout)
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop/{slug}', [ShopController::class, 'show'])->name('shop.show');
@@ -91,6 +108,13 @@ Route::prefix('{lang}')
         Route::get('/survey/{slug}', [PollPublicController::class, 'show']);
         Route::get('/news', [BlogController::class, 'news']);
         Route::get('/contact', [BlogController::class, 'showContact']);
+        Route::get('/reserve', [ReservationController::class, 'index']);
+        Route::get('/reserve/lookup', [ReservationController::class, 'lookupForm']);
+        Route::post('/reserve/lookup', [ReservationController::class, 'lookup'])->middleware('throttle:10,1');
+        Route::post('/reserve/cancel', [ReservationController::class, 'cancel'])->middleware('throttle:10,1');
+        Route::get('/reserve/{slug}', [ReservationController::class, 'show']);
+        Route::get('/reserve/{slug}/slots', [ReservationController::class, 'slots']);
+        Route::post('/reserve/{slug}', [ReservationController::class, 'store'])->middleware('throttle:6,1');
     });
 
 // Admin Auth (dynamic ADMIN_PATH prefix)
@@ -265,6 +289,17 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::post('/shop/products/{product}/toggle', [AdminShopController::class, 'toggleProduct'])->name('shop.products.toggle');
         Route::delete('/shop/products/{product}', [AdminShopController::class, 'destroyProduct'])->name('shop.products.destroy');
         Route::patch('/shop/orders/{order}', [AdminShopController::class, 'updateOrder'])->name('shop.orders.update');
+
+        Route::get('/reservations', [AdminReservationController::class, 'index'])->name('reservations.index');
+        Route::get('/reservations/services/create', [AdminReservationController::class, 'createService'])->name('reservations.services.create');
+        Route::post('/reservations/services', [AdminReservationController::class, 'storeService'])->name('reservations.services.store');
+        Route::get('/reservations/services/{service}/edit', [AdminReservationController::class, 'editService'])->name('reservations.services.edit');
+        Route::put('/reservations/services/{service}', [AdminReservationController::class, 'updateService'])->name('reservations.services.update');
+        Route::delete('/reservations/services/{service}', [AdminReservationController::class, 'destroyService'])->name('reservations.services.destroy');
+        Route::post('/reservations/{reservation}/reveal', [AdminReservationController::class, 'revealPii'])->name('reservations.reveal');
+        Route::post('/reservations/{reservation}/status', [AdminReservationController::class, 'updateStatus'])->name('reservations.status');
+        Route::post('/reservations/{reservation}/shred', [AdminReservationController::class, 'shredOne'])->name('reservations.shred_one');
+        Route::post('/reservations/shred-expired', [AdminReservationController::class, 'shredExpired'])->name('reservations.shred_expired');
     });
 });
 

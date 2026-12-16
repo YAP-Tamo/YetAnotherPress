@@ -268,6 +268,41 @@ class DiscordNotifier
             : ['ok' => false, 'message' => 'Discord への送信に失敗しました。Webhook URL をご確認ください。'];
     }
 
+    /**
+     * Zero-PII Reservation notification (never sends guest name/contact over Discord).
+     */
+    public static function notifyReservation(\App\Models\Reservation $res, string $event = 'created'): bool
+    {
+        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
+        if (!self::isValidWebhookUrl($webhookUrl)) {
+            return false;
+        }
+        $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
+        $serviceTitle = $res->service?->title ?? ('Service #' . $res->service_id);
+        $isCancel = $event === 'cancelled';
+
+        return self::postPayload($webhookUrl, [
+            'username' => $siteTitle,
+            'content' => $isCancel
+                ? '🗓️ **予約がキャンセルされました（匿名通知）**'
+                : '📅 **新しい予約が入りました（個人情報非送信・暗号化保護済）**',
+            'embeds' => [[
+                'title' => $serviceTitle,
+                'url' => route('admin.reservations.index'),
+                'color' => $isCancel ? 0xEF4444 : 0x10B981,
+                'fields' => [
+                    ['name' => '予約コード', 'value' => '`' . $res->reservation_code . '`', 'inline' => true],
+                    ['name' => '日時', 'value' => $res->reserved_date->format('Y-m-d') . ' ' . $res->time_slot, 'inline' => true],
+                    ['name' => '人数', 'value' => $res->party_size . ' 名', 'inline' => true],
+                    ['name' => 'ステータス', 'value' => $res->status, 'inline' => true],
+                    ['name' => 'プライバシー保護', 'value' => '🔒 氏名・連絡先はDB内でAES-256暗号化済み。管理画面で復号確認してください。', 'inline' => false],
+                ],
+                'timestamp' => now()->toIso8601String(),
+                'footer' => ['text' => 'YetAnotherPress Privacy-First Reservation'],
+            ]],
+        ]);
+    }
+
     private static function postPayload(string $webhookUrl, array $payload): bool
     {
         try {

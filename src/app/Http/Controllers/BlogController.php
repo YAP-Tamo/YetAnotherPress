@@ -330,6 +330,7 @@ class BlogController extends Controller
         $catSlug = $post->category?->slug;
         $post->content_html = AdManager::processArticleHtml($post->content_html, $lang, $catSlug, (bool) $post->disable_ads);
         $post->content_html = \App\Models\Poll::expandShortcodes($post->content_html, $lang);
+        $post->content_html = \App\Models\ReservationService::expandShortcodes($post->content_html, $lang);
 
         $related = Post::articles()
             ->published()
@@ -360,6 +361,7 @@ class BlogController extends Controller
 
         $page->localizeFor($lang);
         $page->content_html = \App\Models\Poll::expandShortcodes($page->content_html, $lang);
+        $page->content_html = \App\Models\ReservationService::expandShortcodes($page->content_html, $lang);
 
         return view('blog.page', array_merge($this->sharedViewData($request), [
             'page' => $page,
