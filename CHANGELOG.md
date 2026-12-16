@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.7-beta (2026-12-16) — Flexible Poll & Survey Engine (`[[poll:ID]]` & `/survey/{slug}`)
+
+### Highlights
+- **Blog Poll Mode (Instant Live Bar Charts)**:
+  - Embed interactive radio/checkbox polls directly inside any post or page via `[[poll:ID]]`.
+  - AJAX submission with zero page reload, immediate live percentage bar charts, and cookie-free privacy-preserving duplicate prevention (`voter_hash`).
+- **Enterprise Multi-Question Survey Mode (`/admin/polls` & `/survey/{slug}`)**:
+  - Build multi-question surveys supporting single-choice (`radio`), multi-choice (`checkbox`), and free-text (`text`) answers.
+  - Toggle public results ON/OFF (private enterprise collection), export UTF-8 BOM Excel CSV (`/admin/polls/{poll}/csv`), view rich visual graphs in `/admin/polls/{poll}`, and receive optional instant Discord Webhook notifications.
+- **Full 11-Language Admin UI**: All new Poll & Survey admin screens and messages localized across all 11 languages.
+
 ## v0.9.6-beta (2026-12-16) — 24h Fresh Topic Badges, Executive Analytics Reports & Resilient Translation
 
 ### Highlights

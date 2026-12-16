@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DownloadController;
 use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\PollController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\SecurityCenterController;
 use App\Http\Controllers\Admin\ShopController as AdminShopController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Admin\TotpController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WordPressImportController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\PollPublicController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +51,8 @@ Route::get('/ads.txt', [BlogController::class, 'adsTxt'])->name('blog.ads_txt');
 Route::get('/llms.txt', [BlogController::class, 'llmsTxt'])->name('blog.llms_txt');
 Route::get('/indexnow-key.txt', [BlogController::class, 'indexNowKeyTxt'])->name('blog.indexnow_key');
 Route::get('/downloads', [BlogController::class, 'downloads'])->name('blog.downloads');
+Route::get('/survey/{slug}', [PollPublicController::class, 'show'])->name('polls.show');
+Route::post('/polls/{poll}/vote', [PollPublicController::class, 'vote'])->middleware('throttle:20,1')->name('polls.vote');
 Route::get('/downloads/{slug}/file', [BlogController::class, 'downloadFile'])
     ->middleware('throttle:30,1')
     ->name('blog.downloads.file');
@@ -84,6 +88,7 @@ Route::prefix('{lang}')
         Route::get('/tag/{slug}', [BlogController::class, 'tag']);
         Route::get('/search', [BlogController::class, 'search']);
         Route::get('/downloads', [BlogController::class, 'downloads']);
+        Route::get('/survey/{slug}', [PollPublicController::class, 'show']);
         Route::get('/news', [BlogController::class, 'news']);
         Route::get('/contact', [BlogController::class, 'showContact']);
     });
@@ -227,6 +232,13 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::get('/analytics/report', [AnalyticsController::class, 'report'])->name('analytics.report');
         Route::get('/analytics/csv', [AnalyticsController::class, 'exportCsv'])->name('analytics.csv');
         Route::post('/analytics/digest', [AnalyticsController::class, 'sendDigest'])->name('analytics.digest');
+
+        Route::get('/polls', [PollController::class, 'index'])->name('polls.index');
+        Route::post('/polls', [PollController::class, 'store'])->name('polls.store');
+        Route::get('/polls/{poll}', [PollController::class, 'show'])->name('polls.show');
+        Route::get('/polls/{poll}/csv', [PollController::class, 'exportCsv'])->name('polls.csv');
+        Route::patch('/polls/{poll}/toggle', [PollController::class, 'toggle'])->name('polls.toggle');
+        Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->name('polls.destroy');
 
         Route::get('/corporate', [CorporateController::class, 'index'])->name('corporate.index');
         Route::post('/corporate/settings', [CorporateController::class, 'updateSettings'])->name('corporate.settings');
