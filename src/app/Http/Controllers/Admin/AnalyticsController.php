@@ -48,7 +48,9 @@ class AnalyticsController extends Controller
         $includeBots = (bool) $request->boolean('bots', false);
         $data = $this->buildReport($range, $includeBots);
 
-        $since = $range === 'all' ? null : now()->subDays(max(1, (int) $range) - 1)->startOfDay();
+        $tz = self::resolveDisplayTimezone();
+        $nowLocal = now($tz);
+        $since = $range === 'all' ? null : $nowLocal->copy()->subDays(max(1, (int) $range) - 1)->startOfDay()->utc();
         $newInquiries = Schema::hasTable('inquiries')
             ? Inquiry::when($since, fn ($q) => $q->where('created_at', '>=', $since))->count()
             : 0;
@@ -96,7 +98,7 @@ class AnalyticsController extends Controller
             'newPosts' => $newPosts,
             'hasApiKey' => GeminiService::hasApiKey(),
             'aiSummary' => $aiSummary,
-            'generatedAt' => now()->format('Y-m-d H:i'),
+            'generatedAt' => $nowLocal->format('Y-m-d H:i') . ' (' . $tz . ')',
         ]));
     }
 
@@ -154,13 +156,35 @@ class AnalyticsController extends Controller
         );
     }
 
+    public static function resolveDisplayTimezone(?string $locale = null): string
+    {
+        $loc = $locale ?? AdminLocale::current();
+        return match ($loc) {
+            'ja' => 'Asia/Tokyo',
+            'ko' => 'Asia/Seoul',
+            'zh' => 'Asia/Shanghai',
+            'zh-tw' => 'Asia/Taipei',
+            'es' => 'Europe/Madrid',
+            'fr' => 'Europe/Paris',
+            'de' => 'Europe/Berlin',
+            'pt' => 'America/Sao_Paulo',
+            'it' => 'Europe/Rome',
+            'ru' => 'Europe/Moscow',
+            default => 'UTC',
+        };
+    }
+
     public function buildReport(string $range, bool $includeBots): array
     {
+        $tz = self::resolveDisplayTimezone();
+        $nowLocal = now($tz);
+        $tzOffset = $nowLocal->format('P'); // e.g. "+09:00"
+
         $base = PageView::query();
         if ($range !== 'all') {
             $days = max(1, (int) $range);
-            $startDate = now()->subDays($days - 1)->toDateString();
-            $base->where('viewed_date', '>=', $startDate);
+            $startUtc = $nowLocal->copy()->subDays($days - 1)->startOfDay()->utc();
+            $base->where('created_at', '>=', $startUtc);
         }
 
         $botViews = (clone $base)->where('is_bot', true)->count();
@@ -173,16 +197,16 @@ class AnalyticsController extends Controller
         $totalDownloads = (int) Download::sum('download_count');
 
         $dailyRows = (clone $base)
-            ->selectRaw('viewed_date, COUNT(*) as pv, COUNT(DISTINCT visitor_hash) as uv')
-            ->groupBy('viewed_date')
-            ->orderBy('viewed_date')
+            ->selectRaw("DATE(CONVERT_TZ(created_at, '+00:00', ?)) as local_date, COUNT(*) as pv, COUNT(DISTINCT visitor_hash) as uv", [$tzOffset])
+            ->groupBy('local_date')
+            ->orderBy('local_date')
             ->get()
-            ->keyBy(fn ($r) => substr((string) $r->viewed_date, 0, 10));
+            ->keyBy(fn ($r) => substr((string) $r->local_date, 0, 10));
 
         $seriesDays = $range === 'all' ? 30 : min(90, max(1, (int) $range));
         $dailySeries = [];
         for ($i = $seriesDays - 1; $i >= 0; $i--) {
-            $d = now()->subDays($i)->toDateString();
+            $d = $nowLocal->copy()->subDays($i)->toDateString();
             $row = $dailyRows->get($d);
             $dailySeries[] = [
                 'date' => $d,
@@ -277,6 +301,8 @@ class AnalyticsController extends Controller
             'topPosts' => $topPosts,
             'topReferers' => $topReferers,
             'topPaths' => $topPaths,
+            'displayTz' => $tz,
+            'displayTzOffset' => $tzOffset,
         ];
     }
 

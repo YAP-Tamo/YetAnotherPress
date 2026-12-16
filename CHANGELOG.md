@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.19-beta (2026-12-17) — Locale-Aware Timezone Analytics, Dark-Theme Contrast Fix & Multilingual FAQ Rendering
+
+### Improvements & Bug Fixes
+- **Locale-Aware Timezone Daily Analytics (`AnalyticsController`)**:
+  - Daily traffic trend (`dailySeries`) and report timestamps now automatically convert UTC timestamps into the timezone matching the Admin Console's selected language (e.g., `Asia/Tokyo UTC+09:00` for Japanese, `Asia/Seoul` for Korean, `Asia/Shanghai` for Simplified Chinese, `Europe/Paris` for French, etc.) via `CONVERT_TZ`, ensuring today's local date (e.g., `12/17` JST) displays accurately.
+- **Fixed Dark-Theme Contrast on Analytics Screen (`/admin/analytics`)**:
+  - Replaced hardcoded light-mode colors (`#0f172a`, `#f1f5f9`) with theme CSS variables (`var(--a-text)`, `var(--a-bg)`, `var(--a-border)`, `var(--a-accent)`) so KPI cards and Top Posts language-breakdown pills are crisp and readable across all 6 admin color themes.
+- **Multilingual FAQ Parser & Generic AI Prompts**:
+  - Enhanced `SafeMarkdown::renderFaqBlock()` to recognize multilingual FAQ prefixes (`Q/P/F/В/問`, `A/R/О/答`, optional spaces/bold) and removed legacy retro-PC bias from `GeminiService` and `TranslationService` prompts.
+
 ## v0.9.18-beta (2026-12-16) — Security Dependency Update (`Symfony 8.2.2` / `Laravel 13.47.0`) & Dual-Role Vulnerability Guidance
 
 ### Security & UX Improvements
