@@ -396,13 +396,13 @@ class SafeMarkdown
         foreach (preg_split('/\r?\n/', trim($raw)) as $line) {
             $t = trim($line);
             if ($t === '') continue;
-            if (preg_match('/^Q[:：]\s*(.+)$/u', $t, $m)) {
+            if (preg_match('/^(?:\*\*)?(?:Q|P|F|В|問)\s*[:：](?:\*\*)?\s*(.+)$/iu', $t, $m)) {
                 if ($curQ !== null) {
                     $items[] = ['q' => $curQ, 'a' => implode("\n", $curA)];
                 }
                 $curQ = trim($m[1]);
                 $curA = [];
-            } elseif (preg_match('/^A[:：]\s*(.*)$/u', $t, $m)) {
+            } elseif (preg_match('/^(?:\*\*)?(?:A|R|О|答)\s*[:：](?:\*\*)?\s*(.*)$/iu', $t, $m)) {
                 $curA[] = trim($m[1]);
             } elseif ($curQ !== null) {
                 $curA[] = $t;

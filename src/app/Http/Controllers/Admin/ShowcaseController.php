@@ -10,7 +10,7 @@ use App\Models\ShowcaseSubmission;
 use App\Models\SiteSetting;
 use App\Models\ThemeConfig;
 use App\Services\GeminiService;
-use App\Services\MarkdownRenderer;
+use App\Services\SafeMarkdown;
 use App\Services\TranslationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -376,9 +376,7 @@ PROMPT;
             . "\n[{$visitLabel}]({$submission->site_url})\n";
 
         $fullMd = trim($submission->draft_md) . $footerBlock;
-        $html = class_exists(MarkdownRenderer::class)
-            ? MarkdownRenderer::toHtml($fullMd)
-            : Str::markdown($fullMd);
+        $html = SafeMarkdown::toHtml($fullMd);
 
         $slug = 'showcase-' . Str::slug($submission->site_domain);
         $post = $submission->post;
