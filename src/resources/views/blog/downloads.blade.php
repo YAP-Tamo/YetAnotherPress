@@ -31,10 +31,10 @@ $du = $dlUiAll[$currentLang ?? 'ja'] ?? $dlUiAll['en'];
         <div style="margin-bottom:18px;padding:14px 18px;border-radius:10px;background:#0f172a;color:#f8fafc;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;"><div><strong style="color:#5eead4;">{{ $du['gh_title'] }}</strong><div style="font-size:0.84rem;color:#cbd5e1;">{{ $du['gh_sub'] }}</div></div><a href="https://github.com/YAP-Tamo/YetAnotherPress" target="_blank" rel="noopener" style="padding:8px 16px;border-radius:8px;background:#2ee5a8;color:#07130f;font-weight:800;text-decoration:none;font-size:0.88rem;">{{ $du['gh_btn'] }}</a></div>
         <div id="yap-beta-notice" style="margin-bottom:20px;padding:14px 18px;border-radius:10px;border:1px solid #f59e0b;background:rgba(245,158,11,0.10);font-size:0.88rem;line-height:1.65;">
             @if($currentLang === 'ja')
-                <strong>⚠️ パブリックβ版（v0.9.12-beta）に関するご案内：</strong><br>
+                <strong>⚠️ パブリックβ版（v0.9.13-beta）に関するご案内：</strong><br>
                 YetAnotherPress は正式版 v1.0.0 に向けて改善を続けているパブリックβ版です。公開サイト・管理画面ともに全11か国語へ完全対応し、公開時の自動翻訳・内蔵アクセス解析も標準搭載しています。不具合のご報告やご要望は <a href="/contact" style="text-decoration:underline;font-weight:700;">お問い合わせ</a> または GitHub Issues よりぜひお知らせください。
             @else
-                <strong>⚠️ Public Beta Notice (v0.9.12-beta):</strong><br>
+                <strong>⚠️ Public Beta Notice (v0.9.13-beta):</strong><br>
                 YetAnotherPress is currently in Public Beta ahead of v1.0.0. Both the public site and the entire Admin Console now support all 11 languages out of the box, along with auto-translation on publish and built-in multilingual analytics. Feedback and bug reports are warmly welcomed via our <a href="{{ $langPrefix }}/contact" style="text-decoration:underline;font-weight:700;">Contact page</a> or GitHub Issues!
             @endif
         </div>

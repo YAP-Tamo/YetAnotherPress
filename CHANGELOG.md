@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.13-beta (2026-12-16) — Laravel 13 Cache Serialization Fix (AdManager & SecurityRule) + 65KB `ads.txt` Support
+
+### Bug Fixes & Improvements
+- **Fixed HTTP 500 when Ads or Security Rules are cached on Laravel 13 (`CACHE_SERIALIZABLE_CLASSES=false`)**:
+  - Updated `AdManager::activeUnits()` and `SecurityRule::activeCached()` to cache plain attribute arrays (`getAttributes()`) and reconstruct Eloquent collections via `hydrate()`, eliminating `unserialize()` failures on cache hit under Laravel 13's hardened default cache configuration.
+- **Increased `ads.txt` Validation Limit to 65,000 Characters**:
+  - Raised `AdController::updateSettings()` `ads_txt_content` validation limit from `max:10000` to `max:65000` so large ad-network `ads.txt` lists (e.g., Ninja AdMax ~28KB, multi-SSP setups) can be saved cleanly from the Admin Console.
+- **Included `zh-tw` in `SiteTranslation::clearCache()`**: Ensures Traditional Chinese site translation caches are also cleared on full cache invalidation.
+
 ## v0.9.12-beta (2026-12-16) — Privacy-First Reservation System (AES-256 PII Encryption, Auto-Shredder & Anti-Intrusion Hardening)
 
 ### Highlights

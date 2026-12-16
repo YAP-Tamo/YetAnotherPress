@@ -39,7 +39,7 @@ class SiteTranslation extends Model
             Cache::forget("yap.site_translation.{$lang}");
             return;
         }
-        foreach (['en', 'zh', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'ru'] as $code) {
+        foreach (['en', 'zh', 'zh-tw', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'ru'] as $code) {
             Cache::forget("yap.site_translation.{$code}");
         }
     }

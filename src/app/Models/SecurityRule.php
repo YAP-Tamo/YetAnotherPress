@@ -26,17 +26,22 @@ class SecurityRule extends Model
 
     public static function activeCached()
     {
-        return Cache::remember('YetAnotherPress.security_rules', 30, function () {
+        $rows = Cache::remember('YetAnotherPress.security_rules_rows', 30, function () {
             return static::where('is_active', true)
                 ->where(function ($q) {
                     $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
                 })
-                ->get();
+                ->get()
+                ->map(fn (self $r) => $r->getAttributes())
+                ->all();
         });
+
+        return static::hydrate($rows);
     }
 
     public static function clearCache(): void
     {
         Cache::forget('YetAnotherPress.security_rules');
+        Cache::forget('YetAnotherPress.security_rules_rows');
     }
 }

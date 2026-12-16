@@ -29,7 +29,7 @@ class AdController extends Controller
     {
         $data = $request->validate([
             'adsense_client_id' => ['nullable', 'string', 'max:60'],
-            'ads_txt_content' => ['nullable', 'string', 'max:10000'],
+            'ads_txt_content' => ['nullable', 'string', 'max:65000'],
             'ads_csp_extra_domains' => ['nullable', 'string', 'max:2000'],
         ]);
 

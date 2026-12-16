@@ -26,14 +26,21 @@ class AdManager
         if (!Schema::hasTable('ad_units')) {
             return collect();
         }
-        return Cache::remember('yap.ad_units.active', 60, function () {
-            return AdUnit::where('is_active', true)->orderBy('id')->get();
+        $rows = Cache::remember('yap.ad_units.active_rows', 60, function () {
+            return AdUnit::where('is_active', true)
+                ->orderBy('id')
+                ->get()
+                ->map(fn (AdUnit $u) => $u->getAttributes())
+                ->all();
         });
+
+        return AdUnit::hydrate($rows);
     }
 
     public static function clearCache(): void
     {
         Cache::forget('yap.ad_units.active');
+        Cache::forget('yap.ad_units.active_rows');
     }
 
     public static function prNoticeText(string $lang): string
