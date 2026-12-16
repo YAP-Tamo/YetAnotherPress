@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.20-beta (2026-12-17) — Fixed False Update Banner on Latest Version in Docker Containers
+
+### Bug Fixes
+- **Unified Current Version Detection (`UpdateCheckService::APP_VERSION` + `src/VERSION`)**:
+  - Previously, Docker containers mounting only `src/` could not locate the root `../VERSION` file and fell back to an older hardcoded string, causing the *"New version available"* badge to appear even when running the latest version.
+  - Added `src/VERSION` inside the app root and `UpdateCheckService::APP_VERSION` as a synchronized constant, and wired the Admin sidebar footer to display `UpdateCheckService::currentVersion()` directly so the update banner only appears when the official release is strictly newer (`version_compare($latest, $current, '>')`).
+
 ## v0.9.19-beta (2026-12-17) — Locale-Aware Timezone Analytics, Dark-Theme Contrast Fix & Multilingual FAQ Rendering
 
 ### Improvements & Bug Fixes

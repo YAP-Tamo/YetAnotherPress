@@ -8,24 +8,26 @@ use Illuminate\Support\Facades\Http;
 
 class UpdateCheckService
 {
+    public const APP_VERSION = '0.9.20-beta';
     public const VERSION_ENDPOINT = 'https://yetanotherpress.net/api/v1/version';
     public const CACHE_KEY = 'yap.latest_version_info';
 
     public static function currentVersion(): string
     {
         $paths = [
-            base_path('../VERSION'),
             base_path('VERSION'),
+            base_path('../VERSION'),
         ];
         foreach ($paths as $p) {
             if (is_file($p)) {
                 $v = ltrim(trim((string) file_get_contents($p)), 'vV');
                 if ($v !== '') {
-                    return $v;
+                    // Use whichever is higher between file and compiled code constant
+                    return version_compare($v, self::APP_VERSION, '>=') ? $v : self::APP_VERSION;
                 }
             }
         }
-        return '0.9.17-beta';
+        return self::APP_VERSION;
     }
 
     /**
