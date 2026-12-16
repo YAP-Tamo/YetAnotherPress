@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.9.4-beta (2026-12-16) — Auto-Translate on Publish, `zh-tw` UI Fix & Clean Self-Hosted Downloads
+
+### Highlights
+- **Auto-Translate on Publish (`/admin/ai` & Post Editor)**:
+  - When a Gemini API key is configured, administrators can now enable **"Auto-translate posts/pages on publish"** (and pick target languages) in `/admin/ai`, and toggle it per post right inside the Publish Settings panel.
+  - Runs asynchronously in `app()->terminating(...)` after saving so publishing stays instant, and skips languages whose `source_hash` is unchanged to save API credits.
+- **Fixed Traditional Chinese (`zh-tw`) Public UI Labels**:
+  - Fixed `TranslationService::LANGUAGES` / `uiLabels()` so `/zh-tw` navigation, search, and sidebar labels render in native Traditional Chinese instead of falling back to English.
+- **Official-Site-Only Promotional Banners**:
+  - Restricted the YetAnotherPress GitHub repository promo and Public Beta notice on `/downloads` (and the GitHub/API CTA on Corporate LP) to `yetanotherpress.net` only, keeping self-hosted user sites completely clean.
+- **Post Editor Polish**:
+  - Fixed featured-image thumbnail click handler and localized all new v0.9.4-beta UI strings across all 11 languages (`1,114 keys × 10 languages`).
+
 ## v0.9.3-beta (2026-12-16) — Full 11-Language Admin Console (Zero Japanese Leftovers)
 
 ### Highlights

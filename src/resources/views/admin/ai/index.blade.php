@@ -89,6 +89,26 @@
             </label>
         </div>
 
+        @if($ai['has_api_key'])
+        <div class="field" style="padding:12px 14px;border-radius:8px;background:var(--a-bg);border:1px solid rgba(46,229,168,0.4);">
+            <label style="display:inline-flex;align-items:center;gap:8px;color:var(--a-text);cursor:pointer;font-weight:700;margin-bottom:8px;">
+                <input type="checkbox" name="auto_translate_post_on_publish" value="1" @checked($autoTranslatePost ?? false)>
+                {{ __('🌐 記事・固定ページの公開時に、自動で他言語の翻訳版を作成する（既定ON/OFF）') }}
+            </label>
+            <div style="font-size:0.78rem;color:var(--a-muted);margin-bottom:8px;">
+                {{ __('APIキー設定済みの場合に有効です。投稿画面側でも記事ごとにON/OFFを切り替えられます。対象言語が未選択の場合は、執筆言語以外の全言語へ自動翻訳します。') }}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                @foreach($languages ?? [] as $lc => $linfo)
+                    <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:0.8rem;color:var(--a-text);cursor:pointer;">
+                        <input type="checkbox" name="auto_translate_post_langs[]" value="{{ $lc }}" @checked(in_array($lc, $autoTranslateLangs ?? [], true))>
+                        {{ $linfo['flag'] }} {{ $linfo['native'] }} ({{ $lc }})
+                    </label>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             <button type="submit" class="btn btn-primary">{{ __('設定を保存する') }}</button>
         </div>

@@ -142,7 +142,9 @@ $t = $cl[$currentLang ?? 'ja'] ?? $cl['en'];
                 <a href="{{ ($langPrefix ?? '') . '/news' }}" class="cat-pill" style="padding:10px 20px;font-size:0.92rem;">{{ $t['news_articles'] }}</a>
             </div>
         </div>
-    <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;"><a href="https://github.com/YAP-Tamo/YetAnotherPress" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:#0f172a;color:#ffffff;font-weight:700;text-decoration:none;border:1px solid #334155;">{{ $t['github_cta'] }}</a><a href="/api/docs" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;background:rgba(15,118,110,0.12);color:var(--t-primary);font-weight:700;text-decoration:none;border:1px solid var(--t-primary);">{{ $t['api_ref'] }}</a></div>
+    @if(in_array(strtolower(request()->getHost()), ['yetanotherpress.net', 'www.yetanotherpress.net'], true))
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;"><a href="https://github.com/YAP-Tamo/YetAnotherPress" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:#0f172a;color:#ffffff;font-weight:700;text-decoration:none;border:1px solid #334155;">{{ $t['github_cta'] }}</a><a href="/api/docs" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;background:rgba(15,118,110,0.12);color:var(--t-primary);font-weight:700;text-decoration:none;border:1px solid var(--t-primary);">{{ $t['api_ref'] }}</a></div>
+    @endif
 </section>
 @endsection
 

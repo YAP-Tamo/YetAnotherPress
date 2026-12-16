@@ -30,6 +30,8 @@ class AiController extends Controller
             'siteTranslations' => $siteTranslations,
             'currentSiteHash' => TranslationService::sitePayloadHash(),
             'autoTranslateSite' => SiteSetting::getValue('auto_translate_site_on_change', '0') === '1',
+            'autoTranslatePost' => SiteSetting::getValue('auto_translate_post_on_publish', '0') === '1',
+            'autoTranslateLangs' => json_decode((string) SiteSetting::getValue('auto_translate_post_langs', '[]'), true) ?: [],
         ]);
     }
 
@@ -55,6 +57,12 @@ class AiController extends Controller
             SiteSetting::setValue('gemini_usd_jpy', (string) $data['gemini_usd_jpy']);
         }
         SiteSetting::setValue('auto_translate_site_on_change', $request->boolean('auto_translate_site_on_change') ? '1' : '0');
+        SiteSetting::setValue('auto_translate_post_on_publish', $request->boolean('auto_translate_post_on_publish') ? '1' : '0');
+        $rawLangs = $request->input('auto_translate_post_langs', []);
+        $validLangs = is_array($rawLangs)
+            ? array_values(array_intersect($rawLangs, TranslationService::supportedCodes()))
+            : [];
+        SiteSetting::setValue('auto_translate_post_langs', json_encode($validLangs));
 
         SecurityLog::record('admin_action', 'info', [
             'action' => 'ai_settings_updated',

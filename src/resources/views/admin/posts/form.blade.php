@@ -306,7 +306,7 @@
                     </div>
                     <div class="field">
                         <label>{{ __('新規タグ（カンマ区切り）') }}</label>
-                        <input type="text" id="new_tags_input" name="new_tags" class="input" placeholder="{{ __('例: PC-6001, パピコン45周年') }}">
+                        <input type="text" id="new_tags_input" name="new_tags" class="input" placeholder="{{ __('例: お知らせ, アップデート') }}">
                     </div>
                     <div class="field" style="display:grid;gap:6px;">
                         <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;">
@@ -327,6 +327,18 @@
                     </div>
                 @endif
 
+                @if(!empty($aiSummary['has_api_key']))
+                    <div class="field" style="padding:10px 12px;border-radius:8px;background:var(--a-bg);border:1px solid rgba(46,229,168,0.4);">
+                        <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;font-weight:700;cursor:pointer;">
+                            <input type="checkbox" name="auto_translate_on_publish" value="1" @checked(old('auto_translate_on_publish', $autoTranslateDefault ?? false))>
+                            {{ __('🌐 公開時に他言語へ自動翻訳する') }}
+                        </label>
+                        <div style="font-size:0.74rem;color:var(--a-muted);margin-top:4px;line-height:1.45;">
+                            {{ __('公開ステータスで保存すると、設定済みの対象言語へ自動でAI翻訳を実行します（原文未変更の言語はスキップ）。') }}
+                        </div>
+                    </div>
+                @endif
+
                 <div class="field">
                     <label>{{ __('アイキャッチ画像 URL') }}</label>
                     <div style="display:flex;gap:6px;">
@@ -339,7 +351,7 @@
                             @foreach($mediaItems->take(8) as $m)
                                 <img src="{{ $m->url }}" alt="{{ $m->original_name }}"
                                      style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:pointer;border:1px solid var(--a-border);"
-                                     onclick="document.getElementById('featured_image').value='{{ $m->url }}{{ __('\'" title="クリックでアイキャッチに設定">') }}
+                                     onclick="document.getElementById('featured_image').value='{{ $m->url }}'" title="{{ __('クリックでアイキャッチに設定') }}">
                             @endforeach
                         </div>
                     @endif

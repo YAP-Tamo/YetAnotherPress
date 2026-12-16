@@ -9,6 +9,7 @@ use App\Models\Media;
 use App\Models\Post;
 use App\Models\PostRevision;
 use App\Models\SecurityLog;
+use App\Models\SiteSetting;
 use App\Models\Tag;
 use App\Services\DiscordNotifier;
 use App\Services\GeminiService;
@@ -48,6 +49,7 @@ class PostController extends Controller
             'downloads' => Download::where('is_published', true)->latest()->take(30)->get(),
             'imageSettings' => ImagePipeline::settings(),
             'aiSummary' => GeminiService::settingsSummary(),
+            'autoTranslateDefault' => SiteSetting::getValue('auto_translate_post_on_publish', '0') === '1',
             'languages' => TranslationService::LANGUAGES,
             'translationsMap' => collect(),
             'revisions' => collect(),
@@ -77,14 +79,19 @@ class PostController extends Controller
 
         SecurityLog::record('admin_action', 'info', ['action' => 'post_create', 'post_id' => $post->id, 'title' => $post->title]);
 
+        $autoTranslated = false;
         if ($post->status === 'published') {
             GrowthService::onPostPublished($post);
+            $autoTranslated = $this->scheduleAutoTranslateIfRequested($request, $post);
         } elseif ($post->status === 'pending_review') {
             $authorName = auth()->user()->name ?? 'Author';
             app()->terminating(fn () => DiscordNotifier::notifyReviewRequest($post, $authorName));
         }
 
-        return redirect()->route('admin.posts.edit', $post)->with('status', __('保存しました。'));
+        return redirect()->route('admin.posts.edit', $post)->with(
+            'status',
+            $autoTranslated ? __('保存しました（他言語への自動翻訳をバックグラウンドで実行中です）。') : __('保存しました。')
+        );
     }
 
     public function edit(Post $post)
@@ -97,6 +104,7 @@ class PostController extends Controller
             'downloads' => Download::where('is_published', true)->latest()->take(30)->get(),
             'imageSettings' => ImagePipeline::settings(),
             'aiSummary' => GeminiService::settingsSummary(),
+            'autoTranslateDefault' => SiteSetting::getValue('auto_translate_post_on_publish', '0') === '1',
             'languages' => TranslationService::LANGUAGES,
             'translationsMap' => $post->translations()->get()->keyBy('lang'),
             'revisions' => $post->revisions()->with('user')->take(15)->get(),
@@ -127,16 +135,23 @@ class PostController extends Controller
             ]);
         }
 
+        $autoTranslated = false;
         if (!$wasPublished && $post->status === 'published') {
             GrowthService::onPostPublished($post);
         } elseif ($post->status === 'pending_review') {
             $authorName = auth()->user()->name ?? 'Author';
             app()->terminating(fn () => DiscordNotifier::notifyReviewRequest($post, $authorName));
         }
+        if ($post->status === 'published') {
+            $autoTranslated = $this->scheduleAutoTranslateIfRequested($request, $post);
+        }
 
         SecurityLog::record('admin_action', 'info', ['action' => 'post_update', 'post_id' => $post->id]);
 
-        return redirect()->route('admin.posts.edit', $post)->with('status', __('更新しました。'));
+        return redirect()->route('admin.posts.edit', $post)->with(
+            'status',
+            $autoTranslated ? __('更新しました（他言語への自動翻訳をバックグラウンドで実行中です）。') : __('更新しました。')
+        );
     }
 
     public function destroy(Post $post)
@@ -179,6 +194,46 @@ class PostController extends Controller
         $res = TranslationService::translatePost($post, $data['lang']);
 
         return response()->json($res, $res['ok'] ? 200 : 422);
+    }
+
+    private function scheduleAutoTranslateIfRequested(Request $request, Post $post): bool
+    {
+        if (!$request->boolean('auto_translate_on_publish') || !GeminiService::hasApiKey()) {
+            return false;
+        }
+
+        $configured = json_decode((string) SiteSetting::getValue('auto_translate_post_langs', '[]'), true);
+        $sourceLang = $post->source_lang ?: TranslationService::DEFAULT_LANG;
+        $targets = (!empty($configured) && is_array($configured))
+            ? array_values(array_diff(array_intersect($configured, TranslationService::supportedCodes()), [$sourceLang]))
+            : array_values(array_diff(TranslationService::supportedCodes(), [$sourceLang]));
+
+        if (empty($targets)) {
+            return false;
+        }
+
+        $postId = $post->id;
+        app()->terminating(function () use ($postId, $targets) {
+            @set_time_limit(180);
+            $fresh = Post::find($postId);
+            if (!$fresh) {
+                return;
+            }
+            $currentHash = $fresh->sourceHash();
+            $existing = $fresh->translations()->pluck('source_hash', 'lang')->all();
+            foreach ($targets as $lang) {
+                if (($existing[$lang] ?? null) === $currentHash) {
+                    continue;
+                }
+                try {
+                    TranslationService::translatePost($fresh, $lang);
+                } catch (\Throwable $e) {
+                    // continue translating remaining languages
+                }
+            }
+        });
+
+        return true;
     }
 
     private function validatePost(Request $request, ?int $ignoreId = null): array
