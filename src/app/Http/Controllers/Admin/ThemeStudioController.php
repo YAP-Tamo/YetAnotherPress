@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SecurityLog;
+use App\Models\SiteSetting;
 use App\Models\ThemeConfig;
 use App\Services\GeminiService;
 use App\Services\ThemeCssBuilder;
@@ -25,8 +26,45 @@ class ThemeStudioController extends Controller
         ];
 
         $aiSummary = GeminiService::settingsSummary();
+        $currentFavicon = SiteSetting::faviconUrl();
+        $customFaviconRaw = (string) SiteSetting::getValue('site_favicon_url', '');
+        $faviconPresets = SiteSetting::faviconPresets();
 
-        return view('admin.studio.index', compact('activeConfig', 'presets', 'history', 'fonts', 'aiSummary'));
+        return view('admin.studio.index', compact('activeConfig', 'presets', 'history', 'fonts', 'aiSummary', 'currentFavicon', 'customFaviconRaw', 'faviconPresets'));
+    }
+
+    public function updateFavicon(Request $request)
+    {
+        if ($request->boolean('reset_favicon')) {
+            SiteSetting::setValue('site_favicon_url', '');
+            return back()->with('status', __('ファビコンをデフォルトへリセットしました。'));
+        }
+
+        $preset = trim((string) $request->input('favicon_preset', ''));
+        $presets = SiteSetting::faviconPresets();
+        if ($preset !== '' && isset($presets[$preset])) {
+            SiteSetting::setValue('site_favicon_url', $presets[$preset]['url']);
+            return back()->with('status', __('ファビコンをプリセットへ変更しました。'));
+        }
+
+        if ($request->hasFile('favicon_file')) {
+            $request->validate([
+                'favicon_file' => ['required', 'file', 'max:512', 'mimes:png,svg,ico,jpg,jpeg,webp'],
+            ]);
+            $file = $request->file('favicon_file');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+            $name = 'favicon_' . time() . '.' . $ext;
+            $file->storeAs('uploads', $name, 'public');
+            SiteSetting::setValue('site_favicon_url', '/storage/uploads/' . $name);
+            return back()->with('status', __('ファビコン画像をアップロードして設定しました。'));
+        }
+
+        $url = trim((string) $request->input('site_favicon_url', ''));
+        if ($url !== '' && !preg_match('#^(https?://|/|data:image/)#i', $url)) {
+            return back()->with('error', __('有効なファビコンURL（/storage/... または https://...）を指定してください。'));
+        }
+        SiteSetting::setValue('site_favicon_url', $url);
+        return back()->with('status', __('ファビコン設定を保存しました。'));
     }
 
     public function aiSuggest(Request $request)

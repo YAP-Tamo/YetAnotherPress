@@ -44,9 +44,7 @@
         @endforeach
         <link rel="alternate" hreflang="x-default" href="{{ url($pathWithoutLang) }}">
     @endif
-    @if(!empty($theme['logo_url']))
-        <link rel="icon" type="image/jpeg" href="{{ $theme['logo_url'] }}">
-    @endif
+    <link rel="icon" href="{{ \App\Models\SiteSetting::faviconUrl() }}">
     <link rel="alternate" type="application/rss+xml" title="{{ $siteTitle }} RSS" href="{{ route('blog.feed') }}">
     @if(!empty($adSettings['enabled']) && !empty($adSettings['adsense_auto_ads']) && !empty($adSettings['adsense_client_id']))
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ urlencode($adSettings['adsense_client_id']) }}" crossorigin="anonymous"></script>
@@ -901,8 +899,6 @@
             .site-nav { flex-wrap: nowrap; white-space: nowrap; }
         }
     </style>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" href="/favicon.ico" sizes="any">
 </head>
 <body>
 @if($isStudioPreview)

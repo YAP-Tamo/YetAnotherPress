@@ -1,23 +1,47 @@
+@php
+    $adminSiteName = \App\Models\SiteSetting::getValue('site_name', config('app.name', 'YetAnotherPress'));
+    $adminHost = request()->getHost();
+    $adminFavicon = \App\Models\SiteSetting::faviconUrl();
+    $adminThemes = \App\Models\SiteSetting::adminThemes();
+    $currentAdminTheme = \App\Models\SiteSetting::getValue('admin_theme', 'emerald');
+    if (!isset($adminThemes[$currentAdminTheme])) { $currentAdminTheme = 'emerald'; }
+    $themeVars = $adminThemes[$currentAdminTheme]['vars'];
+@endphp
 <!DOCTYPE html>
 <html lang="{{ \App\Services\AdminLocale::current() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', __('管理画面')) — YetAnotherPress</title>
+    <title>@yield('title', __('管理画面')) — {{ $adminSiteName }}</title>
     <style>
         :root {
-            --a-bg: #0b1116;
-            --a-panel: #111921;
-            --a-panel-2: #17222d;
-            --a-border: #243443;
-            --a-text: #e6eef5;
-            --a-muted: #8ca0b3;
-            --a-accent: #2ee5a8;
-            --a-blue: #38bdf8;
+            --a-bg: {{ $themeVars['--a-bg'] }};
+            --a-panel: {{ $themeVars['--a-panel'] }};
+            --a-panel-2: {{ $themeVars['--a-panel-2'] }};
+            --a-border: {{ $themeVars['--a-border'] }};
+            --a-text: {{ $themeVars['--a-text'] }};
+            --a-muted: {{ $themeVars['--a-muted'] }};
+            --a-accent: {{ $themeVars['--a-accent'] }};
+            --a-blue: {{ $themeVars['--a-blue'] }};
             --a-warn: #f59e0b;
             --a-danger: #ef4444;
         }
+        .admin-site-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 14px;
+            margin-bottom: 16px;
+            border-radius: 10px;
+            background: var(--a-panel);
+            border: 1px solid var(--a-border);
+            border-left: 4px solid var(--a-accent);
+            font-size: 0.84rem;
+        }
+        .admin-site-banner strong { color: var(--a-accent); font-size: 0.92rem; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
@@ -148,14 +172,16 @@
         }
     </style>
     @stack('styles')
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="{{ $adminFavicon }}">
 </head>
 <body>
 <aside class="admin-nav">
     <div class="admin-brand">
-        YetAnotherPress CMS
-        <small>Security-First &amp; Visual Studio</small>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <img src="{{ $adminFavicon }}" alt="" style="width:20px;height:20px;border-radius:5px;flex-shrink:0;">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $adminSiteName }}</span>
+        </div>
+        <small>{{ $adminHost }} · {{ __('管理コンソール') }}</small>
     </div>
 
     <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_dashboard') }}</a>
@@ -230,6 +256,16 @@
 
     <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--a-border);display:grid;gap:8px;">
         <div style="margin-bottom:4px;">
+            <label for="admin-theme-select" style="display:block;font-size:0.7rem;color:var(--a-muted);margin-bottom:4px;">🎨 {{ __('管理画面テーマ色') }}</label>
+            <select id="admin-theme-select" onchange="if(this.value) window.location.href=this.value;" style="width:100%;background:var(--a-bg);color:var(--a-text);border:1px solid var(--a-border);border-radius:6px;padding:6px 8px;font-size:0.8rem;cursor:pointer;">
+                @foreach($adminThemes as $tk => $tmeta)
+                    <option value="{{ route('admin.theme.switch', ['theme' => $tk]) }}" @selected($currentAdminTheme === $tk)>
+                        {{ $tmeta['label'] }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div style="margin-bottom:4px;">
             <label for="admin-lang-select" style="display:block;font-size:0.7rem;color:var(--a-muted);margin-bottom:4px;">🌐 {{ \App\Services\AdminLocale::t('lang_label') }}</label>
             <select id="admin-lang-select" onchange="if(this.value) window.location.href=this.value;" style="width:100%;background:var(--a-bg);color:var(--a-text);border:1px solid var(--a-border);border-radius:6px;padding:6px 8px;font-size:0.8rem;cursor:pointer;">
                 @foreach(\App\Services\AdminLocale::supported() as $code => $meta)
@@ -248,12 +284,21 @@
             <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;">{{ \App\Services\AdminLocale::t('logout') }}</button>
         </form>
         <div style="font-size:0.68rem;color:var(--a-muted);padding:4px 4px 0;line-height:1.4;">
-            &copy; 2026 YetAnotherPress<br>v0.9.7-beta (MIT License)
+            &copy; 2026 YetAnotherPress<br>v0.9.8-beta (MIT License)
         </div>
     </div>
 </aside>
 
 <main class="admin-main">
+    <div class="admin-site-banner">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <img src="{{ $adminFavicon }}" alt="" style="width:18px;height:18px;border-radius:4px;">
+            <strong>{{ $adminSiteName }}</strong>
+            <span style="color:var(--a-muted);">{{ __('の管理画面') }}</span>
+            <code style="font-size:0.76rem;padding:1px 6px;border-radius:4px;background:var(--a-bg);border:1px solid var(--a-border);color:var(--a-muted);">{{ $adminHost }}</code>
+        </div>
+        <a href="{{ route('admin.studio.index') }}#favicon-box" style="font-size:0.76rem;color:var(--a-blue);">{{ __('🔖 ファビコン変更') }}</a>
+    </div>
     <div class="topbar">
         <h1>@yield('heading', __('管理画面'))</h1>
         <div>@yield('actions')</div>

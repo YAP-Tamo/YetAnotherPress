@@ -128,6 +128,51 @@
 @endpush
 
 @section('content')
+<div id="favicon-box" class="card" style="margin-bottom:18px;border-color:rgba(46,229,168,0.4);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <img src="{{ $currentFavicon ?? \App\Models\SiteSetting::faviconUrl() }}" alt="Favicon" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--a-border);background:#fff;">
+            <div>
+                <h2 style="margin:0;font-size:1rem;">🔖 {{ __('サイトアイコン（FAVICON）設定') }}</h2>
+                <div style="font-size:0.78rem;color:var(--a-muted);">{{ __('公開サイトと管理画面の両方のブラウザタブアイコンを一括変更できます。複数サイト運営時の見分けに便利です。') }}</div>
+            </div>
+        </div>
+        <form action="{{ route('admin.studio.favicon') }}" method="post" style="margin:0;">
+            @csrf
+            <input type="hidden" name="reset_favicon" value="1">
+            <button type="submit" class="btn btn-ghost btn-sm">{{ __('デフォルトに戻す') }}</button>
+        </form>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        @foreach(($faviconPresets ?? \App\Models\SiteSetting::faviconPresets()) as $pk => $pm)
+            <form action="{{ route('admin.studio.favicon') }}" method="post" style="margin:0;">
+                @csrf
+                <input type="hidden" name="favicon_preset" value="{{ $pk }}">
+                <button type="submit" class="btn btn-ghost btn-sm" style="display:inline-flex;align-items:center;gap:6px;">
+                    <img src="{{ $pm['url'] }}" alt="" style="width:16px;height:16px;border-radius:3px;">
+                    <span>{{ $pm['label'] }}</span>
+                </button>
+            </form>
+        @endforeach
+    </div>
+
+    <form action="{{ route('admin.studio.favicon') }}" method="post" enctype="multipart/form-data" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end;">
+        @csrf
+        <div class="field" style="margin:0;">
+            <label style="font-size:0.78rem;">{{ __('画像ファイルをアップロード (SVG / PNG / ICO・512KB以下)') }}</label>
+            <input type="file" name="favicon_file" accept=".svg,.png,.ico,.jpg,.jpeg,.webp" class="input" style="padding:6px;">
+        </div>
+        <div class="field" style="margin:0;">
+            <label style="font-size:0.78rem;">{{ __('または URL を直接指定') }}</label>
+            <input type="text" name="site_favicon_url" class="input" value="{{ str_starts_with($customFaviconRaw ?? '', 'data:') ? '' : ($customFaviconRaw ?? '') }}" placeholder="/storage/uploads/favicon.png">
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">{{ __('ファビコンを保存') }}</button>
+        </div>
+    </form>
+</div>
+
 <div class="studio-wrap">
     <div class="studio-controls">
         <div class="studio-tabs">

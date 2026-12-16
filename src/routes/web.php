@@ -102,6 +102,12 @@ Route::prefix($adminPath)->group(function () {
         }
         return back();
     })->name('admin.locale.switch');
+    Route::get('/theme/{theme}', function (string $theme) {
+        if (array_key_exists($theme, \App\Models\SiteSetting::adminThemes())) {
+            \App\Models\SiteSetting::setValue('admin_theme', $theme);
+        }
+        return back();
+    })->middleware('auth')->name('admin.theme.switch');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('admin.login');
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:5,1')
@@ -188,6 +194,7 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
             ->middleware('throttle:15,1')
             ->name('studio.ai_suggest');
         Route::post('/studio/publish', [ThemeStudioController::class, 'publish'])->name('studio.publish');
+        Route::post('/studio/favicon', [ThemeStudioController::class, 'updateFavicon'])->name('studio.favicon');
         Route::post('/studio/{themeConfig}/rollback', [ThemeStudioController::class, 'rollback'])->name('studio.rollback');
     });
 

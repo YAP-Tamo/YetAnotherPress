@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.8-beta (2026-12-16) — Per-Site Favicon Manager, Persistent Admin Site Banner & 6 Admin Color Themes
+
+### Highlights
+- **Per-Site Custom Favicon Manager (`/admin/studio#favicon-box`)**:
+  - Upload any custom `SVG / PNG / ICO / WebP` favicon, paste a URL, or pick from **6 one-click SVG presets**—instantly updating both the public site and the Admin Console browser tab.
+  - Non-official self-hosted sites automatically use a distinct neutral default favicon so they never visually collide with `yetanotherpress.net`.
+- **Always-Visible Admin Site Identity Banner & Dynamic `<title>`**:
+  - Every Admin Console screen now displays the site's Favicon, site name (`{Site Name} の管理画面`), and hostname in the browser tab title, sidebar header, and persistent top bar—ideal for operating multiple YetAnotherPress sites side-by-side.
+- **6 Independent Admin Console Color Themes**:
+  - Switch the Admin Console color theme independently of the public site (`Emerald Dark`, `Ocean Navy`, `Retro Amber`, `Midnight Violet`, `Crimson Slate`, `Clean Light`) directly from the sidebar selector.
+
 ## v0.9.7-beta (2026-12-16) — Flexible Poll & Survey Engine (`[[poll:ID]]` & `/survey/{slug}`)
 
 ### Highlights
