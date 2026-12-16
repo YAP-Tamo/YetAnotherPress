@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ShowcaseApiController;
 use App\Http\Controllers\Api\V1\AiApiController;
 use App\Http\Controllers\Api\V1\CommentApiController;
 use App\Http\Controllers\Api\V1\DownloadApiController;
@@ -17,6 +18,12 @@ Route::prefix('v1')->middleware(['throttle:60,1'])->group(function () {
 
     // Stripe Webhook (HMAC-SHA256 signature verified inside ShopController)
     Route::post('/stripe/webhook', [ShopController::class, 'stripeWebhook']);
+
+    // Official Showcase Self-Registration API (domain ownership challenge verified)
+    Route::post('/showcase/challenge', [ShowcaseApiController::class, 'challenge'])->middleware('throttle:10,1');
+    Route::post('/showcase/submit', [ShowcaseApiController::class, 'submit'])->middleware('throttle:5,1');
+    Route::post('/showcase/status', [ShowcaseApiController::class, 'status'])->middleware('throttle:20,1');
+    Route::post('/showcase/withdraw', [ShowcaseApiController::class, 'withdraw'])->middleware('throttle:10,1');
 
     // Key verification & site info
     Route::get('/me', [PostApiController::class, 'me'])->middleware('api.token');

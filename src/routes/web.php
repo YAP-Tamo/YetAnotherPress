@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\PollController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\SecurityCenterController;
+use App\Http\Controllers\Admin\ShowcaseController;
 use App\Http\Controllers\Admin\ShopController as AdminShopController;
 use App\Http\Controllers\Admin\TaxonomyController;
 use App\Http\Controllers\Admin\ThemeStudioController;
@@ -52,6 +53,13 @@ Route::get('/sitemap.xml', [BlogController::class, 'sitemap'])->name('blog.sitem
 Route::get('/ads.txt', [BlogController::class, 'adsTxt'])->name('blog.ads_txt');
 Route::get('/llms.txt', [BlogController::class, 'llmsTxt'])->name('blog.llms_txt');
 Route::get('/indexnow-key.txt', [BlogController::class, 'indexNowKeyTxt'])->name('blog.indexnow_key');
+Route::get('/.well-known/yap-showcase-verify.txt', function () {
+    $token = (string) \Illuminate\Support\Facades\Cache::get('yap.showcase_verify_token', '');
+    if ($token === '') {
+        abort(404);
+    }
+    return response($token, 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']);
+});
 Route::get('/downloads', [BlogController::class, 'downloads'])->name('blog.downloads');
 Route::get('/survey/{slug}', [PollPublicController::class, 'show'])->name('polls.show');
 Route::post('/polls/{poll}/vote', [PollPublicController::class, 'vote'])->middleware('throttle:20,1')->name('polls.vote');
@@ -301,6 +309,17 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::post('/reservations/{reservation}/status', [AdminReservationController::class, 'updateStatus'])->name('reservations.status');
         Route::post('/reservations/{reservation}/shred', [AdminReservationController::class, 'shredOne'])->name('reservations.shred_one');
         Route::post('/reservations/shred-expired', [AdminReservationController::class, 'shredExpired'])->name('reservations.shred_expired');
+
+        // Official Showcase Self-Registration & Moderation Queue
+        Route::get('/showcase', [ShowcaseController::class, 'index'])->name('showcase.index');
+        Route::post('/showcase/generate-draft', [ShowcaseController::class, 'generateDraft'])->middleware('throttle:10,1')->name('showcase.generate_draft');
+        Route::post('/showcase/submit', [ShowcaseController::class, 'submit'])->middleware('throttle:5,1')->name('showcase.submit');
+        Route::post('/showcase/status', [ShowcaseController::class, 'refreshStatus'])->name('showcase.status');
+        Route::post('/showcase/withdraw', [ShowcaseController::class, 'withdraw'])->name('showcase.withdraw');
+        Route::get('/showcase/reviews', [ShowcaseController::class, 'reviews'])->name('showcase.reviews');
+        Route::post('/showcase/reviews/{submission}/approve', [ShowcaseController::class, 'approve'])->name('showcase.approve');
+        Route::post('/showcase/reviews/{submission}/reject', [ShowcaseController::class, 'reject'])->name('showcase.reject');
+        Route::delete('/showcase/reviews/{submission}', [ShowcaseController::class, 'destroy'])->name('showcase.destroy');
     });
 });
 

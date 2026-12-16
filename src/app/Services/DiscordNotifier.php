@@ -303,6 +303,34 @@ class DiscordNotifier
         ]);
     }
 
+    public static function notifyShowcaseSubmission(\App\Models\ShowcaseSubmission $sub): bool
+    {
+        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
+        if (!self::isValidWebhookUrl($webhookUrl)) {
+            return false;
+        }
+        $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
+
+        return self::postPayload($webhookUrl, [
+            'username' => $siteTitle,
+            'content' => '🌟 **公式サイト「利用されているサイト」への新しい掲載申請が届きました！**',
+            'embeds' => [[
+                'title' => $sub->draft_title,
+                'url' => route('admin.showcase.reviews'),
+                'color' => 0xF59E0B,
+                'fields' => [
+                    ['name' => 'サイト名', 'value' => $sub->site_title, 'inline' => true],
+                    ['name' => 'URL', 'value' => $sub->site_url, 'inline' => true],
+                    ['name' => '申請言語', 'value' => strtoupper($sub->source_lang), 'inline' => true],
+                    ['name' => 'YAP バージョン', 'value' => $sub->yap_version ?: '-', 'inline' => true],
+                    ['name' => '審査ページ', 'value' => '[管理画面で承認 / 却下する](' . route('admin.showcase.reviews') . ')', 'inline' => false],
+                ],
+                'timestamp' => now()->toIso8601String(),
+                'footer' => ['text' => 'YetAnotherPress Official Showcase Network'],
+            ]],
+        ]);
+    }
+
     private static function postPayload(string $webhookUrl, array $payload): bool
     {
         try {

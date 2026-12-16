@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.15-beta (2026-12-16) — Autonomous Official Showcase Network (Self-Registration, Gemini Drafting & 11-Language Moderation Queue)
+
+### Highlights
+- **Self-Registering Official Showcase (`/admin/showcase`)**:
+  - Any YetAnotherPress site owner can apply to be featured in the official `yetanotherpress.net` *"Sites Powered by YetAnotherPress"* (`showcase`) category directly from their Admin Console.
+  - **Gemini AI Draft + Mandatory Owner Approval**: Automatically gathers site info and recent articles, drafts an engaging showcase introduction in the owner's chosen language via Gemini (with template fallback), and never submits until the owner edits, reviews, and explicitly approves.
+  - **Zero-Spoofing Domain Ownership Challenge**: Uses a short-lived HTTP challenge token published automatically at `/.well-known/yap-showcase-verify.txt` (with SSRF protection) so only verified site administrators can register, update, or withdraw their listing.
+- **Official Moderation Queue with Multilingual Support (`/admin/showcase/reviews`)**:
+  - **One-Click Approve & 11-Language Auto-Translation**: Approving a submission publishes it under the `showcase` category and automatically translates it into all remaining 10 languages (including translating overseas submissions into Japanese!).
+  - **Rejection with Translated Reason**: Rejecting an inappropriate or incomplete site requires a reason; for overseas applicants, Gemini automatically translates and appends the reason in the applicant's language so they can view it directly from their Admin Console.
+- **Full 11-Language Admin UI**: All new Showcase & Review Queue screens localized across all 11 languages.
+
 ## v0.9.14-beta (2026-12-16) — Optional 11-Language Official YetAnotherPress Supporter Banners
 
 ### Highlights
