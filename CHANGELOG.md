@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.5-beta (2026-12-16) — Hotfix for Auto-Translate on Publish (`Post::sourceHash()`)
+
+### Bug Fixes
+- **Fixed `Call to undefined method App\Models\Post::sourceHash()`**:
+  - Added `Post::sourceHash()` (`hash('sha256', $this->title . "\n" . $this->content_md)`) to `app/Models/Post.php` matching `TranslationService::translatePost()`, resolving a crash in the background auto-translation callback introduced in `v0.9.4-beta`.
+
 ## v0.9.4-beta (2026-12-16) — Auto-Translate on Publish, `zh-tw` UI Fix & Clean Self-Hosted Downloads
 
 ### Highlights

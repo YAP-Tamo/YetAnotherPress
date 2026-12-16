@@ -128,4 +128,9 @@ class Post extends Model
     {
         return $query->where('type', 'page');
     }
+
+    public function sourceHash(): string
+    {
+        return hash('sha256', $this->title . "\n" . $this->content_md);
+    }
 }
