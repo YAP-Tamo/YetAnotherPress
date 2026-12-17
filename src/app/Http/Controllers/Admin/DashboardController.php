@@ -31,6 +31,10 @@ class DashboardController extends Controller
             'activeTheme' => ThemeConfig::where('is_active', true)->latest('id')->first(),
             'recentPosts' => Post::with('category')->latest('updated_at')->take(5)->get(),
             'recentLogs' => SecurityLog::latest('created_at')->take(8)->get(),
+            'latestWarningLog' => SecurityLog::whereIn('severity', ['warning', 'critical'])
+                ->where('created_at', '>=', now()->subDay())
+                ->latest('created_at')
+                ->first(),
         ]);
     }
 }

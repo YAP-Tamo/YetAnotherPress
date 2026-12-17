@@ -17,6 +17,7 @@ class SecurityCenterController extends Controller
     {
         $severity = $request->query('severity', 'all');
         $logs = SecurityLog::with('user')
+            ->when($severity === 'alerts', fn ($q) => $q->whereIn('severity', ['warning', 'critical']))
             ->when(in_array($severity, ['info', 'warning', 'critical'], true), fn ($q) => $q->where('severity', $severity))
             ->latest('created_at')
             ->paginate(25)

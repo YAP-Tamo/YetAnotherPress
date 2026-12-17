@@ -184,25 +184,42 @@
     </table>
 </div>
 
-<div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+<div class="card" id="audit-logs">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
         <h2 style="margin:0;">{{ __('セキュリティ監査ログ') }}</h2>
-        <div style="display:flex;gap:6px;">
-            <a href="{{ route('admin.security.index') }}" class="btn btn-ghost btn-sm">{{ __('すべて') }}</a>
-            <a href="{{ route('admin.security.index', ['severity' => 'warning']) }}" class="btn btn-warn btn-sm">Warning</a>
-            <a href="{{ route('admin.security.index', ['severity' => 'critical']) }}" class="btn btn-danger btn-sm">Critical</a>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a href="{{ route('admin.security.index') }}#audit-logs" class="btn {{ $severity === 'all' ? 'btn-primary' : 'btn-ghost' }} btn-sm">{{ __('すべて') }}</a>
+            <a href="{{ route('admin.security.index', ['severity' => 'alerts']) }}#audit-logs" class="btn {{ $severity === 'alerts' ? 'btn-danger' : 'btn-ghost' }} btn-sm">{{ __('警告・重大のみ') }}</a>
+            <a href="{{ route('admin.security.index', ['severity' => 'warning']) }}#audit-logs" class="btn {{ $severity === 'warning' ? 'btn-warn' : 'btn-ghost' }} btn-sm">Warning</a>
+            <a href="{{ route('admin.security.index', ['severity' => 'critical']) }}#audit-logs" class="btn {{ $severity === 'critical' ? 'btn-danger' : 'btn-ghost' }} btn-sm">Critical</a>
         </div>
     </div>
     <table>
-        <thead><tr><th>{{ __('時刻') }}</th><th>{{ __('重要度') }}</th><th>{{ __('イベント') }}</th><th>{{ __('IP / パス') }}</th><th>{{ __('詳細') }}</th></tr></thead>
+        <thead><tr><th>{{ __('時刻') }}</th><th>{{ __('重要度') }}</th><th>{{ __('イベント') }}</th><th>{{ __('IP / パス') }}</th><th>{{ __('内容 / 対処ガイド') }}</th></tr></thead>
         <tbody>
         @forelse($logs as $log)
             <tr>
                 <td style="color:var(--a-muted);white-space:nowrap;">{{ $log->created_at->format('Y-m-d H:i:s') }}</td>
                 <td><span class="badge {{ $log->severity === 'critical' ? 'badge-danger' : ($log->severity === 'warning' ? 'badge-warn' : 'badge-muted') }}">{{ $log->severity }}</span></td>
-                <td>{{ $log->event_type }}</td>
+                <td>
+                    <div style="font-weight:600;">{{ $log->label() }}</div>
+                    <div style="font-family:monospace;font-size:0.74rem;color:var(--a-muted);">{{ $log->event_type }}</div>
+                </td>
                 <td style="font-family:monospace;font-size:0.8rem;">{{ $log->ip_address }}<br><span style="color:var(--a-muted);">{{ $log->path }}</span></td>
-                <td style="font-size:0.78rem;color:var(--a-muted);max-width:300px;word-break:break-all;">{{ json_encode($log->details_json, JSON_UNESCAPED_UNICODE) }}</td>
+                <td style="font-size:0.8rem;max-width:380px;">
+                    @if($log->summary())
+                        <div style="font-weight:600;margin-bottom:3px;">{{ $log->summary() }}</div>
+                    @endif
+                    @if($log->guidance())
+                        <div style="font-size:0.76rem;color:var(--a-muted);background:rgba(245,158,11,0.08);border-left:2px solid var(--a-warn);padding:4px 8px;border-radius:4px;margin-bottom:4px;line-height:1.5;">💡 {{ $log->guidance() }}</div>
+                    @endif
+                    @if(!empty($log->details_json))
+                        <details style="font-size:0.74rem;color:var(--a-muted);">
+                            <summary style="cursor:pointer;">{{ __('生データ (JSON)') }}</summary>
+                            <div style="font-family:monospace;word-break:break-all;margin-top:3px;">{{ json_encode($log->details_json, JSON_UNESCAPED_UNICODE) }}</div>
+                        </details>
+                    @endif
+                </td>
             </tr>
         @empty
             <tr><td colspan="5" style="color:var(--a-muted);">{{ __('ログはありません。') }}</td></tr>
