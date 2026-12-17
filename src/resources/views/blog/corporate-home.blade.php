@@ -133,9 +133,9 @@ $t = $cl[$currentLang ?? 'ja'] ?? $cl['en'];
     <section class="hero" style="background:linear-gradient(135deg, var(--t-surface) 0%, var(--t-surface-alt) 100%);padding:48px 0;">
         <div class="wrap" style="text-align:center;">
             <div class="hero-badge">{{ $corp['company_name'] ?? $siteTitle }}</div>
-            <h1 style="max-width:780px;margin:0 auto 14px;">{{ $corp['hero_title'] ?? $siteTitle }}</h1>
+            <h1 style="max-width:1040px;margin:0 auto 14px;text-wrap:balance;word-break:auto-phrase;">{!! nl2br(e($corp['hero_title'] ?? $siteTitle)) !!}</h1>
             @if(!empty($corp['hero_subtitle']))
-                <p style="margin:0 auto 24px;max-width:680px;">{{ $corp['hero_subtitle'] }}</p>
+                <p style="margin:0 auto 24px;max-width:860px;text-wrap:pretty;word-break:auto-phrase;line-height:1.8;">{!! nl2br(e($corp['hero_subtitle'])) !!}</p>
             @endif
             <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
                 <a href="{{ ($langPrefix ?? '') . ($corp['hero_cta_url'] ?? '/contact') }}" class="btn-cta">{{ $corp['hero_cta_label'] ?? 'お問い合わせ' }}</a>
@@ -143,7 +143,7 @@ $t = $cl[$currentLang ?? 'ja'] ?? $cl['en'];
             </div>
         </div>
     @if(in_array(strtolower(request()->getHost()), ['yetanotherpress.net', 'www.yetanotherpress.net'], true))
-        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;"><a href="https://github.com/YAP-Tamo/YetAnotherPress" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:#0f172a;color:#ffffff;font-weight:700;text-decoration:none;border:1px solid #334155;">{{ $t['github_cta'] }}</a><a href="/api/docs" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;background:rgba(15,118,110,0.12);color:var(--t-primary);font-weight:700;text-decoration:none;border:1px solid var(--t-primary);">{{ $t['api_ref'] }}</a></div>
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;"><a href="https://github.com/YAP-Tamo/YetAnotherPress" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:#0f172a;color:#ffffff;font-weight:700;text-decoration:none;border:1px solid #334155;">{{ $t['github_cta'] }}</a><a href="/api/docs" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;background:rgba(15,118,110,0.12);color:var(--t-primary);font-weight:700;text-decoration:none;border:1px solid var(--t-primary);">{{ $t['api_ref'] }} ↗</a></div>
     @endif
 </section>
 @endsection

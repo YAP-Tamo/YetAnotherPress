@@ -35,6 +35,9 @@
                 <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;">
                     <input type="checkbox" name="strict_csp" value="1" @checked(($settings['strict_csp'] ?? '1') === '1')> {{ __('厳格 Content-Security-Policy ヘッダーを送出') }}
                 </label>
+                <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;">
+                    <input type="checkbox" name="external_link_confirm" value="1" @checked(($settings['external_link_confirm'] ?? '1') === '1')> {{ __('外部サイトへのリンク遷移時に確認ダイアログを表示し、新しいタブで開く') }}
+                </label>
             </div>
             <button type="submit" class="btn btn-primary">{{ __('設定を即座に反映') }}</button>
         </form>

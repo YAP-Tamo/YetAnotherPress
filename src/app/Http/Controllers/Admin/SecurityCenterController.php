@@ -138,6 +138,7 @@ class SecurityCenterController extends Controller
         SiteSetting::setValue('comments_enabled', $request->boolean('comments_enabled'));
         SiteSetting::setValue('comments_auto_approve', $request->boolean('comments_auto_approve'));
         SiteSetting::setValue('strict_csp', $request->boolean('strict_csp'));
+        SiteSetting::setValue('external_link_confirm', $request->boolean('external_link_confirm'));
 
         SecurityLog::record('security_change', $data['security_mode'] === 'normal' ? 'info' : 'critical', [
             'security_mode' => $data['security_mode'],

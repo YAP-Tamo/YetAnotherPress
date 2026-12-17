@@ -1344,5 +1344,102 @@ if (document.querySelector('model-viewer')) {
     document.head.appendChild(s);
 }
 </script>
+@php
+    $extLinkConfirm = \App\Models\SiteSetting::getValue('external_link_confirm', '1') === '1';
+    $extLang = $currentLang ?? 'ja';
+    $extI18nMap = [
+        'ja' => ['title' => '外部サイトへ移動します', 'desc' => 'このリンクは当サイト外の外部ページを開きます。URLをご確認のうえ、新しいタブで開いてください。', 'open' => '新しいタブで開く ↗', 'cancel' => 'キャンセル'],
+        'en' => ['title' => 'Leaving This Site', 'desc' => 'You are about to visit an external website. Please verify the URL and open it in a new tab.', 'open' => 'Open in New Tab ↗', 'cancel' => 'Cancel'],
+        'zh' => ['title' => '即将前往外部网站', 'desc' => '此链接将打开本站以外的外部页面。请确认网址后在新标签页中打开。', 'open' => '在新标签页打开 ↗', 'cancel' => '取消'],
+        'zh-tw' => ['title' => '即將前往外部網站', 'desc' => '此連結將開啟本站以外的外部頁面。請確認網址後在新分頁中開啟。', 'open' => '在新分頁開啟 ↗', 'cancel' => '取消'],
+        'ko' => ['title' => '외부 사이트로 이동합니다', 'desc' => '이 링크는 외부 웹사이트로 연결됩니다. URL을 확인한 후 새 탭에서 여세요.', 'open' => '새 탭에서 열기 ↗', 'cancel' => '취소'],
+        'es' => ['title' => 'Saliendo de este sitio', 'desc' => 'Estás a punto de visitar un sitio web externo. Verifica la URL y ábrela en una pestaña nueva.', 'open' => 'Abrir en nueva pestaña ↗', 'cancel' => 'Cancelar'],
+        'fr' => ['title' => 'Vous quittez ce site', 'desc' => 'Ce lien ouvre un site web externe. Vérifiez l’URL avant de l’ouvrir dans un nouvel onglet.', 'open' => 'Ouvrir dans un nouvel onglet ↗', 'cancel' => 'Annuler'],
+        'de' => ['title' => 'Sie verlassen diese Website', 'desc' => 'Dieser Link führt zu einer externen Website. Bitte prüfen Sie die URL und öffnen Sie sie in einem neuen Tab.', 'open' => 'In neuem Tab öffnen ↗', 'cancel' => 'Abbrechen'],
+        'pt' => ['title' => 'Saindo deste site', 'desc' => 'Você está prestes a acessar um site externo. Verifique a URL e abra em uma nova aba.', 'open' => 'Abrir em nova aba ↗', 'cancel' => 'Cancelar'],
+        'it' => ['title' => 'Stai lasciando questo sito', 'desc' => 'Stai per visitare un sito web esterno. Controlla l’URL e aprilo in una nuova scheda.', 'open' => 'Apri in una nuova scheda ↗', 'cancel' => 'Annulla'],
+        'ru' => ['title' => 'Переход на внешний сайт', 'desc' => 'Вы переходите на внешний веб-сайт. Проверьте адрес и откройте его в новой вкладке.', 'open' => 'Открыть в новой вкладке ↗', 'cancel' => 'Отмена'],
+    ];
+    $extT = $extI18nMap[$extLang] ?? $extI18nMap['en'];
+@endphp
+<style>
+.yap-ext-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.58);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px}
+.yap-ext-backdrop.is-open{display:flex}
+.yap-ext-dialog{background:var(--t-surface,#fff);color:var(--t-text,#0f172a);border:1px solid var(--t-border,#e2e8f0);border-radius:14px;max-width:460px;width:100%;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.28);text-align:left}
+.yap-ext-title{font-size:1.05rem;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.yap-ext-desc{font-size:.88rem;color:var(--t-muted,#64748b);margin:0 0 12px;line-height:1.6}
+.yap-ext-url{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8rem;background:var(--t-surface-alt,#f8fafc);border:1px solid var(--t-border,#e2e8f0);border-radius:8px;padding:8px 10px;word-break:break-all;margin:0 0 18px;color:var(--t-text,#0f172a)}
+.yap-ext-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.yap-ext-btn{padding:8px 16px;border-radius:8px;font-size:.86rem;font-weight:700;cursor:pointer;border:1px solid var(--t-border,#cbd5e1);background:transparent;color:var(--t-text,#0f172a)}
+.yap-ext-btn-primary{background:var(--t-primary,#0f766e);color:#fff;border-color:var(--t-primary,#0f766e)}
+.yap-ext-btn-primary:hover{opacity:.92}
+</style>
+<div id="yap-ext-modal" class="yap-ext-backdrop" role="dialog" aria-modal="true" aria-labelledby="yap-ext-title">
+    <div class="yap-ext-dialog">
+        <h3 id="yap-ext-title" class="yap-ext-title">⚠️ {{ $extT['title'] }}</h3>
+        <p class="yap-ext-desc">{{ $extT['desc'] }}</p>
+        <div id="yap-ext-url" class="yap-ext-url"></div>
+        <div class="yap-ext-actions">
+            <button type="button" id="yap-ext-cancel" class="yap-ext-btn">{{ $extT['cancel'] }}</button>
+            <button type="button" id="yap-ext-proceed" class="yap-ext-btn yap-ext-btn-primary">{{ $extT['open'] }}</button>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    const confirmEnabled = {{ $extLinkConfirm ? 'true' : 'false' }};
+    const isExternalLink = (a) => {
+        const raw = a.getAttribute('href');
+        if (!raw || raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('javascript:')) return false;
+        try {
+            const u = new URL(raw, window.location.href);
+            return (u.protocol === 'http:' || u.protocol === 'https:') && u.hostname !== window.location.hostname;
+        } catch (_) {
+            return false;
+        }
+    };
+
+    // Always ensure external links open in a new tab safely across the entire site & articles
+    document.querySelectorAll('a[href]').forEach((a) => {
+        if (isExternalLink(a)) {
+            a.setAttribute('target', '_blank');
+            a.setAttribute('rel', 'noopener noreferrer');
+        }
+    });
+
+    if (!confirmEnabled) return;
+
+    const modal = document.getElementById('yap-ext-modal');
+    const urlBox = document.getElementById('yap-ext-url');
+    const btnCancel = document.getElementById('yap-ext-cancel');
+    const btnProceed = document.getElementById('yap-ext-proceed');
+    let pendingUrl = '';
+
+    const closeModal = () => {
+        modal.classList.remove('is-open');
+        pendingUrl = '';
+    };
+
+    document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest('a[href]');
+        if (!a || a.hasAttribute('data-yap-no-confirm')) return;
+        if (!isExternalLink(a)) return;
+        e.preventDefault();
+        pendingUrl = a.href;
+        urlBox.textContent = pendingUrl;
+        modal.classList.add('is-open');
+        btnProceed.focus();
+    });
+
+    btnCancel.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+    btnProceed.addEventListener('click', () => {
+        if (pendingUrl) window.open(pendingUrl, '_blank', 'noopener,noreferrer');
+        closeModal();
+    });
+})();
+</script>
 </body>
 </html>
