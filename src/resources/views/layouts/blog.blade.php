@@ -1399,9 +1399,10 @@ if (document.querySelector('model-viewer')) {
         }
     };
 
-    // Always ensure external links open in a new tab safely across the entire site & articles
+    // Always ensure external links and standalone API docs open in a new tab safely
     document.querySelectorAll('a[href]').forEach((a) => {
-        if (isExternalLink(a)) {
+        const raw = a.getAttribute('href') || '';
+        if (isExternalLink(a) || raw === '/api/docs' || raw.endsWith('/api/docs')) {
             a.setAttribute('target', '_blank');
             a.setAttribute('rel', 'noopener noreferrer');
         }
