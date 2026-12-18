@@ -65,7 +65,7 @@ $du = $dlUiAll[$currentLang ?? 'ja'] ?? $dlUiAll['en'];
                                 <strong>File:</strong> {{ $dl->original_name }}<br>
                                 <strong>SHA-256:</strong> {{ $dl->sha256 }}
                             </div>
-                            <a href="{{ route('blog.downloads.file', $dl->slug) }}" class="btn-cta" style="white-space:nowrap;">
+                            <a href="{{ route('blog.downloads.file', $dl->slug) }}{{ !empty($currentLang) && $currentLang !== 'ja' ? '?lang=' . urlencode($currentLang) : '' }}" class="btn-cta" style="white-space:nowrap;">
                                 {{ $du['dl_btn'] }} ({{ $dl->formattedSize() }})
                             </a>
                         </div>

@@ -62,8 +62,12 @@ class DiscordNotifier
         return self::postPayload($webhookUrl, $payload);
     }
 
-    public static function notifyDownload(Download $download, ?string $ipAddress = null): bool
-    {
+    public static function notifyDownload(
+        Download $download,
+        ?string $ipAddress = null,
+        ?string $siteLang = null,
+        ?string $countryCode = null
+    ): bool {
         $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
         if (!self::isValidWebhookUrl($webhookUrl)) {
             return false;
@@ -80,6 +84,13 @@ class DiscordNotifier
         ];
         if (!empty($download->category)) {
             $fields[] = ['name' => '種別', 'value' => (string) $download->category, 'inline' => true];
+        }
+        if ($siteLang) {
+            $fields[] = ['name' => 'サイト言語', 'value' => self::formatLangLabel($siteLang), 'inline' => true];
+        }
+        $countryLabel = self::resolveCountryLabel($ipAddress, $countryCode);
+        if ($countryLabel !== null) {
+            $fields[] = ['name' => '国 / 地域', 'value' => $countryLabel, 'inline' => true];
         }
         if ($ipAddress) {
             $fields[] = ['name' => 'アクセス元 IP', 'value' => $ipAddress, 'inline' => true];
@@ -99,6 +110,94 @@ class DiscordNotifier
         ];
 
         return self::postPayload($webhookUrl, $payload);
+    }
+
+    private static function formatLangLabel(string $lang): string
+    {
+        $map = [
+            'ja' => '🇯🇵 日本語 (ja)',
+            'en' => '🇺🇸 英語 (en)',
+            'zh' => '🇨🇳 中国語・簡体 (zh)',
+            'zh-tw' => '🇹🇼 中国語・繁体 (zh-tw)',
+            'ko' => '🇰🇷 韓国語 (ko)',
+            'es' => '🇪🇸 スペイン語 (es)',
+            'fr' => '🇫🇷 フランス語 (fr)',
+            'de' => '🇩🇪 ドイツ語 (de)',
+            'pt' => '🇧🇷 ポルトガル語 (pt)',
+            'it' => '🇮🇹 イタリア語 (it)',
+            'ru' => '🇷🇺 ロシア語 (ru)',
+        ];
+
+        $key = strtolower(trim($lang));
+        return $map[$key] ?? strtoupper($key);
+    }
+
+    private static function isoToFlag(string $cc): string
+    {
+        $cc = strtoupper(trim($cc));
+        if (!preg_match('/^[A-Z]{2}$/', $cc)) {
+            return '🌐';
+        }
+        $first = 0x1F1E6 + (ord($cc[0]) - ord('A'));
+        $second = 0x1F1E6 + (ord($cc[1]) - ord('A'));
+        return mb_chr($first, 'UTF-8') . mb_chr($second, 'UTF-8');
+    }
+
+    private static function countryNameJa(string $cc): ?string
+    {
+        $names = [
+            'JP' => '日本', 'US' => 'アメリカ', 'GB' => 'イギリス', 'CA' => 'カナダ',
+            'AU' => 'オーストラリア', 'NZ' => 'ニュージーランド', 'DE' => 'ドイツ',
+            'FR' => 'フランス', 'ES' => 'スペイン', 'IT' => 'イタリア', 'NL' => 'オランダ',
+            'SE' => 'スウェーデン', 'CH' => 'スイス', 'PL' => 'ポーランド', 'RU' => 'ロシア',
+            'UA' => 'ウクライナ', 'BR' => 'ブラジル', 'MX' => 'メキシコ', 'AR' => 'アルゼンチン',
+            'CN' => '中国', 'TW' => '台湾', 'HK' => '香港', 'KR' => '韓国',
+            'SG' => 'シンガポール', 'TH' => 'タイ', 'VN' => 'ベトナム', 'ID' => 'インドネシア',
+            'PH' => 'フィリピン', 'MY' => 'マレーシア', 'IN' => 'インド',
+        ];
+        return $names[strtoupper($cc)] ?? null;
+    }
+
+    private static function resolveCountryLabel(?string $ipAddress, ?string $headerCountryCode = null): ?string
+    {
+        $cc = strtoupper(trim((string) $headerCountryCode));
+        if (preg_match('/^[A-Z]{2}$/', $cc) && !in_array($cc, ['XX', 'T1'], true)) {
+            $name = self::countryNameJa($cc);
+            return self::isoToFlag($cc) . ' ' . ($name ? "{$name} ({$cc})" : $cc);
+        }
+
+        $ip = trim((string) $ipAddress);
+        if ($ip === '' || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return null;
+        }
+
+        $cacheKey = 'yap.geoip.' . md5($ip);
+        try {
+            $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+            if (is_string($cached)) {
+                return $cached !== '' ? $cached : null;
+            }
+
+            $res = Http::timeout(2)->acceptJson()->get("http://ip-api.com/json/{$ip}", [
+                'fields' => 'status,country,countryCode',
+                'lang' => 'ja',
+            ]);
+            if ($res->successful()) {
+                $data = $res->json();
+                if (($data['status'] ?? '') === 'success' && !empty($data['countryCode'])) {
+                    $code = strtoupper((string) $data['countryCode']);
+                    $country = (string) ($data['country'] ?? self::countryNameJa($code) ?? $code);
+                    $label = self::isoToFlag($code) . " {$country} ({$code})";
+                    \Illuminate\Support\Facades\Cache::put($cacheKey, $label, now()->addHours(24));
+                    return $label;
+                }
+            }
+            \Illuminate\Support\Facades\Cache::put($cacheKey, '', now()->addHours(2));
+        } catch (\Throwable $e) {
+            // Never fail notification if GeoIP lookup times out
+        }
+
+        return null;
     }
 
     public static function notifyApiPost(Post $post, string $actionLabel, string $tokenName): bool
@@ -169,11 +268,27 @@ class DiscordNotifier
         ]);
     }
 
-    public static function notifyDownloadLead(DownloadLead $lead, Download $dl): bool
-    {
+    public static function notifyDownloadLead(
+        DownloadLead $lead,
+        Download $dl,
+        ?string $siteLang = null,
+        ?string $countryCode = null
+    ): bool {
         $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
         if (!self::isValidWebhookUrl($webhookUrl)) return false;
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
+
+        $fields = [
+            ['name' => '会社名 / お名前', 'value' => trim(($lead->company ? $lead->company . ' / ' : '') . $lead->name), 'inline' => true],
+            ['name' => 'メールアドレス', 'value' => $lead->email, 'inline' => true],
+        ];
+        if ($siteLang) {
+            $fields[] = ['name' => 'サイト言語', 'value' => self::formatLangLabel($siteLang), 'inline' => true];
+        }
+        $countryLabel = self::resolveCountryLabel($lead->ip_address, $countryCode);
+        if ($countryLabel !== null) {
+            $fields[] = ['name' => '国 / 地域', 'value' => $countryLabel, 'inline' => true];
+        }
 
         return self::postPayload($webhookUrl, [
             'username' => $siteTitle,
@@ -182,10 +297,7 @@ class DiscordNotifier
                 'title' => $dl->title,
                 'url' => route('admin.inquiries.index'),
                 'color' => 0x10B981,
-                'fields' => [
-                    ['name' => '会社名 / お名前', 'value' => trim(($lead->company ? $lead->company . ' / ' : '') . $lead->name), 'inline' => true],
-                    ['name' => 'メールアドレス', 'value' => $lead->email, 'inline' => true],
-                ],
+                'fields' => $fields,
                 'timestamp' => now()->toIso8601String(),
                 'footer' => ['text' => 'YetAnotherPress Lead Capture'],
             ]],

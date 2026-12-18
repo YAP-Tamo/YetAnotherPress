@@ -25,6 +25,35 @@ use Illuminate\Support\Facades\Storage;
 
 class BlogController extends Controller
 {
+    private function resolveDownloadLang(Request $request): string
+    {
+        $candidates = [
+            (string) $request->route('lang'),
+            (string) $request->query('lang'),
+        ];
+        $referer = (string) $request->headers->get('referer', '');
+        if ($referer !== '') {
+            $path = (string) parse_url($referer, PHP_URL_PATH);
+            if (preg_match('#^/(en|zh-tw|zh|ko|es|fr|de|pt|it|ru)(/|$)#i', $path, $m)) {
+                $candidates[] = strtolower($m[1]);
+            }
+            $query = (string) parse_url($referer, PHP_URL_QUERY);
+            if ($query !== '') {
+                parse_str($query, $q);
+                if (!empty($q['lang'])) {
+                    $candidates[] = strtolower((string) $q['lang']);
+                }
+            }
+        }
+        foreach ($candidates as $c) {
+            $c = strtolower(trim($c));
+            if ($c !== '' && TranslationService::isSupported($c)) {
+                return $c;
+            }
+        }
+        return TranslationService::defaultLang();
+    }
+
     private function resolveLang(Request $request): string
     {
         $lang = (string) ($request->route('lang') ?: TranslationService::defaultLang());
@@ -313,7 +342,9 @@ class BlogController extends Controller
         ]);
 
         $dl->increment('download_count');
-        app()->terminating(fn () => DiscordNotifier::notifyDownloadLead($lead, $dl));
+        $dlLang = $this->resolveDownloadLang($request);
+        $cfCountry = $request->header('CF-IPCountry');
+        app()->terminating(fn () => DiscordNotifier::notifyDownloadLead($lead, $dl, $dlLang, $cfCountry));
 
         if (!Storage::disk('local')->exists($dl->disk_path)) {
             abort(404, 'ファイルが見つかりません。');
@@ -609,9 +640,11 @@ class BlogController extends Controller
         $dl->increment('download_count');
         $dl->refresh();
         $ip = $request->ip();
+        $dlLang = $this->resolveDownloadLang($request);
+        $cfCountry = $request->header('CF-IPCountry');
 
-        app()->terminating(function () use ($dl, $ip) {
-            DiscordNotifier::notifyDownload($dl, $ip);
+        app()->terminating(function () use ($dl, $ip, $dlLang, $cfCountry) {
+            DiscordNotifier::notifyDownload($dl, $ip, $dlLang, $cfCountry);
         });
 
         return Storage::disk('local')->download($dl->disk_path, $dl->original_name, [
