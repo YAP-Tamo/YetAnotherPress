@@ -96,7 +96,7 @@
                     <select name="yap_promo_style" class="input">
                         <option value="emerald" @selected(($yapPromo['style'] ?? 'emerald') === 'emerald')>{{ __('公式エメラルド（ダークグリーン）') }}</option>
                         <option value="light" @selected(($yapPromo['style'] ?? '') === 'light')>{{ __('クリーンホワイト（ライト）') }}</option>
-                        <option value="cyber" @selected(($yapPromo['style'] ?? '') === 'cyber')>{{ __('レトロCRT（サイバーグリーン）') }}</option>
+                        <option value="cyber" @selected(($yapPromo['style'] ?? '') === 'cyber')>{{ __('サイバーグリーン（ダーク）') }}</option>
                         <option value="minimal" @selected(($yapPromo['style'] ?? '') === 'minimal')>{{ __('ミニマル（サイトテーマ色に自動連動）') }}</option>
                     </select>
                 </div>

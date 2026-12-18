@@ -50,7 +50,7 @@
     <form action="{{ route('admin.shop.products.store') }}" method="post">
         @csrf
         <div class="grid-4">
-            <div class="field"><label>{{ __('商品名 *') }}</label><input type="text" name="name" class="input" required placeholder="{{ __('例: PC-6001 拡張基板キット') }}"></div>
+            <div class="field"><label>{{ __('商品名 *') }}</label><input type="text" name="name" class="input" required placeholder="{{ __('例: オリジナルハンドドリップコーヒー豆 200g') }}"></div>
             <div class="field">
                 <label>{{ __('種別') }}</label>
                 <select name="type">

@@ -15,7 +15,7 @@
         <div class="grid-3">
             <div class="field" style="margin:0;">
                 <label>{{ __('タイトル（ソフト名・ゲーム名）*') }}</label>
-                <input type="text" name="title" class="input" required placeholder="{{ __('例: TAMO-3 Star Defender (PC-98/Win)') }}">
+                <input type="text" name="title" class="input" required placeholder="{{ __('例: サービス紹介パンフレット (PDF)') }}">
             </div>
             <div class="field" style="margin:0;">
                 <label>{{ __('バージョン') }}</label>
@@ -26,7 +26,7 @@
                 <select name="category">
                     <option value="Game">{{ __('Game（自作ゲーム）') }}</option>
                     <option value="Tool">{{ __('Tool（ユーティリティ）') }}</option>
-                    <option value="Disk/ROM">{{ __('Disk/ROM（レトロPCイメージ）') }}</option>
+                    <option value="Archive">{{ __('アーカイブ / パッケージ') }}</option>
                     <option value="Document">{{ __('Document（PDF・資料）') }}</option>
                 </select>
             </div>

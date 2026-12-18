@@ -340,7 +340,7 @@ Translate all Japanese text values inside the following JSON into natural, fluen
 
 CRITICAL RULES:
 - Preserve the EXACT JSON structure and ALL object keys (including URL keys in "menu", slug keys in "categories" and "downloads").
-- Keep proper nouns and hardware model names accurate: "TAMO-3", "PC-6001", "PC-8000", "YetAnotherPress", "Sendai".
+- Keep brand names, product names, and technical terms accurate (e.g., "YetAnotherPress").
 - Keep menu labels and category names concise so they fit cleanly in a website navigation bar.
 - Return ONLY strict valid JSON (no markdown code fences or commentary).
 

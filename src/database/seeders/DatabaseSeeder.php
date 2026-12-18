@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminEmail = env('INITIAL_ADMIN_EMAIL', 'admin@retropc.nl-tech-works.net');
+        $adminEmail = env('INITIAL_ADMIN_EMAIL', 'admin@example.com');
         $adminPass = env('INITIAL_ADMIN_PASSWORD', 'YAP-ChangeMe-2026!');
 
         $admin = User::firstOrCreate(
@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
                 'name' => config('app.locale', 'ja') === 'ja' ? 'YetAnotherPress 管理者' : 'YetAnotherPress Admin',
                 'password' => Hash::make($adminPass),
                 'role' => 'admin',
-                'bio' => 'PC-98 / X68000 / FM TOWNS などの実機保守と、安全な個人ブログ基盤の開発を行っています。',
+                'bio' => 'YetAnotherPress を利用して情報発信・サイト運営を行っています。',
                 'is_active' => true,
             ]
         );
@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
         // Site settings
         $defaults = [
             'site_title' => 'YetAnotherPress',
-            'site_tagline' => 'レトロPC実機修復・低レイヤー技術アーカイブ',
+            'site_tagline' => 'AIと多言語対応を備えた次世代Webサイト基盤',
             'security_mode' => 'normal',
             'comments_enabled' => '1',
             'comments_auto_approve' => '0',
@@ -49,7 +49,7 @@ class DatabaseSeeder extends Seeder
         // Default theme config
         if (ThemeConfig::count() === 0) {
             ThemeConfig::create([
-                'name' => 'Retro CRT (初期テーマ)',
+                'name' => 'Emerald Dark (初期テーマ)',
                 'is_active' => true,
                 'config_json' => ThemeConfig::defaultConfig(),
                 'created_by' => $admin->id,
@@ -75,21 +75,21 @@ class DatabaseSeeder extends Seeder
         }
 
         // Categories
-        $catRetro = Category::firstOrCreate(['slug' => 'retro-pc'], ['name' => 'レトロPC', 'description' => '1980〜90年代の国産・海外レトロPC実機と記録', 'sort_order' => 1]);
-        $catRepair = Category::firstOrCreate(['slug' => 'hardware-repair'], ['name' => 'ハードウェア修復', 'description' => 'コンデンサ交換・電源保守・FDD整備', 'sort_order' => 2]);
-        $catDev = Category::firstOrCreate(['slug' => 'dev-notes'], ['name' => '開発・技術メモ', 'description' => 'ブログ基盤やセキュリティ設計のメモ', 'sort_order' => 3]);
+        $catNews = Category::firstOrCreate(['slug' => 'news'], ['name' => 'お知らせ', 'description' => '最新のお知らせやリリース情報', 'sort_order' => 1]);
+        $catGuide = Category::firstOrCreate(['slug' => 'guides'], ['name' => 'ガイド・活用法', 'description' => 'サイト運営やAI活用のノウハウ', 'sort_order' => 2]);
+        $catDev = Category::firstOrCreate(['slug' => 'dev-notes'], ['name' => '開発・技術メモ', 'description' => 'システム構成やセキュリティ設計のメモ', 'sort_order' => 3]);
 
         // Tags
-        $tag98 = Tag::firstOrCreate(['slug' => 'pc-98'], ['name' => 'PC-98']);
-        $tagX68 = Tag::firstOrCreate(['slug' => 'x68000'], ['name' => 'X68000']);
+        $tagStart = Tag::firstOrCreate(['slug' => 'getting-started'], ['name' => 'はじめに']);
+        $tagAi = Tag::firstOrCreate(['slug' => 'ai'], ['name' => 'AI活用']);
         $tagSec = Tag::firstOrCreate(['slug' => 'security'], ['name' => 'セキュリティ']);
         $tagDesign = Tag::firstOrCreate(['slug' => 'design'], ['name' => 'デザイン']);
 
         if (Post::count() === 0) {
             $md1 = <<<'MD'
-## WordPress からの脱却と YetAnotherPress の設計思想
+## YetAnotherPress へようこそ — セキュリティ即応×ノーコードデザイン
 
-`retropc.nl-tech-works.net` の新しいブログ基盤として、**セキュリティ即応性** と **ノーコードのデザイン自由度** を両立した専用 CMS（**YetAnotherPress**）を構築しました。
+新しいWebサイト基盤として、**セキュリティ即応性** と **ノーコードのデザイン自由度** を両立した専用 CMS（**YetAnotherPress**）が稼働しました。
 
 ### 主な特徴
 
@@ -106,11 +106,11 @@ class DatabaseSeeder extends Seeder
 MD;
             $p1 = Post::create([
                 'user_id' => $admin->id,
-                'category_id' => $catDev->id,
+                'category_id' => $catNews->id,
                 'type' => 'post',
-                'title' => '新ブログ基盤「YetAnotherPress」を稼働しました — セキュリティ即応×ノーコードデザイン',
-                'slug' => 'welcome-to-YetAnotherPress',
-                'excerpt' => 'WordPress の弱点である脆弱性対応スピードとテーマ構築の難しさを解消する、Laravel + MariaDB 製の新しいブログエンジンを構築しました。',
+                'title' => 'YetAnotherPress を稼働しました — セキュリティ即応×ノーコードデザイン',
+                'slug' => 'welcome-to-yetanotherpress',
+                'excerpt' => 'プラグイン依存のリスクをなくし、AI執筆・多言語翻訳・高度なセキュリティを1コアに統合した次世代CMSです。',
                 'content_md' => $md1,
                 'content_html' => SafeMarkdown::toHtml($md1),
                 'status' => 'published',
@@ -118,63 +118,55 @@ MD;
                 'is_pinned' => true,
                 'allow_comments' => true,
             ]);
-            $p1->tags()->sync([$tagSec->id, $tagDesign->id]);
+            $p1->tags()->sync([$tagStart->id, $tagSec->id, $tagDesign->id]);
 
             $md2 = <<<'MD'
-## PC-9821 シリーズの電源ユニット・電解コンデンサ交換メモ
+## Visual Theme Studio でデザインをカスタマイズする
 
-長期間保管されていた PC-9821 を通電する前に、まずは電源ユニットとマザーボード上の四級塩コンデンサの状態を目視確認することが鉄則です。
+管理画面の **「Visual Theme Studio」** を開くと、CSS や PHP を一切書かずにサイトの雰囲気を自在に変更できます。
 
-### 事前チェック項目
+### まず試したい 3 つのステップ
 
-- 基板上の液漏れ・パターン腐食の有無
-- 一次側・二次側電解コンデンサの膨らみ
-- 二次電池（Ni-Cd / VARTA）の取り外しと代替化
-
-```text
-+5V  : 5.02V (OK)
-+12V : 12.08V (OK)
--12V : -11.95V (OK)
-```
-
-電圧が安定したことを確認してから、FDD・HDD・サウンドボードの順に組み戻していきます。
+- **配色プリセットの選択**：ダーク・ライト・ビジネス向けなど好みのベースを選択
+- **レイアウト切り替え**：2カラム／3カラム／マガジン型／コーポレートLPモードをワンクリック切替
+- **履歴ロールバック**：気に入らなければワンクリックで以前のデザインへ安全に戻せます
 MD;
             $p2 = Post::create([
                 'user_id' => $admin->id,
-                'category_id' => $catRepair->id,
+                'category_id' => $catGuide->id,
                 'type' => 'post',
-                'title' => 'PC-9821 実機復活に向けた電源チェックとコンデンサ保守のチェックリスト',
-                'slug' => 'pc9821-power-and-capacitor-checklist',
-                'excerpt' => '実機通電前に必ず確認しておきたい電源電圧測定、液漏れチェック、二次電池の取り外し手順をまとめました。',
+                'title' => 'ノーコードでサイトデザインを整える Visual Theme Studio 活用ガイド',
+                'slug' => 'visual-theme-studio-guide',
+                'excerpt' => '管理画面のライブプレビューを見ながら、配色・フォント・レイアウトを直感的に調整する手順をご紹介します。',
                 'content_md' => $md2,
                 'content_html' => SafeMarkdown::toHtml($md2),
                 'status' => 'published',
                 'published_at' => now()->subDay(),
                 'allow_comments' => true,
             ]);
-            $p2->tags()->sync([$tag98->id]);
+            $p2->tags()->sync([$tagDesign->id]);
 
             $md3 = <<<'MD'
-## X68000 のマンハッタンシェイプと FM 音源の魅力
+## AI執筆支援と11か国語自動翻訳の使い方
 
-1987 年に登場した SHARP X68000 は、MC68000 CPU と強力なスプライト機能、YM2151 (OPM) + ADPCM 音源を備えた唯一無二のパーソナルワークステーションでした。
+管理画面で Gemini API キーを登録すると、記事の下書き生成・校正・アイキャッチ画像生成・最大11か国語への自動翻訳までブラウザだけで完結できます。
 
-今後このブログでは、実機のメンテナンス記録やソフト・周辺機器の検証記事を少しずつアーカイブしていく予定です。
+海外のお客様やインバウンド向けの情報発信にも、ぜひご活用ください。
 MD;
             $p3 = Post::create([
                 'user_id' => $admin->id,
-                'category_id' => $catRetro->id,
+                'category_id' => $catDev->id,
                 'type' => 'post',
-                'title' => 'X68000 と国産 16bit レトロPCの記憶をアーカイブする',
-                'slug' => 'x68000-archive-start',
-                'excerpt' => 'X68000 や PC-98 など往年の名機たちの記録を、長く安全に残していくためのアーカイブ計画。',
+                'title' => 'AI執筆アシストと多言語自動翻訳でグローバル発信を始める',
+                'slug' => 'ai-writing-and-multilingual-guide',
+                'excerpt' => 'Gemini AIを活用した記事作成から、世界11か国語への自動翻訳・SEO対応までの流れを解説します。',
                 'content_md' => $md3,
                 'content_html' => SafeMarkdown::toHtml($md3),
                 'status' => 'published',
                 'published_at' => now()->subDays(2),
                 'allow_comments' => true,
             ]);
-            $p3->tags()->sync([$tagX68->id]);
+            $p3->tags()->sync([$tagAi->id]);
 
             // Static Page: About
             $aboutMd = <<<'MD'

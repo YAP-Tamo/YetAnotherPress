@@ -21,7 +21,7 @@ class ThemeStudioController extends Controller
         $fonts = [
             'system-sans' => __('モダンゴシック（標準）'),
             'editorial-serif' => __('明朝体（新聞・雑誌風）'),
-            'retro-mono' => __('等幅フォント（レトロPC / 技術系）'),
+            'retro-mono' => __('等幅フォント（技術・コード系）'),
             'rounded-sans' => __('丸ゴシック（親しみやすい）'),
         ];
 

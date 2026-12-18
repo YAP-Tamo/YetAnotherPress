@@ -36,7 +36,7 @@
         </div>
         <div class="field" style="margin:0;">
             <label>{{ __('透かしテキスト（英数字推奨）') }}</label>
-            <input type="text" name="media_watermark_text" maxlength="80" class="input" value="{{ $imageSettings['watermark_text'] }}" placeholder="© RetroPC Lab TAMO-3">
+            <input type="text" name="media_watermark_text" maxlength="80" class="input" value="{{ $imageSettings['watermark_text'] }}" placeholder="© YetAnotherPress">
         </div>
         <div class="field" style="margin:0;">
             <label>{{ __('透かしの位置') }}</label>

@@ -112,7 +112,7 @@
 
         <div class="field">
             <label>{{ __('運営者からのひとこと・アピールポイント（任意）') }}</label>
-            <textarea name="owner_note" id="sc-owner-note" rows="2" class="input" placeholder="{{ __('例: レトロPCの実機検証とエミュレータ解説を毎日Geminiの自律投稿で更新しています。') }}">{{ old('owner_note', $state['owner_note']) }}</textarea>
+            <textarea name="owner_note" id="sc-owner-note" rows="2" class="input" placeholder="{{ __('例: 企業サイトと多言語オウンドメディアをGemini AIの執筆支援で運営しています。') }}">{{ old('owner_note', $state['owner_note']) }}</textarea>
         </div>
 
         <div style="padding:12px 14px;border-radius:10px;background:var(--a-bg);border:1px solid var(--a-border);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">

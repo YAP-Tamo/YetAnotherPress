@@ -22,7 +22,7 @@ class ImagePipeline
             'max_width' => max(0, min(4096, (int) SiteSetting::getValue('media_max_width', '1600'))),
             'quality' => max(50, min(98, (int) SiteSetting::getValue('media_quality', '85'))),
             'watermark_enabled' => SiteSetting::getValue('media_watermark_enabled', '1') === '1',
-            'watermark_text' => (string) SiteSetting::getValue('media_watermark_text', '© RetroPC Lab TAMO-3'),
+            'watermark_text' => (string) SiteSetting::getValue('media_watermark_text', '© YetAnotherPress'),
             'watermark_position' => (string) SiteSetting::getValue('media_watermark_position', 'bottom-right'),
         ];
     }
@@ -273,7 +273,7 @@ class ImagePipeline
         // Built-in GD bitmap font fallback (ASCII-safe; converts © to (C))
         $asciiText = str_replace('©', '(C)', $text);
         $asciiText = preg_replace('/[^\x20-\x7E]/', '', $asciiText);
-        $asciiText = trim($asciiText) !== '' ? trim($asciiText) : '(C) RetroPC Lab TAMO-3';
+        $asciiText = trim($asciiText) !== '' ? trim($asciiText) : '(C) YetAnotherPress';
 
         $font = 4; // built-in crisp font
         $charW = imagefontwidth($font);

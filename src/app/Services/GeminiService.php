@@ -386,7 +386,7 @@ PROMPT;
 
 必ず以下の厳密な JSON 形式のみで返答してください（前置き・コードフェンス不要）：
 {
-  "theme_name": "このデザインの短い日本語名（例：秋のパピコン・オレンジテーマ）",
+  "theme_name": "このデザインの短い日本語名（例：秋のウォーム・オレンジテーマ）",
   "summary": "変更ポイントのわかりやすい説明（2〜3文）",
   "colors": {
     "bg": "#ffffff",
@@ -462,14 +462,14 @@ PROMPT;
         }
 
         $styleHint = match ($style) {
-            'pixel-art' => 'Vibrant 1980s Japanese 8-bit/16-bit pixel art style, crisp pixels, cheerful bright PC-6001 green accents.',
-            'photo' => 'Clean bright editorial studio photography, natural lighting, sharp focus, modern tech blog aesthetic.',
-            'diagram' => 'Clean flat vector infographic / technical illustration on a light mint-white background, crisp shapes, easy to read.',
-            default => 'Vibrant 1980s Japanese hobby computer magazine illustration style, bright cheerful PC-6001 mint green and warm retro pop accents, clean detailed artwork.',
+            'pixel-art' => 'Clean crisp isometric pixel art illustration style, modern vibrant color palette, balanced composition.',
+            'photo' => 'Clean bright editorial studio photography, natural lighting, sharp focus, modern business & tech blog aesthetic.',
+            'diagram' => 'Clean flat vector infographic / technical illustration on a light neutral background, crisp shapes, easy to read.',
+            default => 'Clean modern editorial digital illustration style, warm balanced lighting, high-craft magazine artwork.',
         };
 
         $ratio = in_array($aspectRatio, ['16:9', '4:3', '1:1', '3:4'], true) ? $aspectRatio : '16:9';
-        $fullPrompt = trim($prompt) . "\n\nVisual style guide: {$styleHint}\nAspect ratio: {$ratio}. High quality, clean composition suitable for a retro PC blog.";
+        $fullPrompt = trim($prompt) . "\n\nVisual style guide: {$styleHint}\nAspect ratio: {$ratio}. High quality, clean composition suitable for a modern web article.";
 
         $model = self::imageModel();
         $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";

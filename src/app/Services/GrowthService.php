@@ -78,8 +78,8 @@ class GrowthService
 必ず以下の厳密な JSON 形式のみで出力してください（コードフェンス不要）：
 {
   "x_ja": "日本語 X（旧Twitter）用の魅力的な告知文（110文字以内・ハッシュタグ3つ程度、URLは後付けするので含めない）",
-  "x_en": "English X / Bluesky promo post for global retro-computing fans (under 200 chars, 3 hashtags like #RetroComputing #PC6001, no URL)",
-  "reddit_title": "Catchy English title for Reddit r/retrobattlestations or r/vintagecomputing / Hacker News (under 110 chars)"
+  "x_en": "English X / Bluesky promo post for global readers (under 200 chars, 3 relevant hashtags, no URL)",
+  "reddit_title": "Catchy English title for Reddit / Hacker News / LinkedIn (under 110 chars)"
 }
 
 【記事タイトル】
@@ -164,8 +164,7 @@ PROMPT;
             "- Website: " . url('/'),
             "- English Edition: " . url('/en'),
             "- Supported Languages: " . implode(', ', array_keys(TranslationService::LANGUAGES)),
-            "- Theme: Retro 1980s Japanese Home Computers (NEC PC-6001 'Papicom', PC-8000 series), Emulators, Generative AI × RetroPC experiments, and original retro software/tools.",
-            "- Author: TAMO-3 (Sendai, Northern Japan)",
+            "- Platform: YetAnotherPress (AI-Native, Plugin-Free Multilingual CMS)",
             "- Sitemap: " . url('/sitemap.xml'),
             "- RSS Feed: " . url('/feed.xml'),
             "",

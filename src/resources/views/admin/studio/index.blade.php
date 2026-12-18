@@ -517,11 +517,11 @@
 
             <div class="field">
                 <label>{{ __('デザインの要望を入力（配色・フォント・雰囲気）') }}</label>
-                <textarea id="studio-ai-instruction" rows="3" placeholder="{{ __('例: PC-6001の明るい緑を活かしつつ、秋っぽい温かみのあるオレンジアクセントのブログにして') }}"></textarea>
+                <textarea id="studio-ai-instruction" rows="3" placeholder="{{ __('例: 清潔感のあるエメラルドグリーンを基調に、温かみのあるオレンジアクセントのデザインにして') }}"></textarea>
                 <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">
-                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('PC-6001の明るいライトグリーンを基調に、春の桜ピンクを少しアクセントにした爽やかなブログ')">{{ __('春パピコン') }}</button>
-                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('80年代ホビーパソコン雑誌のように明るくポップで読みやすい、見出し大きめのマガジン風レイアウト')">{{ __('80年代雑誌風') }}</button>
-                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('PC-8001風のシャープな等幅見出しと清潔な白カード、ミントグリーンの技術ブログ風')">{{ __('技術ブログ風') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('爽やかなエメラルドグリーンを基調に、春の桜ピンクを少しアクセントにした清潔感のあるサイト')">{{ __('春の爽やか系') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('明るくモダンで読みやすい、見出し大きめのエディトリアル・マガジン風レイアウト')">{{ __('マガジン風') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:3px 7px;" onclick="setStudioPrompt('シャープな等幅見出しと清潔な白カード、ミントグリーンのモダン技術ブログ風')">{{ __('技術ブログ風') }}</button>
                 </div>
             </div>
 
@@ -538,7 +538,7 @@
                 </div>
                 <div class="field">
                     <label>{{ __('現在のヘッダーバナー URL（直接指定も可）') }}</label>
-                    <input type="text" id="studio-banner-url" class="input" style="font-size:0.8rem;" data-path="header_banner_url" value="{{ $activeConfig['header_banner_url'] ?? '' }}" placeholder="/images/tamo3-header-banner.jpg">
+                    <input type="text" id="studio-banner-url" class="input" style="font-size:0.8rem;" data-path="header_banner_url" value="{{ $activeConfig['header_banner_url'] ?? '' }}" placeholder="/images/header-banner.jpg">
                 </div>
                 <div class="field">
                     <label>{{ __('新しいバナーのイメージ（プロンプト）') }}</label>
@@ -546,7 +546,7 @@
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
                     <select id="studio-nb-style" style="width:auto;flex:1;padding:5px 8px;font-size:0.78rem;">
-                        <option value="retro-illustration">{{ __('80年代レトロイラスト') }}</option>
+                        <option value="retro-illustration">{{ __('エディトリアルイラスト') }}</option>
                         <option value="pixel-art">{{ __('ピクセルアート') }}</option>
                         <option value="diagram">{{ __('フラットデザイン') }}</option>
                     </select>
@@ -567,7 +567,7 @@
         <form action="{{ route('admin.studio.publish') }}" method="post" id="publish-form" style="padding:14px 16px;border-top:1px solid var(--a-border);background:var(--a-panel-2);display:grid;gap:8px;">
             @csrf
             <input type="hidden" name="config_json" id="config_json_input">
-            <input type="text" id="theme_name_input" name="theme_name" class="input" placeholder="{{ __('バージョン名（例: 春のパピコンテーマ）') }}" style="font-size:0.84rem;padding:7px 10px;">
+            <input type="text" id="theme_name_input" name="theme_name" class="input" placeholder="{{ __('バージョン名（例: 春のフレッシュテーマ）') }}" style="font-size:0.84rem;padding:7px 10px;">
             <button type="submit" class="btn btn-primary" style="width:100%;">{{ __('このデザインをサイトに公開する') }}</button>
         </form>
     </div>

@@ -117,7 +117,7 @@ class MovableTypeImporter
         if (trim($raw) === '') {
             return [];
         }
-        // Handle quoted tags like "PC-6001",retro-pc or comma-separated
+        // Handle quoted tags like "Laravel",cms or comma-separated
         preg_match_all('/"([^"]+)"|([^,]+)/', $raw, $matches);
         $tags = [];
         foreach ($matches[0] as $i => $_) {

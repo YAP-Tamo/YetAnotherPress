@@ -17,7 +17,7 @@ class CorporateService
             'ga4_measurement_id' => trim((string) SiteSetting::getValue('ga4_measurement_id', '')),
             'cookie_banner_enabled' => SiteSetting::getValue('cookie_banner_enabled', '0') === '1',
             'company_name' => (string) ($corp['company_name'] ?? SiteSetting::getValue('site_title', 'YetAnotherPress')),
-            'ceo_name' => (string) ($corp['ceo_name'] ?? 'TAMO-3'),
+            'ceo_name' => (string) ($corp['ceo_name'] ?? 'Site Administrator'),
             'address' => (string) ($corp['address'] ?? '宮城県仙台市'),
             'phone' => (string) ($corp['phone'] ?? ''),
             'email' => (string) ($corp['email'] ?? ''),

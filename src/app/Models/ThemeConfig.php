@@ -58,9 +58,9 @@ class ThemeConfig extends Model
             ],
             'hero' => [
                 'enabled' => true,
-                'badge' => 'RETROPC LAB // HARDWARE & SOFTWARE ARCHIVE',
-                'title' => 'レトロPCと技術の記憶を、美しく残す。',
-                'subtitle' => 'PC-98・X68000・FM TOWNS から現代の低レイヤー開発まで。安全性とデザイン性を両立した個人技術ブログ。',
+                'badge' => 'YETANOTHERPRESS // AI-NATIVE CMS',
+                'title' => 'あなたの発信を、美しく、安全に。',
+                'subtitle' => 'AIアシストと11か国語対応を備えた、プラグイン不要の次世代Webサイト＆ブログ基盤。',
                 'cta_label' => '記事一覧を見る',
                 'cta_url' => '#articles',
                 'style' => 'gradient', // gradient | minimal | bordered
@@ -104,7 +104,7 @@ class ThemeConfig extends Model
     {
         return [
             'retro-crt' => [
-                'label' => 'Retro CRT（ダーク・エメラルド）',
+                'label' => 'Emerald Dark（ダーク・エメラルド）',
                 'colors' => [
                     'bg' => '#0b1011',
                     'surface' => '#131d1f',

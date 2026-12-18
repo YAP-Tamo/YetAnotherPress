@@ -67,7 +67,7 @@
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:var(--a-bg);border:1px solid var(--a-border);border-radius:8px;align-items:center;">
                         <select id="template-picker" style="width:auto;min-width:190px;padding:5px 8px;font-size:0.8rem;">
                             <option value="">{{ __('📋 記事テンプレートを挿入...') }}</option>
-                            <option value="papicom45">{{ __('パピコン45周年（PC-6001）記事') }}</option>
+                            <option value="feature">{{ __('製品・サービス紹介記事') }}</option>
                             <option value="pc8000">{{ __('PC-8000シリーズ 解析・開発記事') }}</option>
                             <option value="emulator">{{ __('エミュレーター導入・検証記事') }}</option>
                             <option value="release">{{ __('自作ゲーム・ツール配布記事') }}</option>
@@ -395,7 +395,7 @@
                 <label style="margin:0;">{{ __('生成プロンプト（日本語・英語どちらもOK）') }}</label>
                 <button type="button" class="btn btn-ghost btn-sm" onclick="fillPromptFromArticle()">{{ __('記事タイトルから自動入力') }}</button>
             </div>
-            <textarea id="nb-prompt" rows="3" placeholder="{{ __('例: PC-6001パピコンと明るいグリーンのCRTモニター、80年代の机の上、レトロポップな雰囲気') }}"></textarea>
+            <textarea id="nb-prompt" rows="3" placeholder="{{ __('例: 明るいカフェのテーブルでノートPCを開き、コーヒーを楽しむビジネスパーソンの写真') }}"></textarea>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px;">
@@ -411,7 +411,7 @@
             <div class="field" style="margin:0;">
                 <label>{{ __('画風・テイスト') }}</label>
                 <select id="nb-style">
-                    <option value="retro-illustration">{{ __('80年代ホビー誌・レトロイラスト') }}</option>
+                    <option value="retro-illustration">{{ __('エディトリアル・イラスト') }}</option>
                     <option value="pixel-art">{{ __('8-bit / 16-bit ピクセルアート') }}</option>
                     <option value="photo">{{ __('明るいスタジオ写真風') }}</option>
                     <option value="diagram">{{ __('図解・フラットイラスト風') }}</option>
@@ -486,7 +486,7 @@
         <div class="field" style="background:var(--a-bg);padding:10px;border-radius:8px;border:1px solid var(--a-border);">
             <label>{{ __('Excel / スプレッドシート / CSV から一発変換（タブまたはカンマ区切りを貼り付け）') }}</label>
             <div style="display:flex;gap:8px;align-items:flex-start;">
-                <textarea id="tb-paste" rows="2" placeholder="{{ __('機種&#9;発売年&#9;定価&#10;PC-6001&#9;1981年&#9;89,800円') }}" style="font-size:0.8rem;"></textarea>
+                <textarea id="tb-paste" rows="2" placeholder="{{ __('プラン&#9;月額&#9;特徴&#10;ライト&#9;1,980円&#9;基本機能') }}" style="font-size:0.8rem;"></textarea>
                 <button type="button" class="btn btn-blue btn-sm" style="white-space:nowrap;" onclick="tbImportPaste()">{{ __('表に展開') }}</button>
             </div>
         </div>
@@ -494,7 +494,7 @@
             <div class="field" style="background:var(--a-bg);padding:10px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);">
                 <label>{{ __('✨ Gemini に自然な言葉から比較表を自動作成させる') }}</label>
                 <div style="display:flex;gap:8px;align-items:center;">
-                    <input type="text" id="tb-ai-prompt" class="input" placeholder="{{ __('例: PC-6001・PC-8001・MZ-80Kのスペック比較表を作って') }}" style="font-size:0.82rem;">
+                    <input type="text" id="tb-ai-prompt" class="input" placeholder="{{ __('例: 3つの料金プラン（ライト・スタンダード・プロ）の機能比較表を作って') }}" style="font-size:0.82rem;">
                     <button type="button" id="tb-ai-btn" class="btn btn-blue btn-sm" style="white-space:nowrap;" onclick="runAiVisual('table')">{{ __('✨ AIで生成') }}</button>
                 </div>
             </div>
@@ -527,7 +527,7 @@
             <div class="field" style="background:var(--a-bg);padding:10px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);margin-bottom:10px;">
                 <label>{{ __('✨ Gemini にデータメモからグラフを自動生成させる') }}</label>
                 <div style="display:flex;gap:8px;align-items:center;">
-                    <input type="text" id="cb-ai-prompt" class="input" placeholder="{{ __('例: 1980年代の国産8bitパソコン出荷シェアのイメージを円グラフにして') }}" style="font-size:0.82rem;">
+                    <input type="text" id="cb-ai-prompt" class="input" placeholder="{{ __('例: 四半期ごとの売上推移（Q1〜Q4）を棒グラフにして') }}" style="font-size:0.82rem;">
                     <button type="button" id="cb-ai-btn" class="btn btn-blue btn-sm" style="white-space:nowrap;" onclick="runAiVisual('chart')">{{ __('✨ AIで生成') }}</button>
                 </div>
             </div>
@@ -545,7 +545,7 @@
             </div>
             <div class="field" style="margin:0;">
                 <label>{{ __('グラフタイトル') }}</label>
-                <input type="text" id="cb-title" class="input" value="8bitレトロPC 定価比較" oninput="cbUpdatePreview()">
+                <input type="text" id="cb-title" class="input" value="四半期別アクセス推移" oninput="cbUpdatePreview()">
             </div>
             <div class="field" style="margin:0;">
                 <label>{{ __('系列名（凡例）') }}</label>
@@ -608,7 +608,7 @@
             </div>
             <div class="field">
                 <label>{{ __('キャプション（任意）') }}</label>
-                <input type="text" id="em-video-cap" class="input" placeholder="{{ __('例: PC-6001実機でのデモ動作動画') }}">
+                <input type="text" id="em-video-cap" class="input" placeholder="{{ __('例: サービス紹介プロモーション動画') }}">
             </div>
             <button type="button" class="btn btn-primary" onclick="insertRichEmbed('video')">{{ __('🎬 動画を本文へ挿入') }}</button>
         </div>
@@ -626,7 +626,7 @@
                 </div>
                 <div class="field">
                     <label>{{ __('キャプション（任意）') }}</label>
-                    <input type="text" id="em-map-cap" class="input" placeholder="{{ __('例: レトロPCイベント会場付近') }}">
+                    <input type="text" id="em-map-cap" class="input" placeholder="{{ __('例: 店舗・オフィスのアクセス地図') }}">
                 </div>
             </div>
             <button type="button" class="btn btn-primary" onclick="insertRichEmbed('map')">{{ __('🗺️ 地図を本文へ挿入') }}</button>
@@ -665,7 +665,7 @@
             </div>
             <div class="field">
                 <label>{{ __('キャプション') }}</label>
-                <input type="text" id="em-3d-cap" class="input" placeholder="{{ __('例: 自作PC-6001拡張基板 3Dモデル（ドラッグで360°回転）') }}">
+                <input type="text" id="em-3d-cap" class="input" placeholder="{{ __('例: 製品プロトタイプ 3Dモデル（ドラッグで360°回転）') }}">
             </div>
             <div class="field">
                 <label style="display:inline-flex;align-items:center;gap:6px;color:var(--a-text);cursor:pointer;">
@@ -687,7 +687,7 @@ const MEDIA_UPLOAD_URL = '{{ route("admin.media.store") }}';
 const AUTOSAVE_KEY = 'yap_autosave_{{ $post->exists ? "post_" . $post->id : "new_" . $post->type }}';
 
 const ARTICLE_TEMPLATES = {
-    papicom45: `## はじめに\n\n今回はテーマの概要と背景について解説します。\n\n## 今回の検証・テーマ\n\n- 対象環境・バージョン：
+    feature: `## はじめに\n\n今回はテーマの概要と背景について解説します。\n\n## 今回の検証・テーマ\n\n- 対象環境・バージョン：
     pc8000: `## 概要\n\n技術的な検証・開発メモのまとめです。\n\n## 技術ポイント\n\n- 使用技術・フレームワーク：\n- 画面モード / VRAM 構成：\n\n## 実装・検証結果\n\nここに手順や画面写真（Ctrl+V で貼り付け可）を入れます。\n\n## 今後の課題\n\n- \n`,
     emulator: `## 今回試したエミュレーター\n\n- ソフト名：\n- 動作環境（Windows / Linux 等）：\n\n## 導入・設定のポイント\n\n1. ROM / ディスクイメージの準備\n2. 画面・サウンド設定\n\n## 実際に動かしてみた感想\n\n`,
     release: `## 配布ファイルの概要\n\n今回公開する自作ソフト／ツールの紹介です。\n\n- 対象機種：\n- バージョン：v1.0.0\n\n## ダウンロード\n\n（※上の「配布ファイルリンクを挿入」からリンクを差し込んでください）\n\n## 遊び方・使い方\n\n1. \n2. \n\n## 開発裏話（生成AI活用メモ）\n\n`
@@ -1195,8 +1195,8 @@ function renderPreviewCharts(container) {
 // ===== Visual Table Builder =====
 let tbData = [
     [@json(__('機種名')), @json(__('発売年')), 'CPU', @json(__('特徴'))],
-    ['NEC PC-6001', @json(__('1981年')), @json(__('μPD780C (Z80互換)')), @json(__('パピコン・明るい緑の画面'))],
-    ['NEC PC-8001', @json(__('1979年')), 'μPD780C (4MHz)', @json(__('国産ホビーPCの金字塔'))]
+    ['Starter', @json(__('¥1,980/月')), @json(__('11か国語翻訳')), @json(__('小規模サイト・店舗向け'))],
+    ['Standard', @json(__('¥4,980/月')), @json(__('AI執筆＋予約機能')), @json(__('企業サイト・サロン向け'))]
 ];
 function openTableBuilder() {
     document.getElementById('table-builder-modal').style.display = 'flex';
@@ -1248,10 +1248,10 @@ function tbInsertToEditor() {
 
 // ===== Visual Chart Builder =====
 let cbRows = [
-    { label: 'PC-6001', value: 89.8 },
-    { label: 'PC-8001', value: 168 },
-    { label: 'PC-8801', value: 228 },
-    { label: 'PC-9801', value: 298 }
+    { label: 'Q1', value: 120 },
+    { label: 'Q2', value: 185 },
+    { label: 'Q3', value: 240 },
+    { label: 'Q4', value: 310 }
 ];
 function openChartBuilder() {
     document.getElementById('chart-builder-modal').style.display = 'flex';
@@ -1533,9 +1533,9 @@ function fillPromptFromArticle() {
     const title = document.getElementById('post_title')?.value?.trim() || '';
     const promptEl = document.getElementById('nb-prompt');
     if (title) {
-        promptEl.value = `レトロPCブログ記事「${title}」のアイキャッチ画像。PC-6001や80年代国産ホビーパソコンの明るい雰囲気。`;
+        promptEl.value = `記事「${title}」のアイキャッチ画像。清潔感のあるモダンなエディトリアルデザイン。`;
     } else {
-        promptEl.value = @json(__('PC-6001（パピコン）と明るいグリーンCRTモニターのあるレトロPC研究室の風景、80年代ホビーパソコン雑誌風'));
+        promptEl.value = @json(__('明るく洗練されたモダンなワークスペースとノートPC、清潔感のあるエディトリアル写真'));
     }
 }
 async function runNanoBanana() {

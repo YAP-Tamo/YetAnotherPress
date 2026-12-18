@@ -141,7 +141,7 @@ curl -H "Authorization: Bearer yap_live_YOUR_KEY" {{ url('/api/v1/me') }}
 {{ __('# 2. 記事を新規投稿（下書き: status="draft" / 公開: status="published"）') }}
 curl -X POST {{ url('/api/v1/posts') }} \
   -H "Authorization: Bearer yap_live_YOUR_KEY" -H "Content-Type: application/json" \
-  {{ __('-d \'{"title":"API投稿テスト","category_slug":"papicom-45th","content_md":"## 本文","tags":["PC-6001"],"status":"draft"}\'') }}
+  {{ __('-d \'{"title":"API投稿テスト","category_slug":"news","content_md":"## 本文","tags":["YetAnotherPress"],"status":"draft"}\'') }}
 
 {{ __('# 3. 画像アップロード＆API画像編集（回転・トリミング・リサイズ・透かし）') }}
 curl -X POST {{ url('/api/v1/media') }} -H "Authorization: Bearer yap_live_YOUR_KEY" -F "file=@photo.jpg" -F "apply_watermark=1"

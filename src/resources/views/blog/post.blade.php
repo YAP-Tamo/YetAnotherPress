@@ -22,7 +22,7 @@
         'datePublished' => ($post->published_at ?? $post->created_at)->toIso8601String(),
         'dateModified' => $post->updated_at->toIso8601String(),
         'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => url()->current()],
-        'author' => ['@type' => 'Person', 'name' => $theme['profile']['name'] ?? ($post->user->name ?? 'TAMO-3')],
+        'author' => ['@type' => 'Person', 'name' => $theme['profile']['name'] ?? ($post->user->name ?? 'Site Admin')],
         'publisher' => ['@type' => 'Organization', 'name' => $siteTitle],
     ];
     if ($ldImg) $ld['image'] = [$ldImg];
