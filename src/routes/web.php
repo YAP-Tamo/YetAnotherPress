@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\TaxonomyController;
 use App\Http\Controllers\Admin\ThemeStudioController;
 use App\Http\Controllers\Admin\TotpController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\SitePackageController;
 use App\Http\Controllers\Admin\WordPressImportController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\PollPublicController;
@@ -268,6 +269,13 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::get('/import-wp', [WordPressImportController::class, 'index'])->name('import_wp.index');
         Route::post('/import-wp', [WordPressImportController::class, 'handle'])->name('import_wp.handle');
         Route::delete('/import-wp/redirects/{redirectRule}', [WordPressImportController::class, 'destroyRedirect'])->name('import_wp.redirect_destroy');
+
+        // Site & Template Export / Import (.yap-pack.zip)
+        Route::get('/packages', [SitePackageController::class, 'index'])->name('packages.index');
+        Route::post('/packages/export', [SitePackageController::class, 'export'])->name('packages.export');
+        Route::post('/packages/preview', [SitePackageController::class, 'previewImport'])->name('packages.preview');
+        Route::post('/packages/apply', [SitePackageController::class, 'applyImport'])->name('packages.apply');
+        Route::post('/packages/cancel', [SitePackageController::class, 'cancelImport'])->name('packages.cancel');
 
         Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
         Route::get('/analytics/report', [AnalyticsController::class, 'report'])->name('analytics.report');

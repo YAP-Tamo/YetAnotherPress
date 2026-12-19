@@ -988,6 +988,13 @@
     </style>
 </head>
 <body class="thumb-fit-{{ $theme['layout']['thumb_fit'] ?? 'cover' }}">
+@php $sampleNotice = \App\Models\SiteSetting::getValue('sample_notice_banner', ''); @endphp
+@if($sampleNotice)
+<div style="background:#1e293b;color:#f8fafc;border-bottom:2px solid #f59e0b;padding:9px 16px;text-align:center;font-size:0.82rem;line-height:1.55;position:relative;z-index:1200;">
+    <span style="display:inline-block;background:#f59e0b;color:#0f172a;font-weight:800;font-size:0.72rem;padding:1px 8px;border-radius:999px;margin-right:8px;vertical-align:middle;">SAMPLE</span>
+    <span style="vertical-align:middle;">{{ $sampleNotice }}</span>
+</div>
+@endif
 @if($isStudioPreview)
     <div class="preview-banner">Visual Theme Studio ライブプレビュー表示中（まだ公開されていません）</div>
 @endif

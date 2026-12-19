@@ -227,6 +227,10 @@
             <span>{{ \App\Services\AdminLocale::t('nav_import') }}</span>
             <span class="badge badge-muted">IMP</span>
         </a>
+        <a href="{{ route('admin.packages.index') }}" class="nav-link {{ request()->routeIs('admin.packages.*') ? 'active' : '' }}">
+            <span>{{ __('📦 サイト出力・インポート') }}</span>
+            <span class="badge badge-ok">ZIP</span>
+        </a>
         <a href="{{ route('admin.corporate.index') }}" class="nav-link {{ request()->routeIs('admin.corporate.*') ? 'active' : '' }}">
             <span>{{ \App\Services\AdminLocale::t('nav_corporate') }}</span>
             <span class="badge badge-ok">CORP</span>

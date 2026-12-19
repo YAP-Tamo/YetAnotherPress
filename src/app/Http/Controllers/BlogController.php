@@ -250,8 +250,10 @@ class BlogController extends Controller
             ->each(fn (Post $p) => $this->localizePostWithTaxonomies($p, $lang));
 
         $shared = $this->sharedViewData($request);
+        $corpExtra = $shared['corp']['extra'] ?? [];
+        $hasIndustryLayout = !empty($corpExtra['hero_image']) || !empty($corpExtra['hours']) || !empty($corpExtra['menu_sections']);
         $viewName = ($shared['corp']['site_mode'] ?? 'blog') === 'corporate'
-            ? 'blog.corporate-home'
+            ? ($hasIndustryLayout ? 'blog.corporate-industry-home' : 'blog.corporate-home')
             : 'blog.index';
 
         return view($viewName, array_merge($shared, [

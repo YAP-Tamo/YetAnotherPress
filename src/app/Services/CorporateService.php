@@ -26,6 +26,7 @@ class CorporateService
             'hero_subtitle' => (string) ($corp['hero_subtitle'] ?? '確かな技術力と柔軟な発想で、システム開発・製品保守・デジタル発信をサポートします。'),
             'hero_cta_label' => (string) ($corp['hero_cta_label'] ?? 'お問い合わせ・ご相談'),
             'hero_cta_url' => (string) ($corp['hero_cta_url'] ?? '/contact'),
+            'extra' => is_array($corp['extra'] ?? null) ? $corp['extra'] : [],
             'services' => !empty($corp['services']) && is_array($corp['services']) ? $corp['services'] : [
                 ['icon' => '💻', 'title' => '技術研究・開発', 'desc' => '最新AIと確かな基礎技術を組み合わせたソフトウェア・システム開発。'],
                 ['icon' => '🔧', 'title' => '保守・アーカイブ', 'desc' => 'レガシー資産の解析・保守・長期保存に向けた技術支援。'],
