@@ -126,6 +126,8 @@ class BlogController extends Controller
             }
             if (!empty($siteTr['footer_text'])) {
                 $theme['footer_text'] = $siteTr['footer_text'];
+            } elseif ($lang !== 'ja' && !empty($siteTr['site_title'])) {
+                $theme['footer_text'] = '© ' . date('Y') . ' ' . $siteTr['site_title'] . ' — Powered by YetAnotherPress';
             }
             if (!empty($siteTr['profile']) && is_array($siteTr['profile'])) {
                 foreach (['role', 'bio', 'link_label'] as $pf) {
@@ -149,11 +151,13 @@ class BlogController extends Controller
                     $u = (string) ($mItem['url'] ?? '/');
                     if (!empty($siteTr['menu'][$u])) {
                         $theme['menu'][$idx]['label'] = $siteTr['menu'][$u];
+                    } elseif (!empty($siteTr['menu'][$idx]) && is_string($siteTr['menu'][$idx])) {
+                        $theme['menu'][$idx]['label'] = $siteTr['menu'][$idx];
                     }
                 }
             }
             if (!empty($siteTr['corporate']) && is_array($siteTr['corporate'])) {
-                foreach (['hero_title', 'hero_subtitle', 'hero_cta_label'] as $cf) {
+                foreach (['company_name', 'hero_title', 'hero_subtitle', 'hero_cta_label'] as $cf) {
                     if (!empty($siteTr['corporate'][$cf])) {
                         $corp[$cf] = $siteTr['corporate'][$cf];
                     }
@@ -168,11 +172,35 @@ class BlogController extends Controller
                         }
                     }
                 }
+                if (!empty($siteTr['corporate']['extra']) && is_array($siteTr['corporate']['extra'])) {
+                    $trEx = $siteTr['corporate']['extra'];
+                    $corp['extra'] = array_replace_recursive($corp['extra'] ?? [], $trEx);
+                    if (!empty($trEx['access']['details']) && is_array($trEx['access']['details'])) {
+                        $corp['extra']['access']['details'] = $trEx['access']['details'];
+                    }
+                    if (!empty($trEx['hours']['headers']) && is_array($trEx['hours']['headers'])) {
+                        $corp['extra']['hours']['headers'] = $trEx['hours']['headers'];
+                    }
+                    if (!empty($trEx['hours']['rows']) && is_array($trEx['hours']['rows'])) {
+                        $corp['extra']['hours']['rows'] = $trEx['hours']['rows'];
+                    }
+                    if (!empty($trEx['menu_sections']) && is_array($trEx['menu_sections'])) {
+                        $corp['extra']['menu_sections'] = $trEx['menu_sections'];
+                    }
+                    if (!empty($trEx['testimonials']) && is_array($trEx['testimonials'])) {
+                        $corp['extra']['testimonials'] = $trEx['testimonials'];
+                    }
+                }
+            }
+            if (!empty($siteTr['sample_notice_banner']) && is_string($siteTr['sample_notice_banner'])) {
+                view()->share('localizedSampleNotice', $siteTr['sample_notice_banner']);
             }
             if (!empty($siteTr['categories']) && is_array($siteTr['categories'])) {
                 foreach ($allCategories as $cat) {
                     if (!empty($siteTr['categories'][$cat->slug]['name'])) {
                         $cat->name = $siteTr['categories'][$cat->slug]['name'];
+                    } elseif (!empty($siteTr['categories'][(string)$cat->id]) && is_string($siteTr['categories'][(string)$cat->id])) {
+                        $cat->name = $siteTr['categories'][(string)$cat->id];
                     }
                     if (!empty($siteTr['categories'][$cat->slug]['description'])) {
                         $cat->description = $siteTr['categories'][$cat->slug]['description'];
@@ -216,8 +244,13 @@ class BlogController extends Controller
         if (!is_array($siteTr)) {
             return;
         }
-        if ($p->category && !empty($siteTr['categories'][$p->category->slug]['name'])) {
-            $p->category->name = $siteTr['categories'][$p->category->slug]['name'];
+        if ($p->category && !empty($siteTr['categories'])) {
+            $cTr = $siteTr['categories'][$p->category->slug] ?? $siteTr['categories'][(string)$p->category->id] ?? null;
+            if (is_array($cTr) && !empty($cTr['name'])) {
+                $p->category->name = $cTr['name'];
+            } elseif (is_string($cTr) && $cTr !== '') {
+                $p->category->name = $cTr;
+            }
         }
         if ($p->relationLoaded('tags') && !empty($siteTr['tags'])) {
             foreach ($p->tags as $tg) {
@@ -432,8 +465,13 @@ class BlogController extends Controller
 
         /* localized-archive-cat */
         $siteTrArc = SiteTranslation::forLang($lang);
-        if (is_array($siteTrArc) && !empty($siteTrArc['categories'][$category->slug]['name'])) {
-            $category->name = $siteTrArc['categories'][$category->slug]['name'];
+        if (is_array($siteTrArc) && !empty($siteTrArc['categories'])) {
+            $cTr = $siteTrArc['categories'][$category->slug] ?? $siteTrArc['categories'][(string)$category->id] ?? null;
+            if (is_array($cTr) && !empty($cTr['name'])) {
+                $category->name = $cTr['name'];
+            } elseif (is_string($cTr) && $cTr !== '') {
+                $category->name = $cTr;
+            }
         }
         if (is_array($siteTrArc) && !empty($siteTrArc['categories'][$category->slug]['description'])) {
             $category->description = $siteTrArc['categories'][$category->slug]['description'];

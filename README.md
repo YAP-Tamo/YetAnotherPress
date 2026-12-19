@@ -6,7 +6,7 @@
 
 **End plugin hell with an AI-native, self-hosted, plugin-free CMS built on Laravel 13.**
 
-[![Version](https://img.shields.io/badge/release-v0.9.20--beta-0f766e?style=for-the-badge)](https://github.com/YAP-Tamo/YetAnotherPress/releases)
+[![Version](https://img.shields.io/badge/release-v0.9.26--beta-0f766e?style=for-the-badge)](https://github.com/YAP-Tamo/YetAnotherPress/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 [![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
 [![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](compose.yaml)
@@ -81,7 +81,7 @@ chmod +x update.sh
 ./update.sh
 ```
 
-> **Public Beta (`v0.9.20-beta` — Fixed False Update Notice Inside Docker Containers via Unified `src/VERSION` & `APP_VERSION`):**
+> **Public Beta (`v0.9.26-beta` — Full Multilingual Corporate/Industry Localization Fix + Site/Template Export & Import `.yap-pack.zip`):**
 > Both the public site AND the entire Admin Console (all 21 screens, 1,106 UI strings, and controller flash messages) are now **100% localized across all 11 languages** (`ja, en, zh, zh-tw, ko, es, fr, de, pt, it, ru`). Setting `APP_LOCALE=en` (or any supported locale) boots both the site and Admin Console in that language immediately, and administrators can switch languages anytime via the 11-language selector on the login screen or sidebar. Bug reports and PRs are warmly welcomed!
 
 ---
