@@ -242,6 +242,7 @@ class BlogController extends Controller
             'allTags' => (function () use ($siteTr) { /* localized-tags */ $tags = Tag::withCount(['posts' => fn ($q) => $q->articles()->published()])->orderByDesc('posts_count')->take(20)->get(); if (is_array($siteTr) && !empty($siteTr['tags'])) { foreach ($tags as $tg) { if (!empty($siteTr['tags'][$tg->slug])) { $tg->name = $siteTr['tags'][$tg->slug]; } } } return $tags; })(),
             'isStudioPreview' => $request->boolean('studio_preview'),
             'currentLang' => $lang,
+            'displayTz' => TranslationService::timezoneFor($lang),
             'langPrefix' => $langPrefix,
             'languages' => TranslationService::LANGUAGES,
             'ui' => TranslationService::uiLabels($lang),

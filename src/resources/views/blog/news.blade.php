@@ -11,7 +11,7 @@
     <div class="prose-card" style="padding:12px 22px;margin-bottom:24px;">
         @forelse($posts as $p)
             <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--t-border);flex-wrap:wrap;">
-                <span style="font-family:monospace;font-size:0.84rem;color:var(--t-muted);">{{ ($p->published_at ?? $p->created_at)->format('Y.m.d') }}</span>
+                <span style="font-family:monospace;font-size:0.84rem;color:var(--t-muted);">{{ ($p->published_at ?? $p->created_at)->copy()->timezone($displayTz ?? \App\Services\TranslationService::timezoneFor($currentLang ?? 'ja'))->format('Y.m.d') }}</span>
                 @if($p->category)
                     <a href="{{ ($langPrefix ?? '') . '/category/' . $p->category->slug }}" class="badge-cat">{{ $p->category->name }}</a>
                 @endif

@@ -239,7 +239,7 @@ $isOfficialSite = in_array(strtolower(request()->getHost()), ['yetanotherpress.n
         <div class="prose-card" style="padding:12px 20px;">
             @forelse($posts->take(5) as $p)
                 <div style="display:flex;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--t-border);flex-wrap:wrap;">
-                    <span style="font-size:0.8rem;color:var(--t-muted);min-width:96px;font-variant-numeric:tabular-nums;">{{ optional($p->published_at)->format('Y-m-d') }}</span>
+                    <span style="font-size:0.8rem;color:var(--t-muted);min-width:96px;font-variant-numeric:tabular-nums;">{{ optional($p->published_at ?? $p->created_at)->copy()->timezone($displayTz ?? \App\Services\TranslationService::timezoneFor($currentLang ?? 'ja'))->format('Y-m-d') }}</span>
                     @if($p->category)
                         <span class="cat-pill" style="padding:2px 9px;font-size:0.72rem;">{{ $p->category->name }}</span>
                     @endif

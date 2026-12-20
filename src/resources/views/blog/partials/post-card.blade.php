@@ -18,7 +18,7 @@
             @if($post->category)
                 <a href="{{ ($langPrefix ?? '') . '/category/' . $post->category->slug }}" class="badge-cat">{{ $post->category->name }}</a>
             @endif
-            <span>{{ ($post->published_at ?? $post->created_at)->format('Y/m/d') }}</span>
+            <span>{{ ($post->published_at ?? $post->created_at)->copy()->timezone($displayTz ?? \App\Services\TranslationService::timezoneFor($currentLang ?? 'ja'))->format('Y/m/d') }}</span>
             @if($theme['sections']['show_reading_time'] ?? true)
                 <span>{{ max(1, (int) ceil(mb_strlen($post->content_md) / 500)) }} min</span>
             @endif

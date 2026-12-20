@@ -76,7 +76,7 @@ $bottomCta = is_array($extra['bottom_cta'] ?? null) ? $extra['bottom_cta'] : nul
         <div class="prose-card" style="padding:10px 22px;">
             @forelse($posts->take(5) as $p)
                 <div style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--t-border);flex-wrap:wrap;">
-                    <span style="font-family:monospace;font-size:0.84rem;color:var(--t-muted);">{{ ($p->published_at ?? $p->created_at)->format('Y.m.d') }}</span>
+                    <span style="font-family:monospace;font-size:0.84rem;color:var(--t-muted);">{{ ($p->published_at ?? $p->created_at)->copy()->timezone($displayTz ?? \App\Services\TranslationService::timezoneFor($currentLang ?? 'ja'))->format('Y.m.d') }}</span>
                     @if($p->category)
                         <span class="badge-cat">{{ $p->category->name }}</span>
                     @endif

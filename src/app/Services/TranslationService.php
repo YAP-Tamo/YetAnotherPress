@@ -64,6 +64,27 @@ class TranslationService
     }
 
     /**
+     * Resolve display timezone expected by readers of each supported language.
+     * English and unknown locales use UTC.
+     */
+    public static function timezoneFor(?string $lang): string
+    {
+        return match (strtolower(trim((string) $lang))) {
+            'ja' => 'Asia/Tokyo',
+            'ko' => 'Asia/Seoul',
+            'zh' => 'Asia/Shanghai',
+            'zh-tw' => 'Asia/Taipei',
+            'es' => 'Europe/Madrid',
+            'fr' => 'Europe/Paris',
+            'de' => 'Europe/Berlin',
+            'pt' => 'America/Sao_Paulo',
+            'it' => 'Europe/Rome',
+            'ru' => 'Europe/Moscow',
+            default => 'UTC',
+        };
+    }
+
+    /**
      * Lightweight UI dictionary for 10 languages so navigation & labels adapt automatically.
      */
     public static function uiLabels(string $lang): array

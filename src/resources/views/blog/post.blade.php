@@ -61,7 +61,7 @@
     ];
     $pui = $postUiAll[$currentLang ?? 'ja'] ?? $postUiAll['en'];
 @endphp
-            <span>{{ $pui['pub'] }} {{ ($post->published_at ?? $post->created_at)->format('Y-m-d H:i') }}</span>
+            <span>{{ $pui['pub'] }} {{ ($post->published_at ?? $post->created_at)->copy()->timezone($displayTz ?? \App\Services\TranslationService::timezoneFor($currentLang ?? 'ja'))->format('Y-m-d H:i T') }}</span>
             @if($theme['sections']['show_author'] ?? true)
                 <span>{{ $pui['author'] }} {{ $post->user->name }}</span>
             @endif
@@ -117,7 +117,7 @@
                 @foreach($relatedPosts as $rp)
                     <article class="card">
                         <div class="card-body">
-                            <div class="card-meta">{{ ($rp->published_at ?? $rp->created_at)->format('Y-m-d') }}</div>
+                            <div class="card-meta">{{ ($rp->published_at ?? $rp->created_at)->copy()->timezone($displayTz ?? \App\Services\TranslationService::timezoneFor($currentLang ?? 'ja'))->format('Y-m-d') }}</div>
                             <h4 class="card-title" style="font-size:1rem;"><a href="{{ ($langPrefix ?? '') . '/post/' . $rp->slug }}">{{ $rp->title }}</a></h4>
                         </div>
                     </article>

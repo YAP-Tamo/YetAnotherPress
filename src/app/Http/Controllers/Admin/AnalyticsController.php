@@ -158,20 +158,7 @@ class AnalyticsController extends Controller
 
     public static function resolveDisplayTimezone(?string $locale = null): string
     {
-        $loc = $locale ?? AdminLocale::current();
-        return match ($loc) {
-            'ja' => 'Asia/Tokyo',
-            'ko' => 'Asia/Seoul',
-            'zh' => 'Asia/Shanghai',
-            'zh-tw' => 'Asia/Taipei',
-            'es' => 'Europe/Madrid',
-            'fr' => 'Europe/Paris',
-            'de' => 'Europe/Berlin',
-            'pt' => 'America/Sao_Paulo',
-            'it' => 'Europe/Rome',
-            'ru' => 'Europe/Moscow',
-            default => 'UTC',
-        };
+        return \App\Services\TranslationService::timezoneFor($locale ?? AdminLocale::current());
     }
 
     public function buildReport(string $range, bool $includeBots): array
