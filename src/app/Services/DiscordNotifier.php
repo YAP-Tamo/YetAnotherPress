@@ -126,6 +126,8 @@ class DiscordNotifier
             'pt' => '🇧🇷 ポルトガル語 (pt)',
             'it' => '🇮🇹 イタリア語 (it)',
             'ru' => '🇷🇺 ロシア語 (ru)',
+            'direct' => '🌐 不明 / 直接アクセス',
+            'unknown' => '🌐 不明 / 直接アクセス',
         ];
 
         $key = strtolower(trim($lang));

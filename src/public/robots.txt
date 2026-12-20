@@ -1,2 +1,3 @@
 User-agent: *
-Disallow:
+Disallow: /downloads/*/file
+Disallow: /*/downloads/*/file

@@ -25,6 +25,18 @@ use Illuminate\Support\Facades\Storage;
 
 class BlogController extends Controller
 {
+    private function isBotRequest(Request $request): bool
+    {
+        $ua = trim((string) $request->userAgent());
+        if ($ua === '') {
+            return true;
+        }
+        return (bool) preg_match(
+            '/(bot|crawler|spider|meta-externalagent|meta-webindexer|facebookexternalhit|facebot|slurp|bingpreview|bytespider|claudebot|gptbot|oai-searchbot|chatgpt-user|perplexitybot|applebot|yandex|baiduspider|duckduckbot|semrush|ahrefs|mj12bot|dotbot|petalbot|sogou|exabot|ia_archiver|headlesschrome|phantomjs|puppeteer|playwright|selenium|scrapy|python-requests|python-urllib|go-http-client|java\/|apache-httpclient|curl\/|wget\/|libwww-perl|okhttp|axios\/|node-fetch|uptimerobot|pingdom|datadog|check_http|zgrab|masscan|nmap|nikto|sqlmap)/i',
+            $ua
+        );
+    }
+
     private function resolveDownloadLang(Request $request): string
     {
         $candidates = [
@@ -51,7 +63,14 @@ class BlogController extends Controller
                 return $c;
             }
         }
-        return TranslationService::defaultLang();
+        if ($referer !== '') {
+            $refHost = strtolower((string) parse_url($referer, PHP_URL_HOST));
+            $curHost = strtolower((string) $request->getHost());
+            if ($refHost !== '' && $refHost === $curHost) {
+                return TranslationService::defaultLang();
+            }
+        }
+        return 'direct';
     }
 
     private function resolveLang(Request $request): string
@@ -677,18 +696,21 @@ class BlogController extends Controller
             abort(404, 'ファイルが見つかりません。');
         }
 
-        $dl->increment('download_count');
-        $dl->refresh();
-        $ip = $request->ip();
-        $dlLang = $this->resolveDownloadLang($request);
-        $cfCountry = $request->header('CF-IPCountry');
+        if (!$this->isBotRequest($request)) {
+            $dl->increment('download_count');
+            $dl->refresh();
+            $ip = $request->ip();
+            $dlLang = $this->resolveDownloadLang($request);
+            $cfCountry = $request->header('CF-IPCountry');
 
-        app()->terminating(function () use ($dl, $ip, $dlLang, $cfCountry) {
-            DiscordNotifier::notifyDownload($dl, $ip, $dlLang, $cfCountry);
-        });
+            app()->terminating(function () use ($dl, $ip, $dlLang, $cfCountry) {
+                DiscordNotifier::notifyDownload($dl, $ip, $dlLang, $cfCountry);
+            });
+        }
 
         return Storage::disk('local')->download($dl->disk_path, $dl->original_name, [
             'X-Content-Type-Options' => 'nosniff',
+            'X-Robots-Tag' => 'noindex, nofollow',
             'Cache-Control' => 'private, no-transform',
         ]);
     }
