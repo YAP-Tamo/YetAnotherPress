@@ -337,12 +337,78 @@ class BlogController extends Controller
         return view('blog.contact', $this->sharedViewData($request));
     }
 
+    private function detectContactSpam(Request $request, array $data): ?string
+    {
+        if ($this->isBotRequest($request)) {
+            return 'bot_user_agent';
+        }
+
+        // Signed minimum fill-time check (catches automated instant POSTs & forged requests)
+        $ts = (string) $request->input('_form_ts', '');
+        $sig = (string) $request->input('_form_sig', '');
+        if ($ts !== '' && ctype_digit($ts)) {
+            $expected = hash_hmac('sha256', 'contact:' . $ts, (string) config('app.key'));
+            if (!hash_equals($expected, $sig)) {
+                return 'invalid_form_signature';
+            }
+            $elapsed = time() - (int) $ts;
+            if ($elapsed < 3) {
+                return 'submitted_too_fast';
+            }
+        } else {
+            return 'missing_form_timestamp';
+        }
+
+        // Forged email domain embedding the target host (e.g. domains@search-yetanotherpress.net)
+        $email = strtolower(trim((string) ($data['email'] ?? '')));
+        $emailDomain = str_contains($email, '@') ? substr(strrchr($email, '@'), 1) : '';
+        $siteHost = strtolower(preg_replace('/^www\./i', '', (string) $request->getHost()));
+        if ($emailDomain !== '' && $siteHost !== '' && $emailDomain !== $siteHost) {
+            if (preg_match('/^(search|seo|index|domains|register|rank|marketing|promo|info|mail)-' . preg_quote($siteHost, '/') . '$/i', $emailDomain)) {
+                return 'spoofed_target_domain_email';
+            }
+        }
+        if (preg_match('/^domains@search-/i', $email)) {
+            return 'spoofed_search_prefix_email';
+        }
+
+        // Known SEO / Search Index / Domain / Backlink / Scam templates
+        $haystack = trim((string) ($data['subject'] ?? '')) . "\n" . trim((string) ($data['message'] ?? ''));
+        $spamPatterns = [
+            '/indexregister\./i',
+            '/searchregister\./i',
+            '/googlesearchindex/i',
+            '/register\s+.{1,80}\s+in\s+google[\'’]?s?\s+search\s+index/i',
+            '/google[\'’]?s?\s+search\s+index/i',
+            '/appear\s+in\s+online\s+search\s+results/i',
+            '/submit\s+.{1,60}\s+to\s+(google|search\s+engines?)/i',
+            '/first\s+page\s+of\s+google/i',
+            '/guaranteed\s+(#1|top|google)\s+rank/i',
+            '/\bseo\s+(proposal|audit|package|services?)\b/i',
+            '/\bbacklinks?\s+(service|package|offer)\b/i',
+            '/\bbuy\s+(followers|traffic|backlinks)\b/i',
+            '/domain\s+.{0,25}(expir|renewal|suspension)/i',
+            '/\b(viagra|cialis|online\s+casino|crypto\s+recovery)\b/i',
+        ];
+        foreach ($spamPatterns as $pat) {
+            if (preg_match($pat, $haystack)) {
+                return 'seo_or_scam_spam_pattern';
+            }
+        }
+
+        return null;
+    }
+
     public function storeContact(Request $request)
     {
         if (SiteSetting::getValue('security_mode', 'normal') !== 'normal') {
             return back()->with('error', '現在お問い合わせ受付を一時停止しています。');
         }
         if ($request->filled('website_url')) {
+            SecurityLog::record('contact_spam_blocked', 'info', [
+                'reason' => 'honeypot_filled',
+                'email' => mb_substr((string) $request->input('email', ''), 0, 120),
+            ]);
             return back()->with('status', 'お問い合わせを受け付けました。ご連絡ありがとうございます。');
         }
 
@@ -357,6 +423,15 @@ class BlogController extends Controller
             'privacy_agreed' => ['accepted'],
             'lang' => ['nullable', 'string', 'max:10'],
         ]);
+
+        if ($spamReason = $this->detectContactSpam($request, $data)) {
+            SecurityLog::record('contact_spam_blocked', 'warning', [
+                'reason' => $spamReason,
+                'email' => mb_substr((string) $data['email'], 0, 120),
+                'subject' => mb_substr((string) $data['subject'], 0, 120),
+            ]);
+            return back()->with('status', 'お問い合わせを受け付けました。ご連絡ありがとうございます。');
+        }
 
         $inq = Inquiry::create([
             'company' => $data['company'] ?? null,
@@ -633,10 +708,10 @@ class BlogController extends Controller
         ]);
     }
 
-    public function feed()
+    public function feed(Request $request)
     {
         $posts = Post::articles()->published()->latest('published_at')->take(20)->get();
-        $siteTitle = SiteSetting::getValue('site_title', 'RetroPC Lab');
+        $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
         $siteTagline = SiteSetting::getValue('site_tagline', '');
         $corp = CorporateService::settings();
 

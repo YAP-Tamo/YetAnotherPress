@@ -11,7 +11,7 @@
             @csrf
             <div class="field">
                 <label>{{ __('サイトタイトル') }}</label>
-                <input type="text" name="site_title" class="input" required value="{{ $settings['site_title'] ?? 'RetroPC Lab' }}">
+                <input type="text" name="site_title" class="input" required value="{{ $settings['site_title'] ?? 'YetAnotherPress' }}">
             </div>
             <div class="field">
                 <label>{{ __('キャッチフレーズ') }}</label>

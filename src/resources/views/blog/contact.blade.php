@@ -119,8 +119,14 @@ $ct = $ctAll[$currentLang ?? 'ja'] ?? $ctAll['en'];
         @if($securityMode === 'normal')
             <form action="{{ route('blog.contact.store') }}" method="post" style="display:grid;gap:14px;">
                 @csrf
+                @php
+                    $formTs = (string) time();
+                    $formSig = hash_hmac('sha256', 'contact:' . $formTs, (string) config('app.key'));
+                @endphp
                 <input type="hidden" name="lang" value="{{ $currentLang ?? 'ja' }}">
-                <div style="display:none;" aria-hidden="true">
+                <input type="hidden" name="_form_ts" value="{{ $formTs }}">
+                <input type="hidden" name="_form_sig" value="{{ $formSig }}">
+                <div style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;overflow:hidden;" aria-hidden="true">
                     <input type="text" name="website_url" tabindex="-1" autocomplete="off">
                 </div>
 

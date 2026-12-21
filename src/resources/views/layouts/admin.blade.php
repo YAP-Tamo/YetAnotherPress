@@ -6,6 +6,7 @@
     $currentAdminTheme = \App\Models\SiteSetting::getValue('admin_theme', 'emerald');
     if (!isset($adminThemes[$currentAdminTheme])) { $currentAdminTheme = 'emerald'; }
     $themeVars = $adminThemes[$currentAdminTheme]['vars'];
+    $isLightAdminTheme = ($currentAdminTheme === 'light');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ \App\Services\AdminLocale::current() }}">
@@ -26,6 +27,20 @@
             --a-blue: {{ $themeVars['--a-blue'] }};
             --a-warn: #f59e0b;
             --a-danger: #ef4444;
+            --a-alert-ok-bg: {{ $isLightAdminTheme ? '#ecfdf5' : 'rgba(46, 229, 168, 0.12)' }};
+            --a-alert-ok-border: {{ $isLightAdminTheme ? '#059669' : 'var(--a-accent)' }};
+            --a-alert-ok-text: {{ $isLightAdminTheme ? '#065f46' : '#bff7e2' }};
+            --a-alert-err-bg: {{ $isLightAdminTheme ? '#fef2f2' : 'rgba(239, 68, 68, 0.14)' }};
+            --a-alert-err-border: {{ $isLightAdminTheme ? '#dc2626' : 'var(--a-danger)' }};
+            --a-alert-err-text: {{ $isLightAdminTheme ? '#991b1b' : '#fecaca' }};
+            --a-badge-ok-bg: {{ $isLightAdminTheme ? '#d1fae5' : 'rgba(46, 229, 168, 0.16)' }};
+            --a-badge-ok-text: {{ $isLightAdminTheme ? '#065f46' : 'var(--a-accent)' }};
+            --a-badge-warn-bg: {{ $isLightAdminTheme ? '#fef3c7' : 'rgba(245, 158, 11, 0.18)' }};
+            --a-badge-warn-text: {{ $isLightAdminTheme ? '#92400e' : '#fbbf24' }};
+            --a-badge-danger-bg: {{ $isLightAdminTheme ? '#fee2e2' : 'rgba(239, 68, 68, 0.2)' }};
+            --a-badge-danger-text: {{ $isLightAdminTheme ? '#991b1b' : '#fca5a5' }};
+            --a-btn-primary-text: {{ $isLightAdminTheme ? '#ffffff' : '#07130f' }};
+            --a-btn-blue-text: {{ $isLightAdminTheme ? '#ffffff' : '#07131a' }};
         }
         .admin-site-banner {
             display: flex;
@@ -126,8 +141,8 @@
             text-decoration: none;
         }
         .btn:hover { opacity: 0.9; text-decoration: none; }
-        .btn-primary { background: var(--a-accent); color: #07130f; }
-        .btn-blue { background: var(--a-blue); color: #07131a; }
+        .btn-primary { background: var(--a-accent); color: var(--a-btn-primary-text); }
+        .btn-blue { background: var(--a-blue); color: var(--a-btn-blue-text); }
         .btn-warn { background: var(--a-warn); color: #1a1000; }
         .btn-danger { background: var(--a-danger); color: #fff; }
         .btn-ghost { background: var(--a-panel-2); color: var(--a-text); border-color: var(--a-border); }
@@ -156,14 +171,14 @@
             font-size: 0.74rem;
             font-weight: 700;
         }
-        .badge-ok { background: rgba(46, 229, 168, 0.16); color: var(--a-accent); }
-        .badge-warn { background: rgba(245, 158, 11, 0.18); color: var(--a-warn); }
-        .badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .badge-ok { background: var(--a-badge-ok-bg); color: var(--a-badge-ok-text); }
+        .badge-warn { background: var(--a-badge-warn-bg); color: var(--a-badge-warn-text); }
+        .badge-danger { background: var(--a-badge-danger-bg); color: var(--a-badge-danger-text); }
         .badge-muted { background: var(--a-panel-2); color: var(--a-muted); }
 
-        .alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 0.9rem; }
-        .alert-ok { background: rgba(46, 229, 168, 0.12); border: 1px solid var(--a-accent); color: #bff7e2; }
-        .alert-err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--a-danger); color: #fecaca; }
+        .alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; font-size: 0.9rem; font-weight: 500; }
+        .alert-ok { background: var(--a-alert-ok-bg); border: 1px solid var(--a-alert-ok-border); color: var(--a-alert-ok-text); }
+        .alert-err { background: var(--a-alert-err-bg); border: 1px solid var(--a-alert-err-border); color: var(--a-alert-err-text); }
 
         @media (max-width: 960px) {
             body { flex-direction: column; }
@@ -321,7 +336,7 @@
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
             @if(!empty($yapUpdateInfo['has_update']))
                 <a href="{{ $yapUpdateInfo['downloads_url'] }}" target="_blank" rel="noopener"
-                   style="font-size:0.76rem;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.5);color:#fbbf24;text-decoration:none;">
+                   style="font-size:0.76rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--a-badge-warn-bg);border:1px solid rgba(245,158,11,0.5);color:var(--a-badge-warn-text);text-decoration:none;">
                     🆕 {{ __('新バージョン v:ver が公開されています ↗', ['ver' => $yapUpdateInfo['latest']]) }}
                 </a>
             @endif

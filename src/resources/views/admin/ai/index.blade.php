@@ -27,7 +27,7 @@
             <label>{{ __('Gemini API キー（変更する場合のみ入力）') }}</label>
             <input type="password" name="gemini_api_key" class="input" autocomplete="new-password" placeholder="AIza...">
             @if($ai['has_api_key'])
-                <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:0.82rem;color:#fca5a5;cursor:pointer;">
+                <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:0.82rem;color:var(--a-badge-danger-text);cursor:pointer;">
                     <input type="checkbox" name="clear_api_key" value="1"> {{ __('登録済みの API キーを削除して未設定に戻す') }}
                 </label>
             @endif
