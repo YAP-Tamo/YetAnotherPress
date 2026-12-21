@@ -44,7 +44,7 @@ class ShopController extends Controller
             'isStudioPreview' => false,
             'currentLang' => $lang,
             'langPrefix' => $lang === 'ja' ? '' : '/' . $lang,
-            'languages' => TranslationService::LANGUAGES,
+            'languages' => TranslationService::publicLanguages(),
             'ui' => TranslationService::uiLabels($lang),
             'pathWithoutLang' => '/shop',
             'adSettings' => AdManager::settings(),

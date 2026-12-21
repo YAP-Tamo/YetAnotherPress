@@ -1,7 +1,7 @@
 <?php echo '<?xml version="1.0" encoding="UTF-8"?>'; ?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-    @php $allLangs = array_keys(\App\Services\TranslationService::LANGUAGES); @endphp
+    @php $allLangs = array_keys(\App\Services\TranslationService::publicLanguages()); @endphp
 
     @foreach($allLangs as $lc)
     <url>
@@ -17,7 +17,8 @@
         @php
             $basePath = ($post->type === 'page' ? '/page/' : '/post/') . $post->slug;
             $trLangs = $post->translations->pluck('lang')->all();
-            $available = array_values(array_unique(array_merge(['ja'], $trLangs)));
+            $available = array_values(array_intersect($allLangs, array_unique(array_merge(['ja'], $trLangs))));
+            if (empty($available)) { $available = ['ja']; }
         @endphp
         @foreach($available as $lc)
         <url>

@@ -109,6 +109,64 @@
         </div>
         @endif
 
+        <div id="public-lang-switcher" class="field" style="padding:14px 16px;border-radius:10px;background:var(--a-bg);border:1px solid var(--a-border);">
+            <label style="font-size:0.9rem;font-weight:700;color:var(--a-text);margin-bottom:6px;">
+                {{ __('🌐 公開サイトの言語セレクタ表示設定') }}
+            </label>
+            <div style="font-size:0.78rem;color:var(--a-muted);margin-bottom:10px;">
+                {{ __('日本語のみ（単一言語）のサイトでは言語セレクタを非表示に、母国語＋英語など一部言語のみ運用している場合は対象言語だけを選択肢に表示できます。') }}
+            </div>
+            @php
+                $curLangMode = $publicLangMode ?? 'auto';
+                $defLang = \App\Services\TranslationService::defaultLang();
+                $activePub = $activePublicLangs ?? [];
+            @endphp
+            <div style="display:grid;gap:6px;margin-bottom:10px;">
+                <label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--a-text);cursor:pointer;font-size:0.84rem;">
+                    <input type="radio" name="public_lang_switcher_mode" value="auto" @checked($curLangMode === 'auto') onchange="togglePublicLangCustom()">
+                    <span><strong>{{ __('自動（おすすめ）') }}</strong> — {{ __('母国語＋翻訳済みの言語のみ表示（単一言語サイトなら自動非表示）') }}</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--a-text);cursor:pointer;font-size:0.84rem;">
+                    <input type="radio" name="public_lang_switcher_mode" value="custom" @checked($curLangMode === 'custom') onchange="togglePublicLangCustom()">
+                    <span><strong>{{ __('手動で言語を選ぶ') }}</strong> — {{ __('下でチェックした言語だけを表示（母国語のみなら非表示）') }}</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--a-text);cursor:pointer;font-size:0.84rem;">
+                    <input type="radio" name="public_lang_switcher_mode" value="hidden" @checked($curLangMode === 'hidden') onchange="togglePublicLangCustom()">
+                    <span><strong>{{ __('完全に非表示') }}</strong> — {{ __('公開ヘッダーの言語セレクタを常に消す（単一言語サイト向け）') }}</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;margin:0;color:var(--a-text);cursor:pointer;font-size:0.84rem;">
+                    <input type="radio" name="public_lang_switcher_mode" value="all" @checked($curLangMode === 'all') onchange="togglePublicLangCustom()">
+                    <span><strong>{{ __('全11か国語を常に表示') }}</strong></span>
+                </label>
+            </div>
+            <div id="public-lang-custom-box" style="display:{{ $curLangMode === 'custom' ? 'flex' : 'none' }};flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:8px;background:var(--a-panel);border:1px solid var(--a-border);margin-bottom:10px;">
+                @foreach($languages ?? [] as $lc => $linfo)
+                    @php $isDef = ($lc === $defLang); @endphp
+                    <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:0.8rem;color:var(--a-text);cursor:{{ $isDef ? 'default' : 'pointer' }};opacity:{{ $isDef ? '0.85' : '1' }};">
+                        <input type="checkbox" name="public_enabled_langs[]" value="{{ $lc }}" @checked($isDef || in_array($lc, $publicEnabledLangs ?? [], true)) @if($isDef) onclick="return false;" @endif>
+                        {{ $linfo['flag'] }} {{ $linfo['native'] }} ({{ $lc }})@if($isDef) [{{ __('母国語') }}]@endif
+                    </label>
+                @endforeach
+            </div>
+            <div style="font-size:0.78rem;color:var(--a-muted);">
+                {{ __('現在の公開表示:') }}
+                @if(count($activePub) <= 1)
+                    <span class="badge badge-muted">{{ __('言語セレクタ非表示（単一言語のみ）') }}</span>
+                @else
+                    @foreach($activePub as $alc => $ainfo)
+                        <span class="badge badge-ok" style="margin-right:3px;">{{ $ainfo['flag'] }} {{ $alc }}</span>
+                    @endforeach
+                @endif
+            </div>
+        </div>
+        <script>
+        function togglePublicLangCustom() {
+            var sel = document.querySelector('input[name="public_lang_switcher_mode"]:checked');
+            var box = document.getElementById('public-lang-custom-box');
+            if (box && sel) box.style.display = sel.value === 'custom' ? 'flex' : 'none';
+        }
+        </script>
+
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             <button type="submit" class="btn btn-primary">{{ __('設定を保存する') }}</button>
         </div>

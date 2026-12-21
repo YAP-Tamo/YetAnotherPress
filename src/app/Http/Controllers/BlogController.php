@@ -244,7 +244,7 @@ class BlogController extends Controller
             'currentLang' => $lang,
             'displayTz' => TranslationService::timezoneFor($lang),
             'langPrefix' => $langPrefix,
-            'languages' => TranslationService::LANGUAGES,
+            'languages' => TranslationService::publicLanguages(),
             'ui' => TranslationService::uiLabels($lang),
             'pathWithoutLang' => $pathWithoutLang,
             'adSettings' => AdManager::settings(),

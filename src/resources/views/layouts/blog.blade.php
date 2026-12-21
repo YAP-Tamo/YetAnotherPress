@@ -37,7 +37,7 @@
             gtag('config', '{{ $corp['ga4_measurement_id'] }}');
         </script>
     @endif
-    @if(!empty($languages) && isset($pathWithoutLang))
+    @if(!empty($languages) && count($languages) > 1 && isset($pathWithoutLang))
         @foreach($languages as $lc => $linfo)
             @php $altPath = $lc === 'ja' ? $pathWithoutLang : '/' . $lc . ($pathWithoutLang === '/' ? '' : $pathWithoutLang); @endphp
             <link rel="alternate" hreflang="{{ $lc }}" href="{{ url($altPath) }}">
@@ -1043,7 +1043,7 @@
                 @auth
                     <a href="{{ route('admin.dashboard') }}" class="nav-admin-link">{{ $currentLang === "ja" ? "管理画面" : "Admin" }}</a>
                 @endauth
-                @if(!empty($languages))
+                @if(!empty($languages) && count($languages) > 1)
                     <label class="lang-switcher" title="Language / 言語切替">
                         <span>🌐</span>
                         <select aria-label="Language" onchange="if(this.value) window.location.href=this.value;">
@@ -1080,7 +1080,7 @@
                 @auth
                     <a href="{{ route('admin.dashboard') }}" class="nav-admin-link">{{ $currentLang === "ja" ? "管理画面" : "Admin" }}</a>
                 @endauth
-                @if(!empty($languages))
+                @if(!empty($languages) && count($languages) > 1)
                     <label class="lang-switcher" title="Language / 言語切替">
                         <span>🌐</span>
                         <select aria-label="Language" onchange="if(this.value) window.location.href=this.value;">

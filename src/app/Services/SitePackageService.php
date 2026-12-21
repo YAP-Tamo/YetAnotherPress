@@ -33,6 +33,8 @@ class SitePackageService
         'sample_notice_banner',
         'comments_enabled',
         'comments_auto_approve',
+        'public_lang_switcher_mode',
+        'public_enabled_langs',
     ];
 
     /**
@@ -204,7 +206,7 @@ class SitePackageService
 
         $manifest = [
             'format_version' => self::FORMAT_VERSION,
-            'yap_version' => config('app.version', '0.9.29-beta'),
+            'yap_version' => config('app.version', '0.9.30-beta'),
             'pack_name' => $packName,
             'pack_description' => $packDesc,
             'exported_at' => now()->toIso8601String(),

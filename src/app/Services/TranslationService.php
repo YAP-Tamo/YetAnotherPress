@@ -64,6 +64,91 @@ class TranslationService
     }
 
     /**
+     * Resolve languages that should be shown in the public language switcher, hreflang tags, and sitemap.
+     *
+     * Modes (site_settings key: public_lang_switcher_mode):
+     * - auto (default): native/default language + languages with actual site/post translations (or explicitly checked auto-translate targets).
+     *                   If only 1 language exists, the public switcher is automatically hidden.
+     * - custom: native/default language + admin-selected languages (site_settings key: public_enabled_langs).
+     * - hidden: native/default language only (hides the public language switcher completely).
+     * - all: all 11 supported languages.
+     */
+    public static function publicLanguages(): array
+    {
+        $default = self::defaultLang();
+        $mode = strtolower(trim((string) SiteSetting::getValue('public_lang_switcher_mode', 'auto')));
+
+        if ($mode === 'hidden') {
+            return [$default => self::LANGUAGES[$default]];
+        }
+
+        if ($mode === 'all') {
+            return self::LANGUAGES;
+        }
+
+        if ($mode === 'custom') {
+            $raw = json_decode((string) SiteSetting::getValue('public_enabled_langs', '[]'), true);
+            $codes = is_array($raw) ? array_values(array_intersect($raw, self::supportedCodes())) : [];
+            if (!in_array($default, $codes, true)) {
+                array_unshift($codes, $default);
+            }
+            $result = [];
+            foreach (self::LANGUAGES as $lc => $meta) {
+                if (in_array($lc, $codes, true)) {
+                    $result[$lc] = $meta;
+                }
+            }
+            return $result ?: [$default => self::LANGUAGES[$default]];
+        }
+
+        // Default: 'auto' — native language + languages that have actual translations (or explicit auto-translate targets)
+        $active = [$default => true];
+
+        try {
+            if (Schema::hasTable('site_translations')) {
+                foreach (SiteTranslation::query()->distinct()->pluck('lang') as $lc) {
+                    if (isset(self::LANGUAGES[$lc])) {
+                        $active[$lc] = true;
+                    }
+                }
+            }
+            if (Schema::hasTable('post_translations')) {
+                $postLangs = PostTranslation::query()
+                    ->whereHas('post', fn ($q) => $q->where('status', 'published'))
+                    ->distinct()
+                    ->pluck('lang');
+                foreach ($postLangs as $lc) {
+                    if (isset(self::LANGUAGES[$lc])) {
+                        $active[$lc] = true;
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            // Safe fallback if DB tables aren't migrated yet
+        }
+
+        if (SiteSetting::getValue('auto_translate_post_on_publish', '0') === '1') {
+            $autoLangs = json_decode((string) SiteSetting::getValue('auto_translate_post_langs', '[]'), true);
+            if (is_array($autoLangs)) {
+                foreach ($autoLangs as $lc) {
+                    if (isset(self::LANGUAGES[$lc])) {
+                        $active[$lc] = true;
+                    }
+                }
+            }
+        }
+
+        $result = [];
+        foreach (self::LANGUAGES as $lc => $meta) {
+            if (!empty($active[$lc])) {
+                $result[$lc] = $meta;
+            }
+        }
+
+        return $result ?: [$default => self::LANGUAGES[$default]];
+    }
+
+    /**
      * Resolve display timezone expected by readers of each supported language.
      * English and unknown locales use UTC.
      */

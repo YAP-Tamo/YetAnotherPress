@@ -355,6 +355,9 @@
                 <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_excerpt" @checked($activeConfig['sections']['show_excerpt'] ?? true)> {{ __('記事カードの抜粋文') }}</label>
                 <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_author" @checked($activeConfig['sections']['show_author'] ?? true)> {{ __('著者名') }}</label>
                 <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;"><input type="checkbox" data-path="sections.show_reading_time" @checked($activeConfig['sections']['show_reading_time'] ?? true)> {{ __('読了目安時間') }}</label>
+                <div style="font-size:0.76rem;color:var(--a-muted);margin-top:4px;">
+                    🌐 {{ __('言語セレクタの表示・非表示や対象言語の絞り込みは') }} <a href="{{ route('admin.ai.index') }}#public-lang-switcher">{{ __('AI・多言語設定へ ↗') }}</a>
+                </div>
             </div>
 
             <div class="field" style="padding-top:8px;border-top:1px solid var(--a-border);">

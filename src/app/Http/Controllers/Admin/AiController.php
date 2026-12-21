@@ -32,6 +32,9 @@ class AiController extends Controller
             'autoTranslateSite' => SiteSetting::getValue('auto_translate_site_on_change', '0') === '1',
             'autoTranslatePost' => SiteSetting::getValue('auto_translate_post_on_publish', '0') === '1',
             'autoTranslateLangs' => json_decode((string) SiteSetting::getValue('auto_translate_post_langs', '[]'), true) ?: [],
+            'publicLangMode' => SiteSetting::getValue('public_lang_switcher_mode', 'auto'),
+            'publicEnabledLangs' => json_decode((string) SiteSetting::getValue('public_enabled_langs', '[]'), true) ?: [],
+            'activePublicLangs' => TranslationService::publicLanguages(),
         ]);
     }
 
@@ -63,6 +66,17 @@ class AiController extends Controller
             ? array_values(array_intersect($rawLangs, TranslationService::supportedCodes()))
             : [];
         SiteSetting::setValue('auto_translate_post_langs', json_encode($validLangs));
+
+        $langMode = (string) $request->input('public_lang_switcher_mode', 'auto');
+        if (!in_array($langMode, ['auto', 'custom', 'hidden', 'all'], true)) {
+            $langMode = 'auto';
+        }
+        SiteSetting::setValue('public_lang_switcher_mode', $langMode);
+        $rawPubLangs = $request->input('public_enabled_langs', []);
+        $validPubLangs = is_array($rawPubLangs)
+            ? array_values(array_intersect($rawPubLangs, TranslationService::supportedCodes()))
+            : [];
+        SiteSetting::setValue('public_enabled_langs', json_encode($validPubLangs));
 
         SecurityLog::record('admin_action', 'info', [
             'action' => 'ai_settings_updated',
