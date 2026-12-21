@@ -15,6 +15,10 @@
     <h3 style="margin-bottom:10px;font-size:1rem;">{{ __('Discord 通知設定（コメント・メッセージ・ダウンロード通知）') }}</h3>
     <p style="font-size:0.84rem;color:var(--a-muted);margin-bottom:12px;">
         {{ __('Discord チャンネルの Webhook URL を登録すると、記事や自己紹介ページにコメント／メッセージが届いた際や、配布ファイルがダウンロードされた際にリアルタイム通知します（空欄で保存すると無効化）。') }}
+        @if(auth()->user()->isAdmin())
+            <br>📧 {{ __('メール（SMTP）・Slack / Google Chat・ntfy・汎用 Webhook の設定やイベント別ON/OFFは') }}
+            <a href="{{ route('admin.notifications.index') }}" style="font-weight:700;">{{ __('🔔 通知設定ページへ ↗') }}</a>
+        @endif
     </p>
     <form action="{{ route('admin.comments.notification') }}" method="post" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
         @csrf

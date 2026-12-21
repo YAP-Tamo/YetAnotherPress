@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DownloadController;
 use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\PollController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
@@ -246,6 +247,12 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');
         Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications', [NotificationController::class, 'update'])->name('notifications.update');
+        Route::post('/notifications/test/{channel}', [NotificationController::class, 'test'])
+            ->middleware('throttle:10,1')
+            ->name('notifications.test');
 
         Route::get('/ai', [AiController::class, 'index'])->name('ai.index');
         Route::post('/ai/settings', [AiController::class, 'updateSettings'])->name('ai.settings');

@@ -25,11 +25,6 @@ class DiscordNotifier
 
     public static function notifyComment(Comment $comment, Post $post): bool
     {
-        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
-        if (!self::isValidWebhookUrl($webhookUrl)) {
-            return false;
-        }
-
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
         $targetType = $post->type === 'page' ? '固定ページ' : '記事';
         $targetUrl = $post->type === 'page'
@@ -41,25 +36,20 @@ class DiscordNotifier
         $authorInfo = $comment->author_name . ($comment->author_email ? " ({$comment->author_email})" : '');
         $bodySnippet = Str::limit(trim($comment->body), 900);
 
-        $payload = [
-            'username' => $siteTitle,
-            'content' => "💬 **新しいコメント／メッセージが届きました！**",
-            'embeds' => [[
-                'title' => "[{$targetType}] {$post->title}",
-                'url' => $targetUrl . '#comments',
-                'color' => 0x1DB954,
-                'fields' => [
-                    ['name' => '投稿者', 'value' => $authorInfo, 'inline' => true],
-                    ['name' => '状態', 'value' => $statusLabel, 'inline' => true],
-                    ['name' => '内容', 'value' => $bodySnippet !== '' ? $bodySnippet : '(本文なし)', 'inline' => false],
-                    ['name' => '管理画面', 'value' => "[コメント管理を開く]({$adminUrl})", 'inline' => false],
-                ],
-                'timestamp' => now()->toIso8601String(),
-                'footer' => ['text' => 'YetAnotherPress Discord Notifier'],
-            ]],
-        ];
-
-        return self::postPayload($webhookUrl, $payload);
+        return NotificationDispatcher::dispatch('comment', [
+            'site_title' => $siteTitle,
+            'headline' => '💬 **新しいコメント／メッセージが届きました！**',
+            'title' => "[{$targetType}] {$post->title}",
+            'url' => $targetUrl . '#comments',
+            'color' => 0x1DB954,
+            'fields' => [
+                ['name' => '投稿者', 'value' => $authorInfo, 'inline' => true],
+                ['name' => '状態', 'value' => $statusLabel, 'inline' => true],
+                ['name' => '内容', 'value' => $bodySnippet !== '' ? $bodySnippet : '(本文なし)', 'inline' => false],
+                ['name' => '管理画面', 'value' => "[コメント管理を開く]({$adminUrl})", 'inline' => false],
+            ],
+            'footer' => 'YetAnotherPress Notifier',
+        ]);
     }
 
     public static function notifyDownload(
@@ -68,11 +58,6 @@ class DiscordNotifier
         ?string $siteLang = null,
         ?string $countryCode = null
     ): bool {
-        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
-        if (!self::isValidWebhookUrl($webhookUrl)) {
-            return false;
-        }
-
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
         $titleWithVer = $download->title . ($download->version ? " ({$download->version})" : '');
         $downloadsUrl = route('blog.downloads');
@@ -96,20 +81,15 @@ class DiscordNotifier
             $fields[] = ['name' => 'アクセス元 IP', 'value' => $ipAddress, 'inline' => true];
         }
 
-        $payload = [
-            'username' => $siteTitle,
-            'content' => "📦 **配布ファイルがダウンロードされました！**",
-            'embeds' => [[
-                'title' => $titleWithVer,
-                'url' => $downloadsUrl,
-                'color' => 0x0EA5E9,
-                'fields' => $fields,
-                'timestamp' => now()->toIso8601String(),
-                'footer' => ['text' => 'YetAnotherPress Discord Notifier'],
-            ]],
-        ];
-
-        return self::postPayload($webhookUrl, $payload);
+        return NotificationDispatcher::dispatch('download', [
+            'site_title' => $siteTitle,
+            'headline' => '📦 **配布ファイルがダウンロードされました！**',
+            'title' => $titleWithVer,
+            'url' => $downloadsUrl,
+            'color' => 0x0EA5E9,
+            'fields' => $fields,
+            'footer' => 'YetAnotherPress Notifier',
+        ]);
     }
 
     private static function formatLangLabel(string $lang): string
@@ -204,11 +184,6 @@ class DiscordNotifier
 
     public static function notifyApiPost(Post $post, string $actionLabel, string $tokenName): bool
     {
-        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
-        if (!self::isValidWebhookUrl($webhookUrl)) {
-            return false;
-        }
-
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
         $editUrl = route('admin.posts.edit', $post);
         $publicUrl = $post->type === 'page'
@@ -229,44 +204,34 @@ class DiscordNotifier
             $fields[] = ['name' => '公開 URL', 'value' => $publicUrl, 'inline' => false];
         }
 
-        $payload = [
-            'username' => $siteTitle,
-            'content' => "🤖 **Web API 経由で記事が{$actionLabel}されました！**",
-            'embeds' => [[
-                'title' => $post->title,
-                'url' => $post->status === 'published' ? $publicUrl : $editUrl,
-                'color' => 0x8B5CF6,
-                'fields' => $fields,
-                'timestamp' => now()->toIso8601String(),
-                'footer' => ['text' => 'YetAnotherPress Web API'],
-            ]],
-        ];
-
-        return self::postPayload($webhookUrl, $payload);
+        return NotificationDispatcher::dispatch('api_post', [
+            'site_title' => $siteTitle,
+            'headline' => "🤖 **Web API 経由で記事が{$actionLabel}されました！**",
+            'title' => $post->title,
+            'url' => $post->status === 'published' ? $publicUrl : $editUrl,
+            'color' => 0x8B5CF6,
+            'fields' => $fields,
+            'footer' => 'YetAnotherPress Web API',
+        ]);
     }
 
     public static function notifyInquiry(Inquiry $inq): bool
     {
-        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
-        if (!self::isValidWebhookUrl($webhookUrl)) return false;
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
 
-        return self::postPayload($webhookUrl, [
-            'username' => $siteTitle,
-            'content' => '📩 **新しいお問い合わせが届きました！**',
-            'embeds' => [[
-                'title' => $inq->subject,
-                'url' => route('admin.inquiries.index'),
-                'color' => 0x2563EB,
-                'fields' => [
-                    ['name' => '会社名 / お名前', 'value' => trim(($inq->company ? $inq->company . ' / ' : '') . $inq->name), 'inline' => true],
-                    ['name' => 'メール / 電話', 'value' => $inq->email . ($inq->phone ? " / {$inq->phone}" : ''), 'inline' => true],
-                    ['name' => '種別', 'value' => Inquiry::CATEGORIES[$inq->category] ?? $inq->category, 'inline' => true],
-                    ['name' => '内容', 'value' => Str::limit($inq->message, 900), 'inline' => false],
-                ],
-                'timestamp' => now()->toIso8601String(),
-                'footer' => ['text' => 'YetAnotherPress Contact Center'],
-            ]],
+        return NotificationDispatcher::dispatch('inquiry', [
+            'site_title' => $siteTitle,
+            'headline' => '📩 **新しいお問い合わせが届きました！**',
+            'title' => $inq->subject,
+            'url' => route('admin.inquiries.index'),
+            'color' => 0x2563EB,
+            'fields' => [
+                ['name' => '会社名 / お名前', 'value' => trim(($inq->company ? $inq->company . ' / ' : '') . $inq->name), 'inline' => true],
+                ['name' => 'メール / 電話', 'value' => $inq->email . ($inq->phone ? " / {$inq->phone}" : ''), 'inline' => true],
+                ['name' => '種別', 'value' => Inquiry::CATEGORIES[$inq->category] ?? $inq->category, 'inline' => true],
+                ['name' => '内容', 'value' => Str::limit($inq->message, 900), 'inline' => false],
+            ],
+            'footer' => 'YetAnotherPress Contact Center',
         ]);
     }
 
@@ -276,8 +241,6 @@ class DiscordNotifier
         ?string $siteLang = null,
         ?string $countryCode = null
     ): bool {
-        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
-        if (!self::isValidWebhookUrl($webhookUrl)) return false;
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
 
         $fields = [
@@ -292,66 +255,53 @@ class DiscordNotifier
             $fields[] = ['name' => '国 / 地域', 'value' => $countryLabel, 'inline' => true];
         }
 
-        return self::postPayload($webhookUrl, [
-            'username' => $siteTitle,
-            'content' => '📄 **資料ダウンロード（リード獲得）がありました！**',
-            'embeds' => [[
-                'title' => $dl->title,
-                'url' => route('admin.inquiries.index'),
-                'color' => 0x10B981,
-                'fields' => $fields,
-                'timestamp' => now()->toIso8601String(),
-                'footer' => ['text' => 'YetAnotherPress Lead Capture'],
-            ]],
+        return NotificationDispatcher::dispatch('download_lead', [
+            'site_title' => $siteTitle,
+            'headline' => '📄 **資料ダウンロード（リード獲得）がありました！**',
+            'title' => $dl->title,
+            'url' => route('admin.inquiries.index'),
+            'color' => 0x10B981,
+            'fields' => $fields,
+            'footer' => 'YetAnotherPress Lead Capture',
         ]);
     }
 
     public static function notifyReviewRequest(Post $post, string $authorName): bool
     {
-        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
-        if (!self::isValidWebhookUrl($webhookUrl)) return false;
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
 
-        return self::postPayload($webhookUrl, [
-            'username' => $siteTitle,
-            'content' => '📝 **記事の公開承認リクエスト（レビュー待ち）が提出されました！**',
-            'embeds' => [[
-                'title' => $post->title,
-                'url' => route('admin.posts.edit', $post),
-                'color' => 0xF59E0B,
-                'fields' => [
-                    ['name' => '提出者', 'value' => $authorName, 'inline' => true],
-                    ['name' => '確認・承認リンク', 'value' => '[管理画面でレビューする](' . route('admin.posts.edit', $post) . ')', 'inline' => false],
-                ],
-                'timestamp' => now()->toIso8601String(),
-                'footer' => ['text' => 'YetAnotherPress Approval Workflow'],
-            ]],
+        return NotificationDispatcher::dispatch('review', [
+            'site_title' => $siteTitle,
+            'headline' => '📝 **記事の公開承認リクエスト（レビュー待ち）が提出されました！**',
+            'title' => $post->title,
+            'url' => route('admin.posts.edit', $post),
+            'color' => 0xF59E0B,
+            'fields' => [
+                ['name' => '提出者', 'value' => $authorName, 'inline' => true],
+                ['name' => '確認・承認リンク', 'value' => '[管理画面でレビューする](' . route('admin.posts.edit', $post) . ')', 'inline' => false],
+            ],
+            'footer' => 'YetAnotherPress Approval Workflow',
         ]);
     }
 
     public static function notifyOrderPaid(Order $order): bool
     {
-        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
-        if (!self::isValidWebhookUrl($webhookUrl)) return false;
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
 
         $itemsSummary = $order->items->map(fn ($it) => "• {$it->product_name} × {$it->quantity} (¥" . number_format($it->unit_price_jpy * $it->quantity) . ")")->implode("\n");
 
-        return self::postPayload($webhookUrl, [
-            'username' => $siteTitle,
-            'content' => "🛒 **新しい注文が決済完了しました！（¥" . number_format($order->total_jpy) . "）**",
-            'embeds' => [[
-                'title' => "注文番号: {$order->order_number}",
-                'url' => route('admin.shop.index'),
-                'color' => 0x16A34A,
-                'fields' => [
-                    ['name' => '購入者', 'value' => "{$order->customer_name} ({$order->customer_email})", 'inline' => true],
-                    ['name' => '合計金額', 'value' => '¥' . number_format($order->total_jpy) . ($order->shipping_jpy > 0 ? ' (送料 ¥' . number_format($order->shipping_jpy) . ' 込)' : ' (送料無料)'), 'inline' => true],
-                    ['name' => '購入商品', 'value' => Str::limit($itemsSummary, 900), 'inline' => false],
-                ],
-                'timestamp' => now()->toIso8601String(),
-                'footer' => ['text' => 'YetAnotherPress Secure Shop'],
-            ]],
+        return NotificationDispatcher::dispatch('order', [
+            'site_title' => $siteTitle,
+            'headline' => "🛒 **新しい注文が決済完了しました！（¥" . number_format($order->total_jpy) . "）**",
+            'title' => "注文番号: {$order->order_number}",
+            'url' => route('admin.shop.index'),
+            'color' => 0x16A34A,
+            'fields' => [
+                ['name' => '購入者', 'value' => "{$order->customer_name} ({$order->customer_email})", 'inline' => true],
+                ['name' => '合計金額', 'value' => '¥' . number_format($order->total_jpy) . ($order->shipping_jpy > 0 ? ' (送料 ¥' . number_format($order->shipping_jpy) . ' 込)' : ' (送料無料)'), 'inline' => true],
+                ['name' => '購入商品', 'value' => Str::limit($itemsSummary, 900), 'inline' => false],
+            ],
+            'footer' => 'YetAnotherPress Secure Shop',
         ]);
     }
 
@@ -387,61 +337,47 @@ class DiscordNotifier
      */
     public static function notifyReservation(\App\Models\Reservation $res, string $event = 'created'): bool
     {
-        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
-        if (!self::isValidWebhookUrl($webhookUrl)) {
-            return false;
-        }
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
         $serviceTitle = $res->service?->title ?? ('Service #' . $res->service_id);
         $isCancel = $event === 'cancelled';
 
-        return self::postPayload($webhookUrl, [
-            'username' => $siteTitle,
-            'content' => $isCancel
+        return NotificationDispatcher::dispatch('reservation', [
+            'site_title' => $siteTitle,
+            'headline' => $isCancel
                 ? '🗓️ **予約がキャンセルされました（匿名通知）**'
                 : '📅 **新しい予約が入りました（個人情報非送信・暗号化保護済）**',
-            'embeds' => [[
-                'title' => $serviceTitle,
-                'url' => route('admin.reservations.index'),
-                'color' => $isCancel ? 0xEF4444 : 0x10B981,
-                'fields' => [
-                    ['name' => '予約コード', 'value' => '`' . $res->reservation_code . '`', 'inline' => true],
-                    ['name' => '日時', 'value' => $res->reserved_date->format('Y-m-d') . ' ' . $res->time_slot, 'inline' => true],
-                    ['name' => '人数', 'value' => $res->party_size . ' 名', 'inline' => true],
-                    ['name' => 'ステータス', 'value' => $res->status, 'inline' => true],
-                    ['name' => 'プライバシー保護', 'value' => '🔒 氏名・連絡先はDB内でAES-256暗号化済み。管理画面で復号確認してください。', 'inline' => false],
-                ],
-                'timestamp' => now()->toIso8601String(),
-                'footer' => ['text' => 'YetAnotherPress Privacy-First Reservation'],
-            ]],
+            'title' => $serviceTitle,
+            'url' => route('admin.reservations.index'),
+            'color' => $isCancel ? 0xEF4444 : 0x10B981,
+            'fields' => [
+                ['name' => '予約コード', 'value' => '`' . $res->reservation_code . '`', 'inline' => true],
+                ['name' => '日時', 'value' => $res->reserved_date->format('Y-m-d') . ' ' . $res->time_slot, 'inline' => true],
+                ['name' => '人数', 'value' => $res->party_size . ' 名', 'inline' => true],
+                ['name' => 'ステータス', 'value' => $res->status, 'inline' => true],
+                ['name' => 'プライバシー保護', 'value' => '🔒 氏名・連絡先はDB内でAES-256暗号化済み。管理画面で復号確認してください。', 'inline' => false],
+            ],
+            'footer' => 'YetAnotherPress Privacy-First Reservation',
         ]);
     }
 
     public static function notifyShowcaseSubmission(\App\Models\ShowcaseSubmission $sub): bool
     {
-        $webhookUrl = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
-        if (!self::isValidWebhookUrl($webhookUrl)) {
-            return false;
-        }
         $siteTitle = SiteSetting::getValue('site_title', 'YetAnotherPress');
 
-        return self::postPayload($webhookUrl, [
-            'username' => $siteTitle,
-            'content' => '🌟 **公式サイト「利用されているサイト」への新しい掲載申請が届きました！**',
-            'embeds' => [[
-                'title' => $sub->draft_title,
-                'url' => route('admin.showcase.reviews'),
-                'color' => 0xF59E0B,
-                'fields' => [
-                    ['name' => 'サイト名', 'value' => $sub->site_title, 'inline' => true],
-                    ['name' => 'URL', 'value' => $sub->site_url, 'inline' => true],
-                    ['name' => '申請言語', 'value' => strtoupper($sub->source_lang), 'inline' => true],
-                    ['name' => 'YAP バージョン', 'value' => $sub->yap_version ?: '-', 'inline' => true],
-                    ['name' => '審査ページ', 'value' => '[管理画面で承認 / 却下する](' . route('admin.showcase.reviews') . ')', 'inline' => false],
-                ],
-                'timestamp' => now()->toIso8601String(),
-                'footer' => ['text' => 'YetAnotherPress Official Showcase Network'],
-            ]],
+        return NotificationDispatcher::dispatch('showcase', [
+            'site_title' => $siteTitle,
+            'headline' => '🌟 **公式サイト「利用されているサイト」への新しい掲載申請が届きました！**',
+            'title' => $sub->draft_title,
+            'url' => route('admin.showcase.reviews'),
+            'color' => 0xF59E0B,
+            'fields' => [
+                ['name' => 'サイト名', 'value' => $sub->site_title, 'inline' => true],
+                ['name' => 'URL', 'value' => $sub->site_url, 'inline' => true],
+                ['name' => '申請言語', 'value' => strtoupper($sub->source_lang), 'inline' => true],
+                ['name' => 'YAP バージョン', 'value' => $sub->yap_version ?: '-', 'inline' => true],
+                ['name' => '審査ページ', 'value' => '[管理画面で承認 / 却下する](' . route('admin.showcase.reviews') . ')', 'inline' => false],
+            ],
+            'footer' => 'YetAnotherPress Official Showcase Network',
         ]);
     }
 

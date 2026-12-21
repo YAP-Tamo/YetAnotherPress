@@ -266,6 +266,10 @@
             <span>🌟 {{ __('公式ショーケース') }}</span>
             <span class="badge badge-blue" style="background:rgba(56,189,248,0.18);color:var(--a-blue);">PR</span>
         </a>
+        <a href="{{ route('admin.notifications.index') }}" class="nav-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}">
+            <span>🔔 {{ __('通知設定') }}</span>
+            <span class="badge badge-ok">MAIL</span>
+        </a>
         <a href="{{ route('admin.security.index') }}" class="nav-link {{ request()->routeIs('admin.security.*') ? 'active' : '' }}">
             <span>{{ \App\Services\AdminLocale::t('nav_security') }}</span>
             <span class="badge badge-warn">SOC</span>

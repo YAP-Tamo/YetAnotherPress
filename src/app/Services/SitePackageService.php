@@ -206,7 +206,7 @@ class SitePackageService
 
         $manifest = [
             'format_version' => self::FORMAT_VERSION,
-            'yap_version' => config('app.version', '0.9.30-beta'),
+            'yap_version' => config('app.version', '0.9.31-beta'),
             'pack_name' => $packName,
             'pack_description' => $packDesc,
             'exported_at' => now()->toIso8601String(),

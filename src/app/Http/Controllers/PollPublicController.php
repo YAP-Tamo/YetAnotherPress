@@ -101,24 +101,21 @@ class PollPublicController extends Controller
         ]);
 
         if ($poll->notify_discord) {
-            $webhook = trim((string) SiteSetting::getValue('discord_webhook_url', ''));
-            if ($webhook !== '') {
-                $pollTitle = $poll->title;
-                $totalCnt = $poll->responses()->count();
-                app()->terminating(function () use ($webhook, $pollTitle, $totalCnt, $lang) {
-                    try {
-                        Http::timeout(8)->post($webhook, [
-                            'embeds' => [[
-                                'title' => "🗳️ アンケート新規回答: {$pollTitle}",
-                                'description' => "累計回答数: **{$totalCnt} 件** (言語: `{$lang}`)",
-                                'color' => 0x0F766E,
-                                'timestamp' => now()->toIso8601String(),
-                            ]],
-                        ]);
-                    } catch (\Throwable $e) {
-                    }
-                });
-            }
+            $pollTitle = $poll->title;
+            $totalCnt = $poll->responses()->count();
+            app()->terminating(function () use ($pollTitle, $totalCnt, $lang) {
+                \App\Services\NotificationDispatcher::dispatch('poll', [
+                    'headline' => '🗳️ **アンケートに新しい回答が届きました！**',
+                    'title' => $pollTitle,
+                    'url' => route('admin.polls.index'),
+                    'color' => 0x0F766E,
+                    'fields' => [
+                        ['name' => '累計回答数', 'value' => number_format($totalCnt) . ' 件', 'inline' => true],
+                        ['name' => '回答言語', 'value' => strtoupper($lang), 'inline' => true],
+                    ],
+                    'footer' => 'YetAnotherPress Polls & Surveys',
+                ]);
+            });
         }
 
         $msg = $lang === 'ja' ? 'ご回答ありがとうございました！' : 'Thank you for your response!';
