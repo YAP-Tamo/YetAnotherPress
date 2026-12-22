@@ -505,8 +505,15 @@ PROMPT;
         }
 
         app()->terminating(function () use ($staleLangs) {
+            @ignore_user_abort(true);
+            @set_time_limit(300);
             foreach ($staleLangs as $lang) {
-                self::translateSite($lang);
+                @set_time_limit(60);
+                try {
+                    self::translateSite($lang);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning("Auto-sync site translation failed for {$lang}: " . $e->getMessage());
+                }
             }
         });
     }

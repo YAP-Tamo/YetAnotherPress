@@ -214,7 +214,8 @@ class PostController extends Controller
 
         $postId = $post->id;
         app()->terminating(function () use ($postId, $targets) {
-            @set_time_limit(180);
+            @ignore_user_abort(true);
+            @set_time_limit(300);
             $fresh = Post::find($postId);
             if (!$fresh) {
                 return;
@@ -225,10 +226,11 @@ class PostController extends Controller
                 if (($existing[$lang] ?? null) === $currentHash) {
                     continue;
                 }
+                @set_time_limit(60);
                 try {
                     TranslationService::translatePost($fresh, $lang);
                 } catch (\Throwable $e) {
-                    // continue translating remaining languages
+                    \Illuminate\Support\Facades\Log::warning("Auto-translate post #{$postId} failed for {$lang}: " . $e->getMessage());
                 }
             }
         });

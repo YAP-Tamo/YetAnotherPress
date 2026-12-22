@@ -432,6 +432,8 @@ PROMPT;
         if (GeminiService::hasApiKey()) {
             $postId = $post->id;
             app()->terminating(function () use ($postId) {
+                @ignore_user_abort(true);
+                @set_time_limit(300);
                 $p = Post::find($postId);
                 if (!$p) {
                     return;
@@ -439,7 +441,12 @@ PROMPT;
                 $src = $p->source_lang ?: 'ja';
                 $targets = array_values(array_diff(array_keys(TranslationService::LANGUAGES), [$src]));
                 foreach ($targets as $lang) {
-                    TranslationService::translatePost($p, $lang);
+                    @set_time_limit(60);
+                    try {
+                        TranslationService::translatePost($p, $lang);
+                    } catch (\Throwable $e) {
+                        \Illuminate\Support\Facades\Log::warning("Showcase auto-translate post #{$postId} failed for {$lang}: " . $e->getMessage());
+                    }
                 }
             });
         }
