@@ -37,7 +37,7 @@ class PageView extends Model
             return true;
         }
         return (bool) preg_match(
-            '/(bot|crawl|spider|slurp|mediapartners|bingpreview|facebookexternalhit|twitterbot|discordbot|slackbot|whatsapp|telegrambot|linkedinbot|applebot|gptbot|claudebot|perplexitybot|bytespider|ahrefs|semrush|mj12bot|dotbot|petalbot|yandex|baidu|duckduckbot|headlesschrome|phantomjs|puppeteer|playwright|curl\/|wget\/|python-requests|python-urllib|go-http-client|http_request2|yap-verify)/i',
+            '/(bot|crawl|spider|slurp|mediapartners|bingpreview|googleother|google-inspectiontool|google-extended|google-safety|googleproducer|apis-google|feedfetcher-google|hatchfeed|agent\.meta\.ai|meta-externalagent|meta-webindexer|meta-externalfetcher|facebookexternalhit|facebookcatalog|facebot|link[\s_-]*preview|twitterbot|discordbot|slackbot|whatsapp|telegrambot|linkedinbot|applebot|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-user|claude-web|anthropic-ai|perplexitybot|perplexity-user|cohere-ai|diffbot|omgili|bytespider|ahrefs|semrush|mj12bot|dotbot|petalbot|sogou|exabot|ia_archiver|yandex|baidu|duckduckbot|headlesschrome|phantomjs|puppeteer|playwright|selenium|scrapy|curl\/|wget\/|python-requests|python-urllib|go-http-client|java\/|apache-httpclient|libwww-perl|okhttp|axios\/|node-fetch|http_request2|uptimerobot|pingdom|datadog|check_http|zgrab|masscan|nmap|nikto|sqlmap|yap-verify|yetanotherpress-)/i',
             $ua
         );
     }

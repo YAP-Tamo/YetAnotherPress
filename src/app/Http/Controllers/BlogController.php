@@ -7,6 +7,7 @@ use App\Models\Comment;
 use App\Models\Download;
 use App\Models\DownloadLead;
 use App\Models\Inquiry;
+use App\Models\PageView;
 use App\Models\Post;
 use App\Models\SecurityLog;
 use App\Models\SiteDomain;
@@ -27,14 +28,7 @@ class BlogController extends Controller
 {
     private function isBotRequest(Request $request): bool
     {
-        $ua = trim((string) $request->userAgent());
-        if ($ua === '') {
-            return true;
-        }
-        return (bool) preg_match(
-            '/(bot|crawler|spider|meta-externalagent|meta-webindexer|facebookexternalhit|facebot|slurp|bingpreview|bytespider|claudebot|gptbot|oai-searchbot|chatgpt-user|perplexitybot|applebot|yandex|baiduspider|duckduckbot|semrush|ahrefs|mj12bot|dotbot|petalbot|sogou|exabot|ia_archiver|headlesschrome|phantomjs|puppeteer|playwright|selenium|scrapy|python-requests|python-urllib|go-http-client|java\/|apache-httpclient|curl\/|wget\/|libwww-perl|okhttp|axios\/|node-fetch|uptimerobot|pingdom|datadog|check_http|zgrab|masscan|nmap|nikto|sqlmap)/i',
-            $ua
-        );
+        return PageView::isBotUserAgent($request->userAgent());
     }
 
     private function resolveDownloadLang(Request $request): string
@@ -497,7 +491,7 @@ class BlogController extends Controller
             ->with(['category', 'user', 'tags', 'approvedComments', 'translations'])
             ->firstOrFail();
 
-        if (!$request->boolean('studio_preview')) {
+        if (!$request->boolean('studio_preview') && !$this->isBotRequest($request)) {
             $post->increment('view_count');
         }
 
