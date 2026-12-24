@@ -35,6 +35,7 @@ class BlogController extends Controller
     {
         $candidates = [
             (string) $request->route('lang'),
+            (string) $request->input('lang'),
             (string) $request->query('lang'),
         ];
         $referer = (string) $request->headers->get('referer', '');
@@ -758,10 +759,39 @@ class BlogController extends Controller
         ]));
     }
 
+    public function downloadFileRedirect(Request $request)
+    {
+        $slug = (string) $request->route('slug');
+        $lang = strtolower(trim((string) $request->query('lang', '')));
+        $prefix = ($lang !== '' && $lang !== 'ja' && TranslationService::isSupported($lang)) ? '/' . $lang : '';
+        return redirect($prefix . '/downloads#dl-' . urlencode($slug), 302, [
+            'X-Robots-Tag' => 'noindex, nofollow',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
     public function downloadFile(Request $request)
     {
         $slug = (string) $request->route('slug');
         $dl = Download::where('slug', $slug)->where('is_published', true)->firstOrFail();
+
+        // Verify signed session-bound download token (blocks direct-link scrapers & rotating-proxy bots)
+        $ts = (string) $request->input('_dl_ts', '');
+        $sig = (string) $request->input('_dl_sig', '');
+        $expectedSig = ($ts !== '' && ctype_digit($ts))
+            ? hash_hmac('sha256', "dl:{$slug}:{$ts}:" . session()->getId(), (string) config('app.key'))
+            : '';
+        $age = ($ts !== '' && ctype_digit($ts)) ? (time() - (int) $ts) : -1;
+
+        if ($expectedSig === '' || !hash_equals($expectedSig, $sig) || $age < 0 || $age > 7200) {
+            $lang = strtolower(trim((string) $request->input('lang', '')));
+            $prefix = ($lang !== '' && $lang !== 'ja' && TranslationService::isSupported($lang)) ? '/' . $lang : '';
+            return redirect($prefix . '/downloads#dl-' . urlencode($slug))
+                ->with('error', $lang === 'en'
+                    ? 'Your download token has expired. Please click the download button again.'
+                    : 'ダウンロードトークンの有効期限が切れました。お手数ですがもう一度ダウンロードボタンを押してください。');
+        }
+
         if (!Storage::disk('local')->exists($dl->disk_path)) {
             abort(404, 'ファイルが見つかりません。');
         }
@@ -781,7 +811,7 @@ class BlogController extends Controller
         return Storage::disk('local')->download($dl->disk_path, $dl->original_name, [
             'X-Content-Type-Options' => 'nosniff',
             'X-Robots-Tag' => 'noindex, nofollow',
-            'Cache-Control' => 'private, no-transform',
+            'Cache-Control' => 'private, no-store, no-transform',
         ]);
     }
 }

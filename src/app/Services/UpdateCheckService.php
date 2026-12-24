@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Http;
 
 class UpdateCheckService
 {
-    public const APP_VERSION = '0.9.33-beta';
+    public const APP_VERSION = '0.9.34-beta';
     public const VERSION_ENDPOINT = 'https://yetanotherpress.net/api/v1/version';
     public const CACHE_KEY = 'yap.latest_version_info';
 

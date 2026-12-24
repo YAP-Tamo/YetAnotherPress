@@ -65,9 +65,12 @@ Route::get('/.well-known/yap-showcase-verify.txt', function () {
 Route::get('/downloads', [BlogController::class, 'downloads'])->name('blog.downloads');
 Route::get('/survey/{slug}', [PollPublicController::class, 'show'])->name('polls.show');
 Route::post('/polls/{poll}/vote', [PollPublicController::class, 'vote'])->middleware('throttle:20,1')->name('polls.vote');
-Route::get('/downloads/{slug}/file', [BlogController::class, 'downloadFile'])
+Route::post('/downloads/{slug}/file', [BlogController::class, 'downloadFile'])
     ->middleware('throttle:30,1')
     ->name('blog.downloads.file');
+Route::get('/downloads/{slug}/file', [BlogController::class, 'downloadFileRedirect'])
+    ->middleware('throttle:30,1')
+    ->name('blog.downloads.file.get');
 Route::post('/downloads/{slug}/lead', [BlogController::class, 'captureDownloadLead'])
     ->middleware('throttle:10,1')
     ->name('blog.downloads.lead');

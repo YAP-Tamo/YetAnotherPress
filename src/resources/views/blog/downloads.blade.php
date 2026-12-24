@@ -47,7 +47,12 @@ $du = $dlUiAll[$currentLang ?? 'ja'] ?? $dlUiAll['en'];
     @else
         <div style="display:grid;gap:18px;">
             @foreach($downloads as $dl)
-                <article class="card">
+                @php
+                    $dlTs = (string) time();
+                    $dlSessionId = session()->getId();
+                    $dlSig = hash_hmac('sha256', "dl:{$dl->slug}:{$dlTs}:{$dlSessionId}", (string) config('app.key'));
+                @endphp
+                <article class="card" id="dl-{{ $dl->slug }}">
                     <div class="card-body">
                         <div class="card-meta">
                             <span class="badge-pin">{{ $du['cats'][$dl->category] ?? $dl->category }}</span>
@@ -65,9 +70,15 @@ $du = $dlUiAll[$currentLang ?? 'ja'] ?? $dlUiAll['en'];
                                 <strong>File:</strong> {{ $dl->original_name }}<br>
                                 <strong>SHA-256:</strong> {{ $dl->sha256 }}
                             </div>
-                            <a href="{{ route('blog.downloads.file', $dl->slug) }}{{ !empty($currentLang) && $currentLang !== 'ja' ? '?lang=' . urlencode($currentLang) : '' }}" class="btn-cta" style="white-space:nowrap;">
-                                {{ $du['dl_btn'] }} ({{ $dl->formattedSize() }})
-                            </a>
+                            <form action="{{ route('blog.downloads.file', $dl->slug) }}" method="post" style="margin:0;">
+                                @csrf
+                                <input type="hidden" name="lang" value="{{ $currentLang ?? 'ja' }}">
+                                <input type="hidden" name="_dl_ts" value="{{ $dlTs }}">
+                                <input type="hidden" name="_dl_sig" value="{{ $dlSig }}">
+                                <button type="submit" class="btn-cta" style="white-space:nowrap;cursor:pointer;border:none;">
+                                    {{ $du['dl_btn'] }} ({{ $dl->formattedSize() }})
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </article>
