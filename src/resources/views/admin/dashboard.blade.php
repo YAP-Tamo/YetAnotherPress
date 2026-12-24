@@ -53,7 +53,13 @@
                         <div style="font-size:0.83rem;color:var(--a-muted);line-height:1.6;">💡 {{ $latestWarningLog->guidance() }}</div>
                     @endif
                 </div>
-                <a href="{{ route('admin.security.index', ['severity' => 'alerts']) }}#audit-logs" class="btn btn-ghost btn-sm">{{ __('セキュリティセンターで確認') }}</a>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <a href="{{ route('admin.security.index', ['severity' => 'alerts']) }}#audit-logs" class="btn btn-ghost btn-sm">{{ __('セキュリティセンターで確認') }}</a>
+                    <form action="{{ route('admin.dashboard.dismiss_warnings') }}" method="post" style="margin:0;">
+                        @csrf
+                        <button type="submit" class="btn btn-primary btn-sm">✅ {{ __('確認済みにする') }}</button>
+                    </form>
+                </div>
             </div>
         </div>
     @endif

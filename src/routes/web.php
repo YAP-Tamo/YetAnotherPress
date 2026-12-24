@@ -238,6 +238,7 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
 
     // Security Operations Center & Users (admin only)
     Route::middleware('role:admin')->group(function () {
+        Route::post('/dashboard/dismiss-warnings', [DashboardController::class, 'dismissWarnings'])->name('dashboard.dismiss_warnings');
         Route::get('/security', [SecurityCenterController::class, 'index'])->name('security.index');
         Route::post('/security/audit', [SecurityCenterController::class, 'runAudit'])->name('security.audit');
         Route::post('/security/settings', [SecurityCenterController::class, 'updateSettings'])->name('security.settings');
