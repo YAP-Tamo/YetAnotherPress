@@ -762,8 +762,10 @@ class BlogController extends Controller
     public function downloadFileRedirect(Request $request)
     {
         $slug = (string) $request->route('slug');
-        $lang = strtolower(trim((string) $request->query('lang', '')));
-        $prefix = ($lang !== '' && $lang !== 'ja' && TranslationService::isSupported($lang)) ? '/' . $lang : '';
+        $lang = $this->resolveDownloadLang($request);
+        $prefix = ($lang !== '' && $lang !== 'direct' && $lang !== 'ja' && TranslationService::isSupported($lang))
+            ? '/' . $lang
+            : '';
         return redirect($prefix . '/downloads#dl-' . urlencode($slug), 302, [
             'X-Robots-Tag' => 'noindex, nofollow',
             'Cache-Control' => 'no-store',
@@ -784,10 +786,12 @@ class BlogController extends Controller
         $age = ($ts !== '' && ctype_digit($ts)) ? (time() - (int) $ts) : -1;
 
         if ($expectedSig === '' || !hash_equals($expectedSig, $sig) || $age < 0 || $age > 7200) {
-            $lang = strtolower(trim((string) $request->input('lang', '')));
-            $prefix = ($lang !== '' && $lang !== 'ja' && TranslationService::isSupported($lang)) ? '/' . $lang : '';
+            $lang = $this->resolveDownloadLang($request);
+            $prefix = ($lang !== '' && $lang !== 'direct' && $lang !== 'ja' && TranslationService::isSupported($lang))
+                ? '/' . $lang
+                : '';
             return redirect($prefix . '/downloads#dl-' . urlencode($slug))
-                ->with('error', $lang === 'en'
+                ->with('error', $lang !== 'ja' && $lang !== 'direct'
                     ? 'Your download token has expired. Please click the download button again.'
                     : 'ダウンロードトークンの有効期限が切れました。お手数ですがもう一度ダウンロードボタンを押してください。');
         }
@@ -797,15 +801,21 @@ class BlogController extends Controller
         }
 
         if (!$this->isBotRequest($request)) {
-            $dl->increment('download_count');
-            $dl->refresh();
-            $ip = $request->ip();
-            $dlLang = $this->resolveDownloadLang($request);
-            $cfCountry = $request->header('CF-IPCountry');
+            // Suppress duplicate count & notification within 5 minutes for the same session + file
+            $dedupKey = 'yap.dl_dedup:' . sha1(session()->getId() . ':' . $dl->id);
+            $isFirstInWindow = \Illuminate\Support\Facades\Cache::add($dedupKey, 1, now()->addMinutes(5));
 
-            app()->terminating(function () use ($dl, $ip, $dlLang, $cfCountry) {
-                DiscordNotifier::notifyDownload($dl, $ip, $dlLang, $cfCountry);
-            });
+            if ($isFirstInWindow) {
+                $dl->increment('download_count');
+                $dl->refresh();
+                $ip = \App\Http\Middleware\SecurityGuardMiddleware::resolveClientIp($request);
+                $dlLang = $this->resolveDownloadLang($request);
+                $cfCountry = $request->header('CF-IPCountry');
+
+                app()->terminating(function () use ($dl, $ip, $dlLang, $cfCountry) {
+                    DiscordNotifier::notifyDownload($dl, $ip, $dlLang, $cfCountry);
+                });
+            }
         }
 
         return Storage::disk('local')->download($dl->disk_path, $dl->original_name, [
