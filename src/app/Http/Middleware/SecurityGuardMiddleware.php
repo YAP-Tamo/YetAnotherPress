@@ -13,15 +13,29 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SecurityGuardMiddleware
 {
+    public static function resolveClientIp(?Request $request = null): string
+    {
+        $request = $request ?? request();
+        if (!$request) {
+            return '';
+        }
+        $cfIp = trim((string) $request->header('CF-Connecting-IP', ''));
+        if ($cfIp !== '' && filter_var($cfIp, FILTER_VALIDATE_IP)) {
+            return $cfIp;
+        }
+        return (string) $request->ip();
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
-        $ip = (string) $request->ip();
+        $ip = self::resolveClientIp($request);
         $ua = (string) $request->userAgent();
         $path = '/' . ltrim($request->path(), '/');
         $adminPrefix = '/' . ltrim((string) config('yetanotherpress.admin_path', 'admin'), '/');
         $isAdminArea = $path === $adminPrefix || str_starts_with($path, $adminPrefix . '/');
 
         // 1. Evaluate dynamic WAF rules (cached)
+        $blockedRule = null;
         try {
             $rules = SecurityRule::activeCached();
             foreach ($rules as $rule) {
@@ -32,17 +46,22 @@ class SecurityGuardMiddleware
                     default => false,
                 };
                 if ($matched) {
-                    SecurityLog::record('blocked_request', 'warning', [
-                        'rule_id' => $rule->id,
-                        'rule_type' => $rule->rule_type,
-                        'pattern' => $rule->pattern,
-                        'reason' => $rule->reason,
-                    ]);
-                    abort(403, 'Access denied by YetAnotherPress Security Guard.');
+                    $blockedRule = $rule;
+                    break;
                 }
             }
         } catch (\Throwable $e) {
             // Allow boot before migrations exist
+        }
+
+        if ($blockedRule !== null) {
+            SecurityLog::record('blocked_request', 'warning', [
+                'rule_id' => $blockedRule->id,
+                'rule_type' => $blockedRule->rule_type,
+                'pattern' => $blockedRule->pattern,
+                'reason' => $blockedRule->reason,
+            ]);
+            abort(403, 'Access denied by YetAnotherPress Security Guard.');
         }
 
         // 2. Evaluate Emergency Response Mode (normal | read_only | lockdown)

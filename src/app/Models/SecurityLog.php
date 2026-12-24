@@ -135,7 +135,7 @@ class SecurityLog extends Model
             static::create([
                 'event_type' => $eventType,
                 'severity' => $severity,
-                'ip_address' => $req ? $req->ip() : null,
+                'ip_address' => $req ? \App\Http\Middleware\SecurityGuardMiddleware::resolveClientIp($req) : null,
                 'user_agent' => $req ? mb_substr((string) $req->userAgent(), 0, 250) : null,
                 'path' => $req ? mb_substr('/' . ltrim($req->path(), '/'), 0, 250) : null,
                 'user_id' => $userId ?? auth()->id(),
