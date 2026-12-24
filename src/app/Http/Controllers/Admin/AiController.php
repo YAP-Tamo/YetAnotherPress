@@ -45,6 +45,8 @@ class AiController extends Controller
             'clear_api_key' => ['nullable'],
             'gemini_text_model' => ['required', 'string', 'max:80', 'regex:/^[A-Za-z0-9._\-]+$/'],
             'gemini_image_model' => ['required', 'string', 'max:80', 'regex:/^[A-Za-z0-9._\-]+$/'],
+            'gemini_display_currency' => ['nullable', 'string', 'max:10'],
+            'gemini_currency_rate' => ['nullable', 'numeric', 'min:0.01', 'max:100000'],
             'gemini_usd_jpy' => ['nullable', 'numeric', 'min:50', 'max:500'],
         ]);
 
@@ -56,7 +58,16 @@ class AiController extends Controller
 
         SiteSetting::setValue('gemini_text_model', $data['gemini_text_model']);
         SiteSetting::setValue('gemini_image_model', $data['gemini_image_model']);
-        if (isset($data['gemini_usd_jpy'])) {
+        $dispCur = strtoupper(trim((string) ($data['gemini_display_currency'] ?? 'AUTO')));
+        if ($dispCur !== 'AUTO' && !isset(GeminiService::CURRENCIES[$dispCur])) {
+            $dispCur = 'AUTO';
+        }
+        SiteSetting::setValue('gemini_display_currency', $dispCur);
+        $rawCurRate = trim((string) $request->input('gemini_currency_rate', ''));
+        SiteSetting::setValue('gemini_currency_rate', ($rawCurRate !== '' && is_numeric($rawCurRate)) ? (string) (float) $rawCurRate : '');
+        if ($dispCur === 'JPY' && $rawCurRate !== '' && is_numeric($rawCurRate)) {
+            SiteSetting::setValue('gemini_usd_jpy', (string) (float) $rawCurRate);
+        } elseif (isset($data['gemini_usd_jpy'])) {
             SiteSetting::setValue('gemini_usd_jpy', (string) $data['gemini_usd_jpy']);
         }
         SiteSetting::setValue('auto_translate_site_on_change', $request->boolean('auto_translate_site_on_change') ? '1' : '0');

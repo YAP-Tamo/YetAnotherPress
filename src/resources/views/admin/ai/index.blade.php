@@ -77,9 +77,22 @@
                 </select>
             </div>
             <div class="field">
-                <label>{{ __('円換算レート（料金予測用・円 / USD）') }}</label>
-                <input type="number" name="gemini_usd_jpy" class="input" min="50" max="500" step="1" value="{{ old('gemini_usd_jpy', $ai['usd_jpy']) }}">
+                <label>{{ __('料金表示通貨（USD 基準換算）') }}</label>
+                @php $curMode = old('gemini_display_currency', $ai['currency']['mode'] ?? 'AUTO'); @endphp
+                <select name="gemini_display_currency">
+                    <option value="AUTO" @selected($curMode === 'AUTO')>🌐 {{ __('自動（管理画面の言語に合わせる:') }} {{ $ai['currency']['code'] ?? 'USD' }}）</option>
+                    @foreach(($ai['currencies'] ?? []) as $cCode => $cMeta)
+                        <option value="{{ $cCode }}" @selected($curMode === $cCode)>{{ $cMeta['label'] }}</option>
+                    @endforeach
+                </select>
             </div>
+        </div>
+
+        <div class="field" style="max-width:420px;">
+            <label>{{ __('換算レート（1 USD あたり / 空欄時は各通貨の標準レートを自動適用）') }}</label>
+            <input type="number" name="gemini_currency_rate" class="input" min="0.01" max="100000" step="0.01"
+                   value="{{ old('gemini_currency_rate', $ai['currency']['custom_rate'] ?? '') }}"
+                   placeholder="{{ __('自動:') }} 1 USD = {{ $ai['currency']['default_rate'] ?? 1 }} {{ $ai['currency']['code'] ?? 'USD' }}">
         </div>
 
         <div class="field">
@@ -221,16 +234,25 @@
 
 <div class="card">
     <h2>{{ __('💰 今月の Gemini API 推定利用料（従量課金目安）') }}</h2>
+    @php $aiCur = $ai['currency'] ?? ['code' => 'USD', 'symbol' => '$', 'rate' => 1.0, 'decimals' => 4, 'is_usd' => true]; @endphp
     <p style="font-size:0.82rem;color:var(--a-muted);margin-bottom:14px;">
-        {{ __('※ Google AI Studio の無料枠（Free Tier）でお使いの場合は実際の請求は 0 円です。以下は有料従量課金（Pay-as-you-go）時の参考目安（1 USD =') }} {{ $ai['usd_jpy'] }} {{ __('円換算）です。') }}
+        @if($aiCur['is_usd'])
+            {{ __('※ Google AI Studio の無料枠（Free Tier）でお使いの場合は実際の請求は $0 です。以下は有料従量課金（Pay-as-you-go）時の USD 基準参考目安です。') }}
+        @else
+            {{ __('※ Google AI Studio の無料枠（Free Tier）でお使いの場合は実際の請求は 0 です。以下は有料従量課金（Pay-as-you-go）時の参考目安（USD 基準 / 1 USD =') }} {{ $aiCur['rate'] }} {{ $aiCur['code'] }}）{{ __('です。') }}
+        @endif
     </p>
     <div class="grid-3" style="margin-bottom:16px;">
         <div style="background:var(--a-bg);border:1px solid var(--a-border);border-radius:10px;padding:14px;">
-            <div style="font-size:0.78rem;color:var(--a-muted);">{{ __('今月の推定合計') }}</div>
+            <div style="font-size:0.78rem;color:var(--a-muted);">{{ __('今月の推定合計') }} ({{ $aiCur['code'] }})</div>
             <div style="font-size:1.45rem;font-weight:800;color:var(--a-accent);margin-top:4px;">
-                {{ __('約') }} {{ number_format($ai['monthly']['jpy'], 2) }} {{ __('円') }}
+                {{ $ai['monthly']['local_formatted'] ?? ('$' . number_format($ai['monthly']['usd'], 4)) }}
             </div>
-            <div style="font-size:0.75rem;color:var(--a-muted);">(${{ number_format($ai['monthly']['usd'], 5) }})</div>
+            @if(!$aiCur['is_usd'])
+                <div style="font-size:0.75rem;color:var(--a-muted);">(${{ number_format($ai['monthly']['usd'], 5) }} USD)</div>
+            @else
+                <div style="font-size:0.75rem;color:var(--a-muted);">USD (Pay-as-you-go est.)</div>
+            @endif
         </div>
         <div style="background:var(--a-bg);border:1px solid var(--a-border);border-radius:10px;padding:14px;">
             <div style="font-size:0.78rem;color:var(--a-muted);">{{ __('今月の実行回数') }}</div>
@@ -262,8 +284,10 @@
                         <td style="font-family:monospace;font-size:0.8rem;">{{ $log->model }}</td>
                         <td style="font-size:0.82rem;">{{ number_format($log->input_tokens) }} / {{ number_format($log->output_tokens) }}</td>
                         <td style="font-weight:700;color:var(--a-accent);">
-                            {{ __('約') }} {{ number_format($log->estimated_usd * $ai['usd_jpy'], 2) }} {{ __('円') }}
-                            <span style="font-size:0.74rem;color:var(--a-muted);font-weight:400;">(${{ number_format($log->estimated_usd, 5) }})</span>
+                            {{ \App\Services\GeminiService::formatCost((float) $log->estimated_usd, $aiCur) }}
+                            @if(!$aiCur['is_usd'])
+                                <span style="font-size:0.74rem;color:var(--a-muted);font-weight:400;">(${{ number_format($log->estimated_usd, 5) }})</span>
+                            @endif
                         </td>
                     </tr>
                 @endforeach

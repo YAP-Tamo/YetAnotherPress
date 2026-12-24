@@ -67,10 +67,76 @@ class GeminiService
         return preg_match('/^[A-Za-z0-9._\-]+$/', $m) ? $m : self::DEFAULT_IMAGE_MODEL;
     }
 
+    public const CURRENCIES = [
+        'USD' => ['code' => 'USD', 'symbol' => '$',   'decimals' => 4, 'default_rate' => 1.0,    'label' => 'USD ($ — US Dollar)'],
+        'JPY' => ['code' => 'JPY', 'symbol' => '¥',   'decimals' => 2, 'default_rate' => 155.0,  'label' => 'JPY (¥ — 日本円)'],
+        'EUR' => ['code' => 'EUR', 'symbol' => '€',   'decimals' => 3, 'default_rate' => 0.95,   'label' => 'EUR (€ — Euro)'],
+        'GBP' => ['code' => 'GBP', 'symbol' => '£',   'decimals' => 3, 'default_rate' => 0.79,   'label' => 'GBP (£ — British Pound)'],
+        'CNY' => ['code' => 'CNY', 'symbol' => 'CN¥', 'decimals' => 3, 'default_rate' => 7.25,   'label' => 'CNY (CN¥ — 人民币)'],
+        'TWD' => ['code' => 'TWD', 'symbol' => 'NT$', 'decimals' => 2, 'default_rate' => 32.5,   'label' => 'TWD (NT$ — 新台幣)'],
+        'KRW' => ['code' => 'KRW', 'symbol' => '₩',   'decimals' => 1, 'default_rate' => 1400.0, 'label' => 'KRW (₩ — 대한민국 원)'],
+        'BRL' => ['code' => 'BRL', 'symbol' => 'R$',  'decimals' => 3, 'default_rate' => 6.0,    'label' => 'BRL (R$ — Real)'],
+        'RUB' => ['code' => 'RUB', 'symbol' => '₽',   'decimals' => 2, 'default_rate' => 100.0,  'label' => 'RUB (₽ — Рубль)'],
+    ];
+
     public static function usdToJpyRate(): float
     {
         $rate = (float) SiteSetting::getValue('gemini_usd_jpy', '155');
         return ($rate >= 50 && $rate <= 500) ? $rate : 155.0;
+    }
+
+    public static function defaultCurrencyForLocale(?string $locale = null): string
+    {
+        $loc = strtolower(trim((string) ($locale ?? AdminLocale::current())));
+        return match ($loc) {
+            'ja' => 'JPY',
+            'zh' => 'CNY',
+            'zh-tw' => 'TWD',
+            'ko' => 'KRW',
+            'es', 'fr', 'de', 'it' => 'EUR',
+            'pt' => 'BRL',
+            'ru' => 'RUB',
+            default => 'USD',
+        };
+    }
+
+    public static function displayCurrency(?string $locale = null): array
+    {
+        $setting = strtoupper(trim((string) SiteSetting::getValue('gemini_display_currency', 'AUTO')));
+        $isManual = $setting !== '' && $setting !== 'AUTO' && isset(self::CURRENCIES[$setting]);
+        $code = $isManual ? $setting : self::defaultCurrencyForLocale($locale);
+        $meta = self::CURRENCIES[$code] ?? self::CURRENCIES['USD'];
+
+        $customRateRaw = trim((string) SiteSetting::getValue('gemini_currency_rate', ''));
+        $customRate = ($customRateRaw !== '' && is_numeric($customRateRaw)) ? (float) $customRateRaw : 0.0;
+
+        if ($code === 'USD') {
+            $rate = 1.0;
+        } elseif ($customRate > 0 && $customRate <= 100000) {
+            $rate = $customRate;
+        } elseif ($code === 'JPY') {
+            $rate = self::usdToJpyRate();
+        } else {
+            $rate = (float) $meta['default_rate'];
+        }
+
+        return [
+            'mode' => $isManual ? $code : 'AUTO',
+            'code' => $code,
+            'symbol' => $meta['symbol'],
+            'decimals' => (int) $meta['decimals'],
+            'rate' => $rate,
+            'default_rate' => (float) $meta['default_rate'],
+            'custom_rate' => $customRateRaw,
+            'is_usd' => $code === 'USD',
+        ];
+    }
+
+    public static function formatCost(float $usd, ?array $currency = null): string
+    {
+        $cur = $currency ?? self::displayCurrency();
+        $amount = $usd * (float) $cur['rate'];
+        return $cur['symbol'] . number_format($amount, (int) $cur['decimals']);
     }
 
     /**
@@ -103,11 +169,22 @@ class GeminiService
         return round($tokenCost + $imgCost, 6);
     }
 
-    public static function monthlyUsageSummary(): array
+    public static function monthlyUsageSummary(?string $locale = null): array
     {
-        $rate = self::usdToJpyRate();
+        $jpyRate = self::usdToJpyRate();
+        $cur = self::displayCurrency($locale);
         if (!Schema::hasTable('ai_usage_logs')) {
-            return ['calls' => 0, 'input_tokens' => 0, 'output_tokens' => 0, 'usd' => 0.0, 'jpy' => 0.0, 'rate' => $rate];
+            return [
+                'calls' => 0,
+                'input_tokens' => 0,
+                'output_tokens' => 0,
+                'usd' => 0.0,
+                'jpy' => 0.0,
+                'local' => 0.0,
+                'local_formatted' => self::formatCost(0.0, $cur),
+                'currency' => $cur,
+                'rate' => $cur['rate'],
+            ];
         }
 
         $row = AiUsageLog::where('created_at', '>=', now()->startOfMonth())
@@ -121,24 +198,30 @@ class GeminiService
             'input_tokens' => (int) ($row->inp ?? 0),
             'output_tokens' => (int) ($row->outp ?? 0),
             'usd' => round($usd, 5),
-            'jpy' => round($usd * $rate, 2),
-            'rate' => $rate,
+            'jpy' => round($usd * $jpyRate, 2),
+            'local' => round($usd * (float) $cur['rate'], (int) $cur['decimals']),
+            'local_formatted' => self::formatCost($usd, $cur),
+            'currency' => $cur,
+            'rate' => (float) $cur['rate'],
         ];
     }
 
-    public static function settingsSummary(): array
+    public static function settingsSummary(?string $locale = null): array
     {
         $textModel = self::textModel();
         $imageModel = self::imageModel();
+        $cur = self::displayCurrency($locale);
         return [
             'has_api_key' => self::hasApiKey(),
             'masked_key' => self::maskedApiKey(),
             'text_model' => $textModel,
             'image_model' => $imageModel,
             'usd_jpy' => self::usdToJpyRate(),
+            'currency' => $cur,
+            'currencies' => self::CURRENCIES,
             'pricing' => self::pricingForModel($textModel),
             'image_pricing' => self::pricingForModel($imageModel),
-            'monthly' => self::monthlyUsageSummary(),
+            'monthly' => self::monthlyUsageSummary($locale),
         ];
     }
 

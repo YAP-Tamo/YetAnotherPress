@@ -387,7 +387,7 @@
             <button type="button" class="btn btn-ghost btn-sm" onclick="closeNanoBananaModal()">{{ __('✕ 閉じる') }}</button>
         </div>
         <p style="font-size:0.82rem;color:var(--a-muted);margin-bottom:12px;">
-            {{ __('記事のアイキャッチや挿絵を AI で生成し、メディアライブラリへ自動保存します（目安: 約') }} {{ number_format(($aiSummary['image_pricing']['image_usd'] ?? 0.039) * ($aiSummary['usd_jpy'] ?? 155), 1) }} {{ __('円 / 枚）。') }}
+            {{ __('記事のアイキャッチや挿絵を AI で生成し、メディアライブラリへ自動保存します（目安: 約') }} {{ \App\Services\GeminiService::formatCost((float) ($aiSummary['image_pricing']['image_usd'] ?? 0.039), $aiSummary['currency'] ?? null) }} / {{ __('枚）。') }}
         </p>
 
         <div class="field">
@@ -1301,7 +1301,7 @@ function cbInsertToEditor() {
 const AI_ASSIST_URL = '{{ route("admin.ai.assist_post") }}';
 const AI_PROMPT_URL = '{{ route("admin.ai.build_prompt") }}';
 const AI_PRICING = @json($aiSummary['pricing'] ?? ['input_per_1m' => 0.30, 'output_per_1m' => 2.50]);
-const AI_USD_JPY = {{ (float) ($aiSummary['usd_jpy'] ?? 155) }};
+const AI_CURRENCY = @json($aiSummary['currency'] ?? ['code' => 'USD', 'symbol' => '$', 'rate' => 1.0, 'decimals' => 4, 'is_usd' => true]);
 let aiPreviousContent = null;
 let aiSuggestedMarkdown = null;
 
@@ -1309,19 +1309,19 @@ function updateAiCostEstimate() {
     const title = document.getElementById('post_title')?.value || '';
     const body = document.getElementById('content_md')?.value || '';
     const charCount = title.length + body.length;
-    // Japanese text averages ~1.1-1.3 tokens/char + ~300 tokens system prompt
     const estInTokens = Math.round(charCount * 1.2) + 320;
-    const calcJpy = (outTokens) => {
+    const fmtCost = (outTokens) => {
         const usd = (estInTokens / 1e6) * AI_PRICING.input_per_1m + (outTokens / 1e6) * AI_PRICING.output_per_1m;
-        return (usd * AI_USD_JPY).toFixed(2);
+        const val = usd * (AI_CURRENCY.rate || 1);
+        return (AI_CURRENCY.symbol || '$') + val.toFixed(AI_CURRENCY.decimals ?? 2);
     };
     const el = document.getElementById('ai-cost-estimate');
     if (el) {
-        el.innerHTML = `💰 今回の予測料金目安（約 ${estInTokens.toLocaleString()} 入力トークン）: `
-            + `<strong>チェック 約${calcJpy(1400)}円</strong> / `
-            + `<strong>肉付け 約${calcJpy(2400)}円</strong> / `
-            + `<strong>タグ提案 約${calcJpy(450)}円</strong>`
-            + ` <span style="color:var(--a-muted);">（※無料枠なら0円）</span>`;
+        el.innerHTML = `💰 {{ __('今回の予測料金目安') }} (${AI_CURRENCY.code} / ~${estInTokens.toLocaleString()} {{ __('入力トークン') }}): `
+            + `<strong>{{ __('チェック') }} ${fmtCost(1400)}</strong> / `
+            + `<strong>{{ __('肉付け') }} ${fmtCost(2400)}</strong> / `
+            + `<strong>{{ __('タグ提案') }} ${fmtCost(450)}</strong>`
+            + ` <span style="color:var(--a-muted);">({{ __('※無料枠なら 0') }})</span>`;
     }
 }
 ['post_title', 'content_md'].forEach(id => {

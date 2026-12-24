@@ -537,7 +537,7 @@
             <div style="padding-top:12px;border-top:1px solid var(--a-border);">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <strong style="font-size:0.88rem;">{{ __('🍌 Nano Banana ヘッダーバナー生成') }}</strong>
-                    <span style="font-size:0.72rem;color:var(--a-muted);">{{ __('約') }} {{ number_format(($aiSummary['image_pricing']['image_usd'] ?? 0.039) * ($aiSummary['usd_jpy'] ?? 155), 1) }} {{ __('円/枚') }}</span>
+                    <span style="font-size:0.72rem;color:var(--a-muted);">~{{ \App\Services\GeminiService::formatCost((float) ($aiSummary['image_pricing']['image_usd'] ?? 0.039), $aiSummary['currency'] ?? null) }}/{{ __('枚') }}</span>
                 </div>
                 <div class="field">
                     <label>{{ __('現在のヘッダーバナー URL（直接指定も可）') }}</label>
