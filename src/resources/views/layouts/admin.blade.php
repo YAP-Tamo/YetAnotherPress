@@ -214,6 +214,10 @@
     <a href="{{ route('admin.polls.index') }}" class="nav-link {{ request()->routeIs('admin.polls.*') ? 'active' : '' }}">🗳️ {{ __('アンケート・投票') }}</a>
     @if(auth()->user()->canModerate())
         <a href="{{ route('admin.comments.index') }}" class="nav-link {{ request()->routeIs('admin.comments.*') ? 'active' : '' }}">{{ \App\Services\AdminLocale::t('nav_comments') }}</a>
+        <a href="{{ route('admin.chats.index') }}" class="nav-link {{ request()->routeIs('admin.chats.*') ? 'active' : '' }}">
+            <span>💬 {{ __('チャット管理') }}</span>
+            <span class="badge badge-ok">CHAT</span>
+        </a>
     @endif
 
     @if(auth()->user()->canDesign())
@@ -265,6 +269,10 @@
         <a href="{{ route('admin.showcase.index') }}" class="nav-link {{ request()->routeIs('admin.showcase.*') ? 'active' : '' }}">
             <span>🌟 {{ __('公式ショーケース') }}</span>
             <span class="badge badge-blue" style="background:rgba(56,189,248,0.18);color:var(--a-blue);">PR</span>
+        </a>
+        <a href="{{ route('admin.submissions.index') }}" class="nav-link {{ request()->routeIs('admin.submissions.*') ? 'active' : '' }}">
+            <span>📤 {{ __('読者ファイル投稿') }}</span>
+            <span class="badge badge-warn">SCAN</span>
         </a>
         <a href="{{ route('admin.notifications.index') }}" class="nav-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}">
             <span>🔔 {{ __('通知設定') }}</span>

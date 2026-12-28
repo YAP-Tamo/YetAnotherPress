@@ -5,10 +5,12 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AiController;
 use App\Http\Controllers\Admin\ApiTokenController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\ChatAdminController;
 use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\CorporateController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DownloadController;
+use App\Http\Controllers\Admin\FileSubmissionAdminController;
 use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NotificationController;
@@ -25,6 +27,8 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SitePackageController;
 use App\Http\Controllers\Admin\WordPressImportController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\FileSubmissionController;
 use App\Http\Controllers\PollPublicController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\ShopController;
@@ -80,6 +84,22 @@ Route::post('/contact', [BlogController::class, 'storeContact'])
     ->middleware('throttle:6,1')
     ->name('blog.contact.store');
 
+// Community Chat Corner (6-layer auto-moderated chat)
+Route::get('/chat', [ChatController::class, 'index'])->name('blog.chat.index');
+Route::get('/chat/{slug}', [ChatController::class, 'show'])->name('blog.chat.show');
+Route::get('/chat/{slug}/messages', [ChatController::class, 'pollMessages'])
+    ->middleware('throttle:60,1')
+    ->name('blog.chat.poll');
+Route::post('/chat/{slug}/messages', [ChatController::class, 'storeMessage'])
+    ->middleware('throttle:15,1')
+    ->name('blog.chat.store');
+
+// Safe Reader File Submissions (Quarantine + Automated Security Scan + Admin Approval)
+Route::get('/submit', [FileSubmissionController::class, 'create'])->name('blog.submit.create');
+Route::post('/submit', [FileSubmissionController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('blog.submit.store');
+
 // Privacy-First Online Reservations
 Route::get('/reserve', [ReservationController::class, 'index'])->name('reserve.index');
 Route::get('/reserve/lookup', [ReservationController::class, 'lookupForm'])->name('reserve.lookup');
@@ -121,6 +141,9 @@ Route::prefix('{lang}')
         Route::get('/survey/{slug}', [PollPublicController::class, 'show']);
         Route::get('/news', [BlogController::class, 'news']);
         Route::get('/contact', [BlogController::class, 'showContact']);
+        Route::get('/chat', [ChatController::class, 'index']);
+        Route::get('/chat/{slug}', [ChatController::class, 'show']);
+        Route::get('/submit', [FileSubmissionController::class, 'create']);
         Route::get('/reserve', [ReservationController::class, 'index']);
         Route::get('/reserve/lookup', [ReservationController::class, 'lookupForm']);
         Route::post('/reserve/lookup', [ReservationController::class, 'lookup'])->middleware('throttle:10,1');
@@ -221,6 +244,16 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::post('/comments/{comment}/status', [CommentController::class, 'updateStatus'])->name('comments.status');
         Route::post('/comments/{comment}/block-ip', [CommentController::class, 'blockIpAndSpam'])->name('comments.block_ip');
         Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+        // Chat Corner Moderation
+        Route::get('/chats', [ChatAdminController::class, 'index'])->name('chats.index');
+        Route::post('/chats/rooms', [ChatAdminController::class, 'storeRoom'])->name('chats.rooms.store');
+        Route::put('/chats/rooms/{room}', [ChatAdminController::class, 'updateRoom'])->name('chats.rooms.update');
+        Route::delete('/chats/rooms/{room}', [ChatAdminController::class, 'destroyRoom'])->name('chats.rooms.destroy');
+        Route::post('/chats/settings', [ChatAdminController::class, 'updateSettings'])->name('chats.settings');
+        Route::post('/chats/messages/{message}/status', [ChatAdminController::class, 'updateMessageStatus'])->name('chats.messages.status');
+        Route::delete('/chats/messages/{message}', [ChatAdminController::class, 'destroyMessage'])->name('chats.messages.destroy');
+        Route::post('/chats/messages/{message}/block-ip', [ChatAdminController::class, 'blockIpAndDelete'])->name('chats.messages.block_ip');
     });
 
     // Visual Theme Studio (admin & designer)
@@ -257,6 +290,15 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::post('/notifications/test/{channel}', [NotificationController::class, 'test'])
             ->middleware('throttle:10,1')
             ->name('notifications.test');
+
+        // Reader File Submissions & Automated Security Scanner
+        Route::get('/submissions', [FileSubmissionAdminController::class, 'index'])->name('submissions.index');
+        Route::post('/submissions/settings', [FileSubmissionAdminController::class, 'updateSettings'])->name('submissions.settings');
+        Route::get('/submissions/{submission}/inspect', [FileSubmissionAdminController::class, 'inspectDownload'])->name('submissions.inspect_download');
+        Route::post('/submissions/{submission}/approve', [FileSubmissionAdminController::class, 'approve'])->name('submissions.approve');
+        Route::post('/submissions/{submission}/reject', [FileSubmissionAdminController::class, 'reject'])->name('submissions.reject');
+        Route::delete('/submissions/{submission}', [FileSubmissionAdminController::class, 'destroy'])->name('submissions.destroy');
+        Route::post('/submissions/{submission}/block-ip', [FileSubmissionAdminController::class, 'blockIpAndDestroy'])->name('submissions.block_ip');
 
         Route::get('/ai', [AiController::class, 'index'])->name('ai.index');
         Route::post('/ai/settings', [AiController::class, 'updateSettings'])->name('ai.settings');
