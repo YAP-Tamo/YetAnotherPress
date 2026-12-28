@@ -33,7 +33,7 @@ Traditional CMS platforms force you to stack 20–30 fragile third-party plugins
 |---|---|
 | **Hybrid Rich Editor** | Write at Markdown speed OR insert visual `/table` (Excel paste), `/chart` (Chart.js), `/video`, `/3d` (glTF/GLB), `/map`, `/faq` (JSON-LD), and `/callout` blocks. |
 | **11-Language Auto-Translation** | One-click Gemini AI translation for posts, menus, categories, tags, and site UI across **JA, EN, ZH, ZH-TW, KO, ES, FR, DE, PT, IT, RU** with automatic `hreflang` and localized sitemaps. |
-| **Gemini AI & Nano Banana** | AI writing assistant (works even on free plans via Copy-Prompt Mode, or 1-click via API), real-time JPY/USD cost estimator, and AI image generation + EXIF/watermark processing. |
+| **Gemini AI & Nano Banana** | AI writing assistant (works even on free plans via Copy-Prompt Mode, or 1-click via API), USD-based multi-currency cost estimator (auto-adapting across all 11 admin locales), and AI image generation + EXIF/watermark processing. |
 | **Autonomous AI Ops (REST API v1)** | Full OpenAPI 3.1 REST API (`/api/v1/openapi.json` + Scalar UI at `/api/docs`), scoped Bearer tokens with IP allowlists, ready for n8n, Dify, MCP, and autonomous agents. |
 | **Zero-Card-Touch Secure EC** | Stripe Checkout (`PCI DSS SAQ-A`) for physical & digital products, HMAC-SHA256 webhook verification, DB row-locked inventory, and 7-day signed digital downloads. |
 | **Corporate & Multi-Domain** | Corporate LP homepage mode, RBAC approval workflow (`pending_review`), B2B lead-gated downloads, Organization JSON-LD, GA4 + Cookie banner, and multi-domain routing. |
@@ -41,7 +41,11 @@ Traditional CMS platforms force you to stack 20–30 fragile third-party plugins
 | **4-Layer SOC Security** | TOTP 2FA, custom `/admin` URL, 1-click Lockdown Mode, session revocation, SSRF-safe media fetcher, CSP/HSTS headers, and built-in security audit score. |
 | **WordPress & MovableType Migrator** | Dry-run WXR / MT importer, Gutenberg block converter, SSRF-safe image migration, and automatic 301 redirect registration to preserve SEO. |
 | **SEO + AI Search (GEO)** | Automatic `sitemap.xml`, `robots.txt`, JSON-LD (`Article`, `FAQPage`, `Organization`), IndexNow instant ping, `/llms.txt` for AI search engines, and Discord notifications. |
-| **Built-in Multilingual Analytics** | Privacy-friendly (zero cookies, no raw IPs) dashboard at `/admin/analytics` showing daily PV/UV trends, 11-language readership share, per-article language breakdown, top referrers, bot filtering, and 1-click / scheduled Discord digests (`yap:analytics-digest`). |
+| **Built-in Multilingual Analytics** | Privacy-friendly (zero cookies, no raw IPs) dashboard at `/admin/analytics` showing daily PV/UV trends, 11-language readership share, per-article language breakdown, top referrers, unified bot filtering, and 1-click / scheduled digests (`yap:analytics-digest`). |
+| **6-Layer Auto-Moderated Chat Corner** | Zero-approval community chat rooms (`/chat/{slug}` & `[[chat:slug]]` embeds) protected by a 6-layer shield: Dynamic WAF + Cloudflare real-IP resolution, session-bound HMAC tokens + honeypot, burst rate limiting, NG-word/URL rules, real-time Gemini AI moderation (`SAFE`/`SUSPECT`/`BLOCK`), and strict XSS escaping. |
+| **Quarantined Reader File Submissions** | Safe reader file uploads (`/submit`) with non-public quarantine storage and automated deep security scanning (customizable extension allowlist, hardcoded executable blocklist, Magic Bytes verification, GD image re-encoding, unextracted ZIP bomb / path-traversal / member scan, PDF JS/Launch inspection, optional ClamAV, hard `NG` approval lock, and 1-click publish to `/downloads`). |
+| **Multi-Channel Notification Center** | Zero-plugin notifications via SMTP Email (AES-256 encrypted password), Discord, Slack / Google Chat, ntfy smartphone push, and Generic JSON Webhooks with SSRF guards and per-event toggles. |
+| **Smart Language Switcher & Bot Shield** | Public language selector modes (`auto` / `custom` / `hidden` / `all`) synced with `hreflang` and `sitemap.xml`, plus session-bound HMAC-signed POST downloads with 5-minute deduplication and stealth scraper blocking. |
 
 ---
 
@@ -92,10 +96,10 @@ We publish a complete 3-volume A4 illustrated book series (with 36 custom SVG ar
 
 | Volume | Title | Format | Download (11-Lang ZIP) |
 |---|---|---|---|
-| **Vol. 1** | **Complete Operations Manual** | 29 pages · 15 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
-| **Vol. 2** | **Beginner's Docker Setup Guide** | 21 pages · 10 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
-| **Vol. 3** | **Production & Commercial Operations Guide** | 15 pages · 11 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
-| **Brochure** | **3-Page Promotional Overview (EN / JA)** | 3 pages · A4 Full-Color | [EN PDF](docs/YetAnotherPress_Brochure_EN.pdf) · [JA PDF](docs/YetAnotherPress_Brochure_JA.pdf) |
+| **Vol. 1** | **Complete Operations Manual (Rev 2.2)** | 32 pages · 15 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
+| **Vol. 2** | **Beginner's Docker Setup Guide (Rev 2.2)** | 22 pages · 10 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
+| **Vol. 3** | **Production & Commercial Operations Guide (Rev 2.2)** | 17 pages · 11 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
+| **Brochure** | **3-Page Promotional Overview (EN / JA · v0.9.39-beta)** | 3 pages · A4 Full-Color | [EN PDF](docs/YetAnotherPress_Brochure_EN.pdf) · [JA PDF](docs/YetAnotherPress_Brochure_JA.pdf) |
 
 ---
 
