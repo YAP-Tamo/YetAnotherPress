@@ -7,4 +7,5 @@ if ($rawPath === '' || !preg_match('/^[a-zA-Z0-9\-_]+$/', $rawPath)) {
 
 return [
     'admin_path' => $rawPath,
+    'admin_ip_allowlist' => (string) env('ADMIN_IP_ALLOWLIST', ''),
 ];

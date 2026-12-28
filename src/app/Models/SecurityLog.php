@@ -68,6 +68,9 @@ class SecurityLog extends Model
             'showcase_withdrawn' => __('事例掲載取り下げ'),
             'theme_publish' => __('テーマ公開'),
             'theme_asset_upload' => __('テーマ画像登録'),
+            'admin_ip_blocked' => __('管理画面 許可外IP遮断'),
+            'decoy_probe' => __('デコイ罠（不正探索検知）'),
+            'decoy_auto_blocked' => __('デコイ罠 自動WAF遮断'),
             'admin_action' => __('管理画面操作'),
             default => $this->event_type,
         };
@@ -97,6 +100,16 @@ class SecurityLog extends Model
                 ? __('Bot対策により遮断 (:reason)', ['reason' => (string) $d['reason']])
                 : __('Bot送信を遮断'),
             'showcase_submitted', 'showcase_approved', 'showcase_withdrawn' => (string) ($d['site_url'] ?? ''),
+            'admin_ip_blocked' => __('許可リスト外のIP (:ip) による管理画面アクセスを遮断', ['ip' => (string) ($d['client_ip'] ?? $this->ip_address)]),
+            'decoy_probe' => __('探索パス :path を検知（:hits / :threshold 回目）', [
+                'path' => (string) ($d['path'] ?? $this->path),
+                'hits' => (int) ($d['hits'] ?? 1),
+                'threshold' => (int) ($d['threshold'] ?? 3),
+            ]),
+            'decoy_auto_blocked' => __('探索パス :path の連続検知（:hits 回）により自動IP遮断を実行', [
+                'path' => (string) ($d['path'] ?? $this->path),
+                'hits' => (int) ($d['hits'] ?? 1),
+            ]),
             'admin_action' => (string) ($d['action'] ?? ''),
             default => !empty($d)
                 ? mb_substr(json_encode($d, JSON_UNESCAPED_UNICODE), 0, 90)
@@ -118,6 +131,9 @@ class SecurityLog extends Model
             'reservation_bot_blocked' => __('スパムBotによる予約送信を自動ブロックしました。防御が正常に機能しているため基本的に対処不要です。'),
             'reservation_lookup_failed' => __('存在しない予約番号・メールでの照会が行われました。単発であれば入力ミスの可能性が高いですが、連続する場合はIPを確認してください。'),
             'stripe_webhook_invalid' => __('Stripe Webhookの署名検証に失敗しました。管理画面のWebhookシークレット設定に誤りがないか確認してください。'),
+            'admin_ip_blocked' => __('管理画面IP許可リストに登録されていないIPからのアクセスを拒否しました。ご自身の回線IPが変わった場合は、サーバーで php artisan yap:unlock-admin-ip を実行すると一時解除できます。'),
+            'decoy_probe' => __('WordPressログイン画面や .env 等の存在しない攻撃対象パスへの探索を検知しました。閾値に達すると自動でWAF遮断ルールへ追加されます。'),
+            'decoy_auto_blocked' => __('デコイ罠を繰り返し踏んだ攻撃ボットのIPを自動でWAFブロックへ登録しました。万一誤検知があれば「動的WAFブロックルール」一覧から1クリックで解除できます。'),
             'security_change' => __('管理者によりセキュリティ設定または稼働モードが変更されました。意図した操作であれば問題ありません。'),
             'api_post_delete', 'api_media_delete', 'api_comment_delete', 'api_download_delete' => __('API経由でコンテンツが削除されました。意図した自動処理であれば問題ありません。'),
             default => __('心当たりのない操作や連続発生がある場合は、IPアドレスとパスを確認し、必要に応じてWAFルールで遮断してください。'),

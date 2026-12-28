@@ -275,6 +275,7 @@ Route::prefix($adminPath)->name('admin.')->middleware(['auth', 'role:admin,desig
         Route::get('/security', [SecurityCenterController::class, 'index'])->name('security.index');
         Route::post('/security/audit', [SecurityCenterController::class, 'runAudit'])->name('security.audit');
         Route::post('/security/settings', [SecurityCenterController::class, 'updateSettings'])->name('security.settings');
+        Route::post('/security/access-defense', [SecurityCenterController::class, 'updateAccessDefense'])->name('security.access_defense');
         Route::post('/security/quick-mode', [SecurityCenterController::class, 'quickMode'])->name('security.quick_mode');
         Route::post('/security/rules', [SecurityCenterController::class, 'storeRule'])->name('security.rules.store');
         Route::post('/security/rules/{rule}/toggle', [SecurityCenterController::class, 'toggleRule'])->name('security.rules.toggle');

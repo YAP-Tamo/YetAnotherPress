@@ -24,6 +24,7 @@ class NotificationDispatcher
         'poll' => '🗳️ アンケート新規回答',
         'chat' => '💬 チャットコーナー新規投稿',
         'submission' => '📤 読者ファイル投稿（承認待ち）',
+        'security_alert' => '🛡️ セキュリティ自動WAF遮断アラート',
     ];
 
     /**

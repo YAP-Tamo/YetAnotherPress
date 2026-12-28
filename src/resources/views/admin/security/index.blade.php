@@ -75,6 +75,100 @@
 </div>
 
 <div class="card">
+    <h2 style="margin-bottom:6px;">🛡️ {{ __('管理画面アクセス制御 ＆ デコイ罠（自動 WAF 遮断）') }}</h2>
+    <p style="font-size:0.82rem;color:var(--a-muted);margin:0 0 14px;">
+        {{ __('管理画面へのアクセス元 IP 制限（CIDR 対応）と、WordPress ログイン画面や旧 /admin 等の存在しない攻撃対象パスを探索するボットを自動 WAF 遮断するデコイ罠（ハニーポット）を設定できます。') }}
+    </p>
+    <form action="{{ route('admin.security.access_defense') }}" method="post">
+        @csrf
+        <div class="grid-2" style="margin-bottom:14px;">
+            <div style="padding:14px;border-radius:10px;border:1px solid var(--a-border);background:var(--a-bg);">
+                <div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;">🔒 {{ __('管理画面 IP 許可リスト') }}</div>
+                <div style="font-size:0.8rem;color:var(--a-muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span>{{ __('現在のあなたの接続元 IP:') }} <code style="font-weight:700;color:var(--a-text);">{{ $currentIp ?: 'unknown' }}</code></span>
+                    @if($currentIp)
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="yapAddCurrentIp({{ json_encode($currentIp) }})">
+                            + {{ __('現在のIPを追加') }}
+                        </button>
+                    @endif
+                </div>
+                <div class="field" style="margin-bottom:10px;">
+                    <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;cursor:pointer;">
+                        <input type="checkbox" name="admin_ip_allowlist_enabled" value="1" @checked(old('admin_ip_allowlist_enabled', $allowlistEnabled))>
+                        <strong>{{ __('許可リスト外の IP からの管理画面アクセスを 403 拒否する') }}</strong>
+                    </label>
+                </div>
+                <div class="field" style="margin-bottom:8px;">
+                    <label>{{ __('許可する IP アドレス / CIDR（1行に1件・IPv4/IPv6対応）') }}</label>
+                    <textarea id="yap-admin-ip-allowlist" name="admin_ip_allowlist" rows="4" class="input" style="font-family:monospace;font-size:0.82rem;" placeholder="203.0.113.10&#10;198.51.100.0/24">{{ old('admin_ip_allowlist', $allowlistRaw) }}</textarea>
+                </div>
+                <div style="font-size:0.76rem;color:var(--a-muted);line-height:1.55;">
+                    ※ {{ __('ロックアウト防止のため、現在の接続元 IP が含まれていない状態では有効化できません。') }}<br>
+                    ※ {{ __('回線 IP 変更等でログインできなくなった場合は、サーバーで') }} <code>php artisan yap:unlock-admin-ip</code> {{ __('を実行すると即座に解除できます。') }}
+                </div>
+            </div>
+
+            <div style="padding:14px;border-radius:10px;border:1px solid var(--a-border);background:var(--a-bg);">
+                <div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;">🪤 {{ __('デコイ罠・攻撃ボット自動 WAF 遮断') }}</div>
+                <div class="field" style="margin-bottom:10px;">
+                    <label style="display:flex;align-items:center;gap:8px;color:var(--a-text);margin:0;cursor:pointer;">
+                        <input type="checkbox" name="decoy_trap_enabled" value="1" @checked(old('decoy_trap_enabled', $decoyEnabled))>
+                        <strong>{{ __('存在しない攻撃対象パスへの連続探索を検知して自動 IP 遮断する') }}</strong>
+                    </label>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                    <div class="field" style="margin-bottom:0;">
+                        <label>{{ __('自動遮断の閾値（10分以内）') }}</label>
+                        @php $selThreshold = (int) old('decoy_trap_threshold', $decoyThreshold); @endphp
+                        <select name="decoy_trap_threshold">
+                            <option value="1" @selected($selThreshold === 1)>1 {{ __('回（即座に遮断）') }}</option>
+                            <option value="2" @selected($selThreshold === 2)>2 {{ __('回検知で遮断') }}</option>
+                            <option value="3" @selected($selThreshold === 3)>3 {{ __('回検知で遮断（推奨）') }}</option>
+                            <option value="5" @selected($selThreshold === 5)>5 {{ __('回検知で遮断') }}</option>
+                            <option value="10" @selected($selThreshold === 10)>10 {{ __('回検知で遮断') }}</option>
+                        </select>
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                        <label>{{ __('自動遮断の期間') }}</label>
+                        @php $selHours = (int) old('decoy_trap_block_hours', $decoyBlockHours); @endphp
+                        <select name="decoy_trap_block_hours">
+                            <option value="24" @selected($selHours === 24)>24 {{ __('時間（1日）') }}</option>
+                            <option value="168" @selected($selHours === 168)>168 {{ __('時間（7日間・推奨）') }}</option>
+                            <option value="720" @selected($selHours === 720)>720 {{ __('時間（30日間）') }}</option>
+                            <option value="0" @selected($selHours === 0)>{{ __('無期限（手動解除まで）') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="font-size:0.76rem;color:var(--a-muted);line-height:1.55;">
+                    <div style="font-weight:600;color:var(--a-text);margin-bottom:4px;">{{ __('現在監視中のデコイパス（:count 件）:', ['count' => count($decoyPaths)]) }}</div>
+                    <div style="font-family:monospace;font-size:0.74rem;word-break:break-all;margin-bottom:6px;">
+                        {{ implode(', ', $decoyPaths) }}
+                    </div>
+                    @if($adminPath === 'admin')
+                        <div>💡 {{ __('現在 ADMIN_PATH が初期値 (/admin) のため /admin 系は除外されています。将来 ADMIN_PATH を変更すると /admin および /admin/login も自動的にデコイ罠へ組み込まれます。') }}</div>
+                    @else
+                        <div>✅ {{ __('ADMIN_PATH がカスタム設定済みのため、旧 /admin および /admin/login もデコイ罠として稼働中です。') }}</div>
+                    @endif
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">{{ __('アクセス制御・デコイ罠設定を保存') }}</button>
+    </form>
+</div>
+
+<script>
+function yapAddCurrentIp(ip) {
+    const el = document.getElementById('yap-admin-ip-allowlist');
+    if (!el || !ip) return;
+    const lines = el.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (!lines.includes(ip)) {
+        lines.push(ip);
+        el.value = lines.join('\n');
+    }
+}
+</script>
+
+<div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
         <div>
             <h2 style="margin-bottom:4px;">{{ __('依存パッケージ脆弱性スキャン（') }}<code>composer audit</code>）</h2>
@@ -160,13 +254,21 @@
     </form>
 
     <table>
-        <thead><tr><th>{{ __('種別') }}</th><th>{{ __('パターン') }}</th><th>{{ __('理由') }}</th><th>{{ __('状態') }}</th><th>{{ __('操作') }}</th></tr></thead>
+        <thead><tr><th>{{ __('種別') }}</th><th>{{ __('パターン') }}</th><th>{{ __('理由') }}</th><th>{{ __('有効期限') }}</th><th>{{ __('状態') }}</th><th>{{ __('操作') }}</th></tr></thead>
         <tbody>
         @foreach($rules as $r)
             <tr>
                 <td><span class="badge badge-muted">{{ $r->rule_type }}</span></td>
                 <td style="font-family:monospace;">{{ $r->pattern }}</td>
                 <td style="color:var(--a-muted);">{{ $r->reason }}</td>
+                <td style="font-size:0.78rem;color:var(--a-muted);white-space:nowrap;">
+                    @if($r->expires_at)
+                        {{ $r->expires_at->format('Y-m-d H:i') }}
+                        @if($r->expires_at->isPast()) <span class="badge badge-muted">{{ __('期限切れ') }}</span> @endif
+                    @else
+                        {{ __('無期限') }}
+                    @endif
+                </td>
                 <td><span class="badge {{ $r->is_active ? 'badge-ok' : 'badge-muted' }}">{{ $r->is_active ? __('有効') : __('停止') }}</span></td>
                 <td style="display:flex;gap:6px;">
                     <form action="{{ route('admin.security.rules.toggle', $r) }}" method="post">
