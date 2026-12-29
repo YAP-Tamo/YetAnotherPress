@@ -232,7 +232,7 @@ PROMPT;
 
             // Read local VERSION file if available
             $verPath = base_path('../VERSION');
-            $yapVer = is_file($verPath) ? ('v' . trim((string) file_get_contents($verPath))) : 'v0.9.15-beta';
+            $yapVer = 'v' . \App\Services\UpdateCheckService::currentVersion();
 
             // Step 2: Submit applicant-approved payload
             $subRes = Http::timeout(15)->acceptJson()->post($endpoint . '/api/v1/showcase/submit', [

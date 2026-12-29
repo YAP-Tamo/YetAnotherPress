@@ -68,11 +68,11 @@ docker exec yap-php php artisan optimize
 
 ## 無料 公式書籍PDF（全3巻 × 11か国語 ＝ 計33冊）＆ 紹介パンフレット
 
-- **第1巻 完全操作説明書（Rev 2.2）**（32P / SVG図版15点 × 11言語）
-- **第2巻 初心者向けDocker構築ガイド（Rev 2.2）**（22P / SVG図版10点 × 11言語）
-- **第3巻 本格構築・商用運用ガイド（Rev 2.2）**（17P / SVG図版11点 × 11言語）
+- **第1巻 完全操作説明書（Rev 2.3）**（32P / SVG図版15点 × 11言語）
+- **第2巻 初心者向けDocker構築ガイド（Rev 2.3）**（22P / SVG図版10点 × 11言語）
+- **第3巻 本格構築・商用運用ガイド（Rev 2.3）**（17P / SVG図版11点 × 11言語）
   👉 https://yetanotherpress.net/downloads から全巻無料ダウンロード可能
-- **3ページ紹介パンフレットPDF（v0.9.39-beta対応）**：[日本語版](docs/YetAnotherPress_Brochure_JA.pdf) / [英語版](docs/YetAnotherPress_Brochure_EN.pdf)
+- **3ページ紹介パンフレットPDF（v0.9.40-beta対応）**：[日本語版](docs/YetAnotherPress_Brochure_JA.pdf) / [英語版](docs/YetAnotherPress_Brochure_EN.pdf)
 
 ## ライセンス
 [MIT License](LICENSE)（個人・商用・企業サイト・受託制作すべて無料で利用可能）

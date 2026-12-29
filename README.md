@@ -96,10 +96,10 @@ We publish a complete 3-volume A4 illustrated book series (with 36 custom SVG ar
 
 | Volume | Title | Format | Download (11-Lang ZIP) |
 |---|---|---|---|
-| **Vol. 1** | **Complete Operations Manual (Rev 2.2)** | 32 pages · 15 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
-| **Vol. 2** | **Beginner's Docker Setup Guide (Rev 2.2)** | 22 pages · 10 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
-| **Vol. 3** | **Production & Commercial Operations Guide (Rev 2.2)** | 17 pages · 11 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
-| **Brochure** | **3-Page Promotional Overview (EN / JA · v0.9.39-beta)** | 3 pages · A4 Full-Color | [EN PDF](docs/YetAnotherPress_Brochure_EN.pdf) · [JA PDF](docs/YetAnotherPress_Brochure_JA.pdf) |
+| **Vol. 1** | **Complete Operations Manual (Rev 2.3)** | 32 pages · 15 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
+| **Vol. 2** | **Beginner's Docker Setup Guide (Rev 2.3)** | 22 pages · 10 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
+| **Vol. 3** | **Production & Commercial Operations Guide (Rev 2.3)** | 17 pages · 11 SVG diagrams | [Download 11-Lang Pack](https://yetanotherpress.net/en/downloads) |
+| **Brochure** | **3-Page Promotional Overview (EN / JA · v0.9.40-beta)** | 3 pages · A4 Full-Color | [EN PDF](docs/YetAnotherPress_Brochure_EN.pdf) · [JA PDF](docs/YetAnotherPress_Brochure_JA.pdf) |
 
 ---
 
