@@ -92,7 +92,7 @@ class AnalyticsController extends Controller
             'range' => $range,
             'includeBots' => $includeBots,
             'langsMeta' => TranslationService::LANGUAGES,
-            'siteName' => SiteSetting::getValue('site_name', 'YetAnotherPress'),
+            'siteName' => SiteSetting::getValue('site_title') ?: SiteSetting::getValue('site_name', config('app.name', 'YetAnotherPress')),
             'siteHost' => $request->getHost(),
             'newInquiries' => $newInquiries,
             'newPosts' => $newPosts,
@@ -313,7 +313,7 @@ class AnalyticsController extends Controller
             $postLines[] = "{$n}. {$p['title']} — **{$p['pv']} PV**";
         }
 
-        $siteName = SiteSetting::getValue('site_name', 'YetAnotherPress');
+        $siteName = SiteSetting::getValue('site_title') ?: SiteSetting::getValue('site_name', config('app.name', 'YetAnotherPress'));
         $payload = [
             'embeds' => [[
                 'title' => "📊 {$siteName} アクセス解析サマリー（{$label}）",

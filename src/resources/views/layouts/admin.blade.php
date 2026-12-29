@@ -1,5 +1,6 @@
 @php
-    $adminSiteName = \App\Models\SiteSetting::getValue('site_name', config('app.name', 'YetAnotherPress'));
+    $adminSiteName = \App\Models\SiteSetting::getValue('site_title')
+        ?: \App\Models\SiteSetting::getValue('site_name', config('app.name', 'YetAnotherPress'));
     $adminHost = request()->getHost();
     $adminFavicon = \App\Models\SiteSetting::faviconUrl();
     $adminThemes = \App\Models\SiteSetting::adminThemes();
