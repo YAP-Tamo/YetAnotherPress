@@ -1031,12 +1031,14 @@
                 @foreach($theme['menu'] ?? [] as $item)
                     @php
                         $rawUrl = $item['url'] ?? '/';
-                        $localizedUrl = str_starts_with($rawUrl, '/') && !str_starts_with($rawUrl, '/feed')
-                            ? (($langPrefix ?? '') . ($rawUrl === '/' ? '' : $rawUrl) ?: '/')
-                            : $rawUrl;
+                        $localizedUrl = str_starts_with($rawUrl, '/#')
+                            ? (($langPrefix ?? '') !== '' ? ($langPrefix . substr($rawUrl, 1)) : $rawUrl)
+                            : (str_starts_with($rawUrl, '/') && !str_starts_with($rawUrl, '/feed')
+                                ? (($langPrefix ?? '') . ($rawUrl === '/' ? '' : $rawUrl) ?: '/')
+                                : $rawUrl);
                         $itemPath = trim(parse_url($localizedUrl, PHP_URL_PATH) ?: '/', '/');
                         $currentPath = trim(request()->path(), '/');
-                        $isActive = ($itemPath === '' && $currentPath === '') || ($itemPath !== '' && $currentPath === $itemPath);
+                        $isActive = !str_contains($rawUrl, '#') && (($itemPath === '' && $currentPath === '') || ($itemPath !== '' && $currentPath === $itemPath));
                     @endphp
                     <a href="{{ $localizedUrl }}" class="{{ $isActive ? 'is-active' : '' }}">{{ $item['label'] }}</a>
                 @endforeach
@@ -1068,12 +1070,14 @@
                 @foreach($theme['menu'] ?? [] as $item)
                     @php
                         $rawUrl = $item['url'] ?? '/';
-                        $localizedUrl = str_starts_with($rawUrl, '/') && !str_starts_with($rawUrl, '/feed')
-                            ? (($langPrefix ?? '') . ($rawUrl === '/' ? '' : $rawUrl) ?: '/')
-                            : $rawUrl;
+                        $localizedUrl = str_starts_with($rawUrl, '/#')
+                            ? (($langPrefix ?? '') !== '' ? ($langPrefix . substr($rawUrl, 1)) : $rawUrl)
+                            : (str_starts_with($rawUrl, '/') && !str_starts_with($rawUrl, '/feed')
+                                ? (($langPrefix ?? '') . ($rawUrl === '/' ? '' : $rawUrl) ?: '/')
+                                : $rawUrl);
                         $itemPath = trim(parse_url($localizedUrl, PHP_URL_PATH) ?: '/', '/');
                         $currentPath = trim(request()->path(), '/');
-                        $isActive = ($itemPath === '' && $currentPath === '') || ($itemPath !== '' && $currentPath === $itemPath);
+                        $isActive = !str_contains($rawUrl, '#') && (($itemPath === '' && $currentPath === '') || ($itemPath !== '' && $currentPath === $itemPath));
                     @endphp
                     <a href="{{ $localizedUrl }}" class="{{ $isActive ? 'is-active' : '' }}">{{ $item['label'] }}</a>
                 @endforeach
